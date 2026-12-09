@@ -1,9 +1,9 @@
 {
   "updated": "2026-12-09",
-  "summary": "Website and admin panel built and tested (28 checks passing); your login is created; all work is now saved in Git with a protected production branch. Next: try the admin panel and review the pages.",
+  "summary": "Website and admin panel built and tested (31 checks passing). WhatsApp buttons now open a chat with \"I want to know more about your course.\" Next: try them on your phone and computer, and try the admin panel.",
   "environments": {
     "development": {
-      "server": "stopped",
+      "server": "running",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
       "checked": "2026-12-09"
@@ -15,14 +15,16 @@
     }
   },
   "tests": {
-    "passed": 28,
+    "passed": 31,
     "failed": 0,
     "run": "2026-12-09"
   },
   "version_control": {
     "tool": "git",
-    "note": "3 most recent commits.",
+    "note": "5 most recent commits.",
     "recent": [
+      "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'",
+      "2026-12-09 Update project hub: Git set up",
       "2026-12-09 Fix production merge check to recognise Development",
       "2026-12-09 Keep Unix line endings for protection hooks",
       "2026-12-09 Checkpoint: project baseline before next phase"
@@ -41,6 +43,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-09",
+      "text": "WhatsApp buttons now open a chat with the message \"I want to know more about your course.\" (course buttons name the course)"
+    },
     {
       "date": "2026-12-09",
       "text": "Git set up: first checkpoint saved on Development; production branch created and protected (no direct changes allowed)"
@@ -672,6 +678,14 @@
       "p": 8,
       "who": "You + Claude",
       "d": "Connect an online repository so Development is backed up and production is updated only through a reviewed Pull Request."
+    },
+    {
+      "id": "whatsapp-enquiry",
+      "t": "WhatsApp enquiry buttons",
+      "s": "test",
+      "p": 3,
+      "who": "You",
+      "d": "Every WhatsApp button opens a chat with the message \"I want to know more about your course.\" Please try it on your phone and on a computer."
     }
   ],
   "inputs": [
