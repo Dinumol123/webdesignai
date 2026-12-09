@@ -1,38 +1,31 @@
 {
-  "updated": "2026-12-08",
-  "summary": "Website and admin panel built and tested (28 checks passing); your login is created. Next: try the admin panel and review the pages. Online payments (Phase 10) are planned for after go-live.",
+  "updated": "2026-12-09",
+  "summary": "Website and admin panel built and tested (28 checks passing); your login is created; all work is now saved in Git with a protected production branch. Next: try the admin panel and review the pages.",
   "environments": {
     "development": {
-      "server": "running",
+      "server": "stopped",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     },
     "production": {
       "status": "not live",
       "url": "",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     }
   },
   "tests": {
     "passed": 28,
     "failed": 0,
-    "run": "2026-12-08"
+    "run": "2026-12-09"
   },
   "version_control": {
-    "tool": "none",
-    "note": "Git is not installed, so there are no commits yet. Recently changed files are shown instead.",
+    "tool": "git",
+    "note": "3 most recent commits.",
     "recent": [
-      "2026-12-08 15:43  docs/hub/index.html",
-      "2026-12-08 15:43  docs/DISCOVERY_NOTES.md",
-      "2026-12-08 15:43  docs/PRD.md",
-      "2026-12-08 15:43  docs/hub/data.json",
-      "2026-12-08 15:02  CLAUDE.md",
-      "2026-12-08 15:02  .claude/skills/update-project-hub/SKILL.md",
-      "2026-12-08 15:02  .claude/skills/update-project-hub/scripts/collect_status.py",
-      "2026-12-08 14:29  docs/ADMIN_GUIDE.md",
-      "2026-12-08 14:28  tests/test_app.py",
-      "2026-12-08 14:27  app/admin/routes.py"
+      "2026-12-09 Fix production merge check to recognise Development",
+      "2026-12-09 Keep Unix line endings for protection hooks",
+      "2026-12-09 Checkpoint: project baseline before next phase"
     ]
   },
   "stats": {
@@ -48,6 +41,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-09",
+      "text": "Git set up: first checkpoint saved on Development; production branch created and protected (no direct changes allowed)"
+    },
     {
       "date": "2026-12-08",
       "text": "You created your admin login"
@@ -659,6 +656,22 @@
       "p": 10,
       "who": "You + Claude",
       "d": "Only after all payment tests pass."
+    },
+    {
+      "id": "version-control-git",
+      "t": "Version control (Git)",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Every change is saved in Git. Work happens on the Development branch; production (the live site) can only be updated from Development, never directly."
+    },
+    {
+      "id": "online-repository",
+      "t": "Online code backup (GitHub)",
+      "s": "plan",
+      "p": 8,
+      "who": "You + Claude",
+      "d": "Connect an online repository so Development is backed up and production is updated only through a reviewed Pull Request."
     }
   ],
   "inputs": [
