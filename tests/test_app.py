@@ -68,6 +68,35 @@ def test_whatsapp_number_typed_without_country_code(client, app):
     assert WA_MSG in client.get("/").data.decode()
 
 
+MAP_EMBED = "https://maps.google.com/maps?q=10.552312,76.214304&amp;z="
+DIRECTIONS = "https://www.google.com/maps/dir/?api=1&amp;destination=10.552312,76.214304"
+
+
+def test_google_map_in_footer_on_every_page(client):
+    for url in ["/", "/courses", "/achievements", "/events", "/gallery", "/contact", "/thank-you"]:
+        body = client.get(url).data.decode()
+        assert 'class="foot-map"' in body, url
+        assert MAP_EMBED in body and DIRECTIONS in body, url
+        assert "allowfullscreen" in body and 'loading="lazy"' in body, url
+        assert "MIT Linux" not in body, url        # never another business's map pin
+
+
+def test_contact_page_map_and_directions(client):
+    body = client.get("/contact").data.decode()
+    assert body.count(MAP_EMBED) == 2              # big map + footer map
+    assert body.count(DIRECTIONS) >= 3             # card button, map bar, footer
+    assert "Open larger map" in body
+
+
+def test_map_follows_settings(client):
+    from app.utils import save_setting
+    save_setting("map_lat", "10.5")
+    save_setting("map_lng", "76.2")
+    db.session.commit()
+    body = client.get("/contact").data.decode()
+    assert "maps?q=10.5,76.2&amp;" in body and "destination=10.5,76.2" in body
+
+
 def test_hidden_course_not_shown(client, app):
     c = Course.query.filter_by(title="Violin").first()
     c.is_published = False

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% from "public/_macros.html" import map_embed, directions_url %}<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -86,6 +86,11 @@
           <li><a href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">📷 Instagram</a></li>
           <li>🕘 {{ site.visiting_days }}, {{ site.visiting_hours }}</li>
         </ul>
+      </div>
+      <div class="foot-map">
+        <h3>Find Us</h3>
+        {{ map_embed(site, 16, "map-frame-sm") }}
+        <a class="btn btn-accent btn-sm" href="{{ directions_url(site) }}" target="_blank" rel="noopener">📍 Get Directions</a>
       </div>
     </div>
     <div class="copy">© <span id="year">2026</span> {{ site.institution_name }}, Viyyur, Thrissur. All rights reserved.</div>

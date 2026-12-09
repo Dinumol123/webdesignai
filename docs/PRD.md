@@ -243,7 +243,7 @@ amount_due_first_payment = first_month_fee + admission_fee
 | FR-P01 | **Header:** logo (uploaded image, or a round initial-letter placeholder), institute name, tagline, menu (Home, Courses, Achievements, Events, Gallery, Contact), and a Call button showing the phone number (hidden on narrow screens). The current page is highlighted. |
 | FR-P02 | **Mobile menu:** below 900 px wide the menu collapses into a ☰ button. |
 | FR-P03 | **Floating WhatsApp button** (bottom-right) on every page, on phones and computers; opens `https://wa.me/{number}` (number auto-formatted with country code 91) with the ready-made message **"I want to know more about your course."** (editable in Settings). On phones it opens the WhatsApp app; on computers WhatsApp Desktop or WhatsApp Web. |
-| FR-P04 | **Footer:** name, address, page links, phone, WhatsApp, Instagram, visiting days and hours, © year (updated automatically). |
+| FR-P04 | **Footer:** name, address, page links, phone, WhatsApp, Instagram, visiting days and hours, a small "Find Us" Google Map with a Get Directions button, © year (updated automatically). |
 | FR-P05 | All contact data comes from **Website Settings** (no hard-coded phone or address in page content). |
 | FR-P06 | Each page has its own title and meta description for search engines. The site carries structured data (`MusicSchool` + `LocalBusiness`) with name, phone, address, geo location and Instagram. |
 | FR-P07 | Friendly error pages for 404 (not found), 413 (photo too large) and 500 (server error), with the phone number. |
@@ -297,7 +297,7 @@ amount_due_first_payment = first_month_fee + admission_fee
 | ID | Requirement |
 |---|---|
 | FR-K01 | Contact card: address, phone (tap to call), days and hours, and **Call Now**, **WhatsApp** and **Get Directions** buttons (Google Maps directions to the saved coordinates). |
-| FR-K02 | Embedded Google Map at the saved coordinates. |
+| FR-K02 | Embedded Google Map at the saved coordinates (Settings → map latitude/longitude) with a marker, zoom and drag, full screen, plus "Open larger map" and "Get Directions" under the map. Fully responsive (4:3 on larger screens, square on phones). Uses a coordinates-based embed, never another business's map pin. No API key needed. |
 | FR-K03 | **Enquiry form** (`#enquiry`) with the fields below. |
 | FR-K04 | Server-side validation; on error, show a banner "Please check the highlighted fields" plus a message under each faulty field; entered values are kept. |
 | FR-K05 | On success: save the enquiry (status New) and redirect to `/thank-you`. |
@@ -702,6 +702,7 @@ webdesignai/
 | 8 Dec 2026 | **Phase 10 – Online payments (Razorpay)** added to the plan (not started; after go-live and confirmed fee rules) |
 | 9 Dec 2026 | **Version control (Git):** two branches, `Development` (all work) and `production` (live site). A checkpoint commit before each phase. **Never commit or push straight to production; production is only updated by merging Development** (enforced by `.githooks` + Claude deny rules; later GitHub branch protection + Pull Requests) |
 | 9 Dec 2026 | WhatsApp enquiry message: "I want to know more about your course." (course buttons name the course; online-fees and enquiry thank-you buttons keep their own message) |
+| 9 Dec 2026 | Google Map on the Contact page and in every page's footer, with marker, zoom and Get Directions, at the owner's saved location. The pasted embed code was not used because it pins a different business ("MIT Linux Training Institute") |
 
 ---
 

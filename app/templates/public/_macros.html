@@ -24,3 +24,22 @@
   </div>
 </article>
 {% endmacro %}
+
+{# Google Map for the business location (from Settings → map latitude/longitude).
+   Coordinates-based embed: marker on the exact spot, zoom/drag, no API key,
+   and no other business's name. #}
+{% macro directions_url(site) -%}
+https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat | urlencode }},{{ site.map_lng | urlencode }}
+{%- endmacro %}
+
+{% macro map_open_url(site) -%}
+https://www.google.com/maps/search/?api=1&amp;query={{ site.map_lat | urlencode }},{{ site.map_lng | urlencode }}
+{%- endmacro %}
+
+{% macro map_embed(site, zoom=17, cls="", lazy=True) %}
+<div class="map-frame {{ cls }}">
+  <iframe title="Map showing the location of {{ site.institution_name }}"
+    src="https://maps.google.com/maps?q={{ site.map_lat | urlencode }},{{ site.map_lng | urlencode }}&amp;z={{ zoom }}&amp;hl=en&amp;output=embed"
+    loading="{{ 'lazy' if lazy else 'eager' }}" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+{% endmacro %}

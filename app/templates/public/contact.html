@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% from "public/_macros.html" import icon, multiline %}
+{% from "public/_macros.html" import icon, multiline, map_embed, directions_url, map_open_url %}
 {% block title %}Contact, Location &amp; Enquiry – {{ site.institution_name }}, Viyyur, Thrissur{% endblock %}
 {% block description %}Visit {{ site.institution_name }}, Shornur Road, near Companypadi Stop, Viyyur, Thrissur. Open {{ site.visiting_days }}, {{ site.visiting_hours }}. Call or WhatsApp {{ site.phone_display }}, or send an enquiry.{% endblock %}
 
@@ -38,12 +38,18 @@
         <div class="btns">
           <a class="btn btn-primary" href="tel:{{ site.phone_dial }}">{{ icon('phone') }}Call Now</a>
           <a class="btn btn-whatsapp" href="{{ wa() }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp</a>
-          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat }},{{ site.map_lng }}" target="_blank" rel="noopener">{{ icon('pin') }}Get Directions</a>
+          <a class="btn btn-ghost" href="{{ directions_url(site) }}" target="_blank" rel="noopener">{{ icon('pin') }}Get Directions</a>
         </div>
       </div>
       <div class="map">
-        <iframe title="Map showing {{ site.institution_name }}" loading="lazy"
-          src="https://maps.google.com/maps?q={{ site.map_lat }},{{ site.map_lng }}&amp;z=17&amp;output=embed"></iframe>
+        {{ map_embed(site, 17, lazy=False) }}
+        <div class="map-bar">
+          <span class="map-hint">Zoom with + / −, pinch or scroll. Drag to move.</span>
+          <span class="map-links">
+            <a href="{{ map_open_url(site) }}" target="_blank" rel="noopener">Open larger map</a>
+            <a class="btn btn-primary btn-sm" href="{{ directions_url(site) }}" target="_blank" rel="noopener">Get Directions</a>
+          </span>
+        </div>
       </div>
     </div>
   </div>
