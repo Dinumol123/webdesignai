@@ -1,0 +1,40 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import photo_url %}
+{% block title %}Photo Gallery | {{ site.institution_name }}, Thrissur{% endblock %}
+{% block description %}Photos of classes, performances and events at {{ site.institution_name }}, Viyyur, Thrissur.{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Photo Gallery</h1>
+    <p>A look inside our institute, classes and performances.</p>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    {% if photos %}
+      {% if categories|length > 1 %}
+      <div class="filters" role="group" aria-label="Filter photos">
+        <button class="active" data-cat="all">All</button>
+        {% for c in categories %}<button data-cat="{{ c }}">{{ c }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="gallery-grid">
+        {% for p in photos %}
+        <figure data-cat="{{ p.category }}" data-caption="{{ p.caption }}">
+          <img src="{{ photo_url(p.image_filename) }}" alt="{{ p.caption or (p.category ~ ' photo') }}" loading="lazy">
+          {% if p.caption %}<figcaption>{{ p.caption }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+      </div>
+      <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+        <button aria-label="Close">×</button>
+        <img src="" alt="">
+        <p></p>
+      </div>
+    {% else %}
+      <div class="empty">Photos are coming soon. Meanwhile, see our latest photos on <a href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">Instagram</a>.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, delete_button with context %}
+{% set section = 'enquiries' %}
+{% block title %}Enquiry – {{ e.student_name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.enquiries') }}">← All enquiries</a></p>
+<div class="head-row">
+  <div>
+    <h1>{{ e.student_name }} <span class="status status-{{ e.status }}" style="vertical-align:middle">{{ e.status }}</span></h1>
+    <p class="muted">Received {{ (e.created_at|ist).strftime('%d %b %Y, %I:%M %p') }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="tel:{{ e.phone }}">📞 Call</a>
+    {% set wa_msg = "Hello" ~ (" " ~ e.parent_name if e.parent_name else "") ~ ", thank you for your enquiry about " ~ e.course_name ~ " classes at " ~ site.institution_name ~ "." %}
+    <a class="btn btn-wa" href="https://wa.me/{{ e.phone | wa_phone }}?text={{ wa_msg | urlencode }}" target="_blank" rel="noopener">💬 WhatsApp</a>
+  </div>
+</div>
+
+{% if earlier %}
+<div class="flash warning">This phone number has sent {{ earlier|length }} other enquir{{ 'y' if earlier|length == 1 else 'ies' }}:
+  {% for o in earlier %}<a href="{{ url_for('admin.enquiry_detail', id=o.id) }}">{{ (o.created_at|ist).strftime('%d %b %Y') }} – {{ o.course_name }}</a>{{ ', ' if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="detail">
+      <dt>Student's name</dt><dd>{{ e.student_name }}</dd>
+      <dt>Age</dt><dd>{{ e.student_age }}</dd>
+      <dt>Parent's name</dt><dd>{{ e.parent_name or '–' }}</dd>
+      <dt>Phone / WhatsApp</dt><dd><a href="tel:{{ e.phone }}">{{ e.phone }}</a></dd>
+      <dt>Email</dt><dd>{% if e.email %}<a href="mailto:{{ e.email }}">{{ e.email }}</a>{% else %}–{% endif %}</dd>
+      <dt>Course</dt><dd>{{ e.course_name }}</dd>
+      <dt>Online / institute</dt><dd>{{ e.mode }}</dd>
+      <dt>Country / city</dt><dd>{{ e.location or '–' }}</dd>
+      <dt>Message</dt><dd>{{ e.message or '–' }}</dd>
+      <dt>Agreed to be contacted</dt><dd>{{ 'Yes' if e.consent else 'No' }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Follow-up</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.status, help="New → Contacted (you called) → Admitted (joined) or Closed (not joining)") }}
+      <div style="height:12px"></div>
+      {{ field(form.admin_notes, help="Only you can see these notes. e.g. 'Called 8 Dec, visiting Saturday with mother.'") }}
+      <div class="form-foot"><button class="btn btn-primary" type="submit">Save</button></div>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 14px;">
+    <p class="muted" style="margin-bottom:8px;">Delete only spam or test enquiries. For real ones, use status "Closed" so you keep the history.</p>
+    {{ delete_button(url_for('admin.enquiry_delete', id=e.id), 'this enquiry') }}
+  </div>
+</div>
+{% endblock %}

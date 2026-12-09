@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'settings' %}
+{% block title %}Website Settings{% endblock %}
+{% block content %}
+<h1>Website Settings</h1>
+<p class="sub">Contact details and main text shown across the website.</p>
+
+<form class="card" method="post" enctype="multipart/form-data" novalidate>
+  <h2>Photos: logo and main photo</h2>
+  {{ images_form.hidden_tag() }}
+  <input type="hidden" name="section" value="images">
+  <div class="form-grid">
+    <div>
+      {% if values.logo_image %}<img class="current-photo" style="max-width:110px" src="{{ url_for('static', filename='uploads/' ~ values.logo_image) }}" alt="Current logo">{{ field(images_form.remove_logo) }}{% endif %}
+      {{ field(images_form.logo, help="A square picture works best.") }}
+    </div>
+    <div>
+      {% if values.hero_image %}<img class="current-photo" src="{{ url_for('static', filename='uploads/' ~ values.hero_image) }}" alt="Current main photo">{{ field(images_form.remove_hero) }}{% endif %}
+      {{ field(images_form.hero, help="Shown at the top of the Home page. A wide photo works best.") }}
+    </div>
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Save Photos</button></div>
+</form>
+
+<form method="post" novalidate>
+  {{ delete_form.hidden_tag() }}
+  <input type="hidden" name="section" value="text">
+  {% for group, fields in groups %}
+  <div class="card">
+    <h2>{{ group }}</h2>
+    <div class="form-grid">
+      {% for key, label, kind in fields %}
+      <div class="field{% if kind == 'text' %} full{% endif %}">
+        <label for="s-{{ key }}">{{ label }}</label>
+        {% if kind == 'text' %}<textarea id="s-{{ key }}" name="{{ key }}">{{ values[key] }}</textarea>
+        {% else %}<input type="text" id="s-{{ key }}" name="{{ key }}" value="{{ values[key] }}">{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <div class="form-foot" style="position:sticky;bottom:0;background:var(--bg);padding:12px 0;">
+    <button class="btn btn-primary" type="submit">Save Settings</button>
+  </div>
+</form>
+{% endblock %}

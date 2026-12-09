@@ -1,0 +1,10 @@
+{% extends "public/base.html" %}
+{% block title %}{{ code }} | {{ site.institution_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>{{ message }}</h1>
+    <p><a href="{{ url_for('public.index') }}" style="color:var(--accent)">Go to the Home page</a> or call us on {{ site.phone_display }}.</p>
+  </div>
+</div>
+{% endblock %}

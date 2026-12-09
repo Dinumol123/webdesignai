@@ -1,0 +1,33 @@
+{% macro field(f, cls="", help=None) %}
+<div class="field {{ cls }}{% if f.errors %} has-error{% endif %}">
+  {% if f.type == 'BooleanField' %}
+    <label class="check">{{ f() }} <span>{{ f.label.text }}</span></label>
+  {% else %}
+    {{ f.label() }}
+    {{ f(**{'aria-invalid': 'true' if f.errors else 'false'}) }}
+  {% endif %}
+  {% if help or f.description %}<div class="help">{{ help or f.description }}</div>{% endif %}
+  {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro photo_field(form, current) %}
+<div class="field full{% if form.photo.errors %} has-error{% endif %}">
+  <label for="photo">Photo</label>
+  {% if current %}
+    <img class="current-photo" src="{{ url_for('static', filename='uploads/' ~ current) }}" alt="Current photo">
+    <label class="check">{{ form.remove_photo() }} <span>{{ form.remove_photo.label.text }}</span></label>
+    <div class="help" style="margin:8px 0 4px;">Or choose a new photo to replace it:</div>
+  {% endif %}
+  {{ form.photo(accept="image/jpeg,image/png,image/webp") }}
+  <div class="help">JPG, PNG or WEBP, up to 10 MB. Large photos are made smaller automatically, and hidden details such as location are removed.</div>
+  {% for e in form.photo.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro delete_button(url, what) %}
+<form class="inline" method="post" action="{{ url }}" data-confirm="Delete {{ what }}? This cannot be undone.">
+  {{ delete_form.hidden_tag() }}
+  <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+</form>
+{% endmacro %}

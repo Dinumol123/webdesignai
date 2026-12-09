@@ -1,0 +1,38 @@
+Suggested project structure
+
+mewije-music-and-dance/
+|
+|-- app/
+|   |-- __init__.py
+|   |-- config.py
+|   |-- models.py
+|   |-- extensions.py
+|   |-- public/
+|   |   |-- routes.py
+|   |-- admin/
+|   |   |-- routes.py
+|   |-- enquiries/
+|   |   |-- routes.py
+|   |-- payments/
+|   |   |-- routes.py
+|   |-- templates/
+|   |   |-- base.html
+|   |   |-- public/
+|   |   |-- admin/
+|   |-- static/
+|       |-- css/
+|       |-- js/
+|       |-- images/
+|-- migrations/
+|-- tests/
+|-- docs/
+|   |-- REQUIREMENTS.md
+|   |-- CLAUDE_CODE_PROMPT.md
+|-- instance/
+|-- .env.example
+|-- .gitignore
+|-- requirements.txt
+|-- run.py
+|-- README.md
+
+Claude should create and adjust this structure as implementation proceeds. Do not create empty folders unless they are needed.

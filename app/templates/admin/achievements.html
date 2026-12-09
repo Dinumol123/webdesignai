@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import delete_button with context %}
+{% set section = 'achievements' %}
+{% block title %}Achievements{% endblock %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Achievements</h1><p class="sub">Exam results, awards and competition wins. The Home page shows up to 3 marked "Home page".</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.achievement_edit') }}">+ Add Achievement</a>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Achievement</th><th>Where shown</th><th></th></tr>
+  {% for a in items %}
+  <tr>
+    <td>{{ a.sort_order }}</td>
+    <td><strong>{{ a.title }}</strong>
+      {% if a.pending_note %}<div><span class="pill pill-warn">⚠ {{ a.pending_note }}</span></div>{% endif %}</td>
+    <td>{% if not a.is_published %}<span class="pill pill-off">Hidden</span>
+        {% else %}<span class="pill pill-on">Achievements page</span>{% if a.show_on_home %} <span class="pill pill-on">Home page</span>{% endif %}{% endif %}</td>
+    <td class="actions"><a class="btn btn-light btn-sm" href="{{ url_for('admin.achievement_edit', id=a.id) }}">Edit</a>{{ delete_button(url_for('admin.achievement_delete', id=a.id), 'this achievement') }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No achievements yet.</td></tr>
+  {% endfor %}
+</table></div>
+<p class="muted" style="margin-top:10px;">The yellow "⚠ to be confirmed" notes also show on the website. Edit the achievement and empty that box once the details are confirmed.</p>
+{% endblock %}

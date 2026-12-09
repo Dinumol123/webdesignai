@@ -1,0 +1,15 @@
+#!/bin/sh
+# On production, a merge is only allowed when it brings in the
+# Development branch (and nothing else).
+. "$(git rev-parse --show-toplevel)/.githooks/_protect.sh"
+[ "$(current_branch)" = "$PROD_BRANCH" ] || exit 0
+GIT_DIR="$(git rev-parse --git-dir)"
+DEV_TIP="$(git rev-parse -q --verify "refs/heads/$DEV_BRANCH")"
+COUNT="$(grep -c . "$GIT_DIR/MERGE_HEAD" 2>/dev/null)"
+MERGING="$(head -n1 "$GIT_DIR/MERGE_HEAD" 2>/dev/null)"
+if [ "$COUNT" != "1" ] || [ -z "$DEV_TIP" ] || [ "$MERGING" != "$DEV_TIP" ]; then
+  echo "BLOCKED: production can only be updated by merging the latest '$DEV_BRANCH'."
+  echo "Run:  git switch $PROD_BRANCH ; git merge $DEV_BRANCH"
+  exit 1
+fi
+exit 0

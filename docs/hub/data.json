@@ -1,0 +1,726 @@
+{
+  "updated": "2026-12-08",
+  "summary": "Website and admin panel built and tested (28 checks passing); your login is created. Next: try the admin panel and review the pages. Online payments (Phase 10) are planned for after go-live.",
+  "environments": {
+    "development": {
+      "server": "running",
+      "url": "http://127.0.0.1:5000",
+      "database": "SQLite (instance/mewije.db)",
+      "checked": "2026-12-08"
+    },
+    "production": {
+      "status": "not live",
+      "url": "",
+      "checked": "2026-12-08"
+    }
+  },
+  "tests": {
+    "passed": 28,
+    "failed": 0,
+    "run": "2026-12-08"
+  },
+  "version_control": {
+    "tool": "none",
+    "note": "Git is not installed, so there are no commits yet. Recently changed files are shown instead.",
+    "recent": [
+      "2026-12-08 15:43  docs/hub/index.html",
+      "2026-12-08 15:43  docs/DISCOVERY_NOTES.md",
+      "2026-12-08 15:43  docs/PRD.md",
+      "2026-12-08 15:43  docs/hub/data.json",
+      "2026-12-08 15:02  CLAUDE.md",
+      "2026-12-08 15:02  .claude/skills/update-project-hub/SKILL.md",
+      "2026-12-08 15:02  .claude/skills/update-project-hub/scripts/collect_status.py",
+      "2026-12-08 14:29  docs/ADMIN_GUIDE.md",
+      "2026-12-08 14:28  tests/test_app.py",
+      "2026-12-08 14:27  app/admin/routes.py"
+    ]
+  },
+  "stats": {
+    "admins": 1,
+    "enquiries_total": 0,
+    "enquiries_new": 0,
+    "courses_published": 4,
+    "achievements_pending": 3,
+    "events_total": 0,
+    "gallery_published": 0,
+    "logo_set": 0,
+    "hero_set": 0,
+    "photos_total": 0
+  },
+  "changes": [
+    {
+      "date": "2026-12-08",
+      "text": "You created your admin login"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "New Phase 10 added to the plan: online payments with Razorpay (not started)"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Hub now updates itself: new update-project-hub skill checks tests, server and progress"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Project hub created with board and phase filter"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Browser first-time login page added (local only)"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "PRD.md and CLAUDE.md written"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Admin panel built: enquiries, courses, achievements, events, photos, settings"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Change request approved: admin panel, Events and Gallery"
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Static 4-page website built (now replaced)"
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Requirements and Home page design approved"
+    }
+  ],
+  "phases": [
+    {
+      "id": 1,
+      "name": "Discovery",
+      "d": "Interview, requirements and approvals"
+    },
+    {
+      "id": 2,
+      "name": "Design",
+      "d": "Look and feel, colours, preview"
+    },
+    {
+      "id": 3,
+      "name": "Public website",
+      "d": "The pages parents see"
+    },
+    {
+      "id": 4,
+      "name": "Admin panel",
+      "d": "Your private control room"
+    },
+    {
+      "id": 5,
+      "name": "Review and content",
+      "d": "You try it; real logo, photos and facts go in"
+    },
+    {
+      "id": 6,
+      "name": "Google presence",
+      "d": "Gmail and Google Maps listing"
+    },
+    {
+      "id": 7,
+      "name": "Improvements",
+      "d": "Email alerts, Instagram feed and more"
+    },
+    {
+      "id": 8,
+      "name": "Go live",
+      "d": "Address, hosting and launch"
+    },
+    {
+      "id": 9,
+      "name": "Future: students and fees",
+      "d": "Option B, after launch"
+    },
+    {
+      "id": 10,
+      "name": "Online payments (Razorpay)",
+      "d": "Parents pay fees online; after go-live and confirmed fee rules"
+    }
+  ],
+  "cards": [
+    {
+      "id": "discovery",
+      "t": "Discovery interview",
+      "s": "done",
+      "p": 1,
+      "who": "You + Claude",
+      "d": "40+ questions answered about how the institute works."
+    },
+    {
+      "id": "req-approved",
+      "t": "Requirements summary approved",
+      "s": "done",
+      "p": 1,
+      "who": "You",
+      "d": "Approved 5 Dec 2026."
+    },
+    {
+      "id": "cr1-approved",
+      "t": "Admin panel change request approved",
+      "s": "done",
+      "p": 1,
+      "who": "You",
+      "d": "Approved 8 Dec 2026, with Events and Gallery pages."
+    },
+    {
+      "id": "prd",
+      "t": "PRD and CLAUDE.md written",
+      "s": "done",
+      "p": 1,
+      "who": "Claude",
+      "d": "Full requirements in docs/PRD.md."
+    },
+    {
+      "id": "project-hub",
+      "t": "Project hub board",
+      "s": "done",
+      "p": 1,
+      "who": "Claude",
+      "d": "This page: board by status and phase, project health, full project details."
+    },
+    {
+      "id": "hub-skill",
+      "t": "Automatic hub updates",
+      "s": "done",
+      "p": 1,
+      "who": "Claude",
+      "d": "The update-project-hub skill checks the project and refreshes this page after each step."
+    },
+    {
+      "id": "colours",
+      "t": "Purple and gold design chosen",
+      "s": "done",
+      "p": 2,
+      "who": "You",
+      "d": "Option 2 of 3; phone view approved."
+    },
+    {
+      "id": "home-design",
+      "t": "Home page design approved",
+      "s": "done",
+      "p": 2,
+      "who": "You",
+      "d": "Approved 5 Dec 2026."
+    },
+    {
+      "id": "static-v1",
+      "t": "First simple website (4 pages)",
+      "s": "done",
+      "p": 2,
+      "who": "Claude",
+      "d": "Kept for reference; replaced by the full website."
+    },
+    {
+      "id": "page-home",
+      "t": "Home page",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Welcome, visit strip, achievements, courses, online classes, events, Instagram."
+    },
+    {
+      "id": "page-courses",
+      "t": "Courses page",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Each course with facts, starting price and an \"Ask about\" WhatsApp button."
+    },
+    {
+      "id": "page-achievements",
+      "t": "Achievements page",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Achievements plus an ABRSM and RSL explainer."
+    },
+    {
+      "id": "page-events",
+      "t": "Events page",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Upcoming and past events sorted automatically by date."
+    },
+    {
+      "id": "page-gallery",
+      "t": "Gallery page",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Photo grid, category filter, large preview."
+    },
+    {
+      "id": "page-contact",
+      "t": "Contact page and map",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Exact map pin, Get Directions, Call and WhatsApp."
+    },
+    {
+      "id": "enquiry-form",
+      "t": "Enquiry form",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "10 fields, clear error messages, spam trap, consent box."
+    },
+    {
+      "id": "thank-you",
+      "t": "Thank-you page with WhatsApp button",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "No personal details in the WhatsApp link."
+    },
+    {
+      "id": "seo",
+      "t": "Google search basics",
+      "s": "done",
+      "p": 3,
+      "who": "Claude",
+      "d": "Page titles, descriptions and business details for Google."
+    },
+    {
+      "id": "login-security",
+      "t": "Secure login and lockout",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Locked for 15 minutes after 5 wrong passwords."
+    },
+    {
+      "id": "first-setup",
+      "t": "First-time login page",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Works only on this computer, only once."
+    },
+    {
+      "id": "dashboard",
+      "t": "Dashboard",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "New enquiries, this month, admitted, courses, events, photos."
+    },
+    {
+      "id": "admin-enquiries",
+      "t": "Enquiry management",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Status, private notes, search, date filters, duplicate warning."
+    },
+    {
+      "id": "admin-courses",
+      "t": "Course editing",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Prices, text, photos, show or hide."
+    },
+    {
+      "id": "admin-achievements",
+      "t": "Achievement editing",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Add, edit, clear \"to be confirmed\" labels."
+    },
+    {
+      "id": "admin-events",
+      "t": "Event editing",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Name, date, venue, photo."
+    },
+    {
+      "id": "admin-photos",
+      "t": "Photo uploads",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Permission tick required; resized; location data removed."
+    },
+    {
+      "id": "admin-settings",
+      "t": "Website settings",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "Phone, hours, address, home text, logo, main photo."
+    },
+    {
+      "id": "tests",
+      "t": "Automatic tests",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "See the test result at the top of this page.",
+      "auto": {
+        "when": "tests_failed==0",
+        "then": "done",
+        "else": "dev"
+      }
+    },
+    {
+      "id": "admin-guide",
+      "t": "Admin guide",
+      "s": "done",
+      "p": 4,
+      "who": "Claude",
+      "d": "docs/ADMIN_GUIDE.md in plain language."
+    },
+    {
+      "id": "create-login",
+      "t": "Create your login",
+      "s": "done",
+      "p": 5,
+      "who": "You",
+      "d": "Open 127.0.0.1:5000/admin and choose a username and password.",
+      "auto": {
+        "when": "admins>0",
+        "then": "done",
+        "else": "test"
+      }
+    },
+    {
+      "id": "try-admin",
+      "t": "Try the admin panel",
+      "s": "test",
+      "p": 5,
+      "who": "You",
+      "d": "Send a test enquiry, update its status, change a price."
+    },
+    {
+      "id": "review-pages",
+      "t": "Review all 6 pages",
+      "s": "test",
+      "p": 5,
+      "who": "You",
+      "d": "On the computer and on a narrow window; note anything to change."
+    },
+    {
+      "id": "logo",
+      "t": "Logo file",
+      "s": "wait",
+      "p": 5,
+      "who": "You",
+      "d": "The original logo, or a screenshot of the Instagram picture. Upload it in Website Settings.",
+      "auto": {
+        "when": "logo_set==1",
+        "then": "done",
+        "else": "wait"
+      }
+    },
+    {
+      "id": "photos",
+      "t": "Safe photos",
+      "s": "wait",
+      "p": 5,
+      "who": "You",
+      "d": "Building, classrooms, instruments; no recognisable children.",
+      "auto": {
+        "when": "photos_total>0",
+        "then": "done",
+        "else": "wait"
+      }
+    },
+    {
+      "id": "achievement-details",
+      "t": "Achievement details",
+      "s": "wait",
+      "p": 5,
+      "who": "You",
+      "d": "Number of exam passes, award body and year, \"since 2006\" meaning.",
+      "auto": {
+        "when": "achievements_pending==0",
+        "then": "done",
+        "else": "wait"
+      }
+    },
+    {
+      "id": "guitar-board",
+      "t": "Guitar exam board",
+      "s": "wait",
+      "p": 5,
+      "who": "You",
+      "d": "Which exams guitar students take."
+    },
+    {
+      "id": "permission-line",
+      "t": "Photo permission line on admission form",
+      "s": "plan",
+      "p": 5,
+      "who": "You",
+      "d": "Suggested: lets you publish student photos later."
+    },
+    {
+      "id": "gmail",
+      "t": "Create a Gmail for the institute",
+      "s": "plan",
+      "p": 6,
+      "who": "You",
+      "d": "Claude gives phone steps."
+    },
+    {
+      "id": "google-maps",
+      "t": "Google Maps listing",
+      "s": "plan",
+      "p": 6,
+      "who": "You",
+      "d": "Free Google Business Profile with the exact pin."
+    },
+    {
+      "id": "reviews",
+      "t": "Ask parents for Google reviews",
+      "s": "plan",
+      "p": 6,
+      "who": "You",
+      "d": "After the listing is live."
+    },
+    {
+      "id": "email-alerts",
+      "t": "Email alert for new enquiries",
+      "s": "plan",
+      "p": 7,
+      "who": "Claude",
+      "d": "Needs the Gmail first."
+    },
+    {
+      "id": "instagram-feed",
+      "t": "Live Instagram feed",
+      "s": "plan",
+      "p": 7,
+      "who": "Claude",
+      "d": "Needs a Business or Creator Instagram account."
+    },
+    {
+      "id": "wa-autoreply",
+      "t": "WhatsApp Business auto-reply",
+      "s": "plan",
+      "p": 7,
+      "who": "You",
+      "d": "Free, set up on your phone."
+    },
+    {
+      "id": "hosting",
+      "t": "Choose website address and hosting",
+      "s": "plan",
+      "p": 8,
+      "who": "You",
+      "d": "About ₹500 to 1,000 a year for the address, ₹3,000 to 8,000 for hosting."
+    },
+    {
+      "id": "go-live",
+      "t": "Put the website online",
+      "s": "plan",
+      "p": 8,
+      "who": "Claude",
+      "d": "Live database, secure https, your login on the server.",
+      "auto": {
+        "when": "production_up==1",
+        "then": "done",
+        "else": "keep"
+      }
+    },
+    {
+      "id": "sitemap",
+      "t": "Sitemap and robots file",
+      "s": "plan",
+      "p": 8,
+      "who": "Claude",
+      "d": "Needs the real website address."
+    },
+    {
+      "id": "phone-check",
+      "t": "Final check on your phone",
+      "s": "plan",
+      "p": 8,
+      "who": "You + Claude",
+      "d": "Every button, every page."
+    },
+    {
+      "id": "backups",
+      "t": "Monthly backups",
+      "s": "plan",
+      "p": 8,
+      "who": "You",
+      "d": "Database and photos."
+    },
+    {
+      "id": "option-b",
+      "t": "Student register and fee tracking",
+      "s": "plan",
+      "p": 9,
+      "who": "Claude",
+      "d": "Only after the full fee rules are confirmed."
+    },
+    {
+      "id": "receipts",
+      "t": "Receipts and pending-fee list",
+      "s": "plan",
+      "p": 9,
+      "who": "Claude",
+      "d": "Part of Option B (cash and UPI receipts); online payment receipts are in Phase 10."
+    },
+    {
+      "id": "pay-fee-rules",
+      "t": "Confirm fee rules for payments",
+      "s": "plan",
+      "p": 10,
+      "who": "You",
+      "d": "Final fees per course, level and class type, overseas currency, admission rule for two instruments."
+    },
+    {
+      "id": "pay-items",
+      "t": "Decide what parents can pay",
+      "s": "plan",
+      "p": 10,
+      "who": "You",
+      "d": "For example admission fee, monthly fee, or both."
+    },
+    {
+      "id": "pay-links",
+      "t": "Optional: Razorpay Payment Links",
+      "s": "plan",
+      "p": 10,
+      "who": "You",
+      "d": "No-code start: create a payment link in Razorpay and send it on WhatsApp."
+    },
+    {
+      "id": "pay-account",
+      "t": "Create Razorpay account",
+      "s": "plan",
+      "p": 10,
+      "who": "You",
+      "d": "Business PAN, bank account and identity check (KYC). Keys go to Claude safely, never in chat."
+    },
+    {
+      "id": "pay-policies",
+      "t": "Terms, privacy and refund pages",
+      "s": "plan",
+      "p": 10,
+      "who": "You + Claude",
+      "d": "Razorpay needs these pages on the live website before activation."
+    },
+    {
+      "id": "pay-checkout",
+      "t": "Pay Now page and button",
+      "s": "plan",
+      "p": 10,
+      "who": "Claude",
+      "d": "Amount worked out by the website, never typed by the parent; UPI, cards, net banking."
+    },
+    {
+      "id": "pay-verify",
+      "t": "Payment check on the server",
+      "s": "plan",
+      "p": 10,
+      "who": "Claude",
+      "d": "Confirms with Razorpay that money really arrived before marking it paid."
+    },
+    {
+      "id": "pay-records",
+      "t": "Payment records in admin panel",
+      "s": "plan",
+      "p": 10,
+      "who": "Claude",
+      "d": "Who paid, how much, when, reference number, failed payments."
+    },
+    {
+      "id": "pay-receipts",
+      "t": "Payment receipts",
+      "s": "plan",
+      "p": 10,
+      "who": "Claude",
+      "d": "A receipt for every successful payment."
+    },
+    {
+      "id": "pay-test",
+      "t": "Test with fake money",
+      "s": "plan",
+      "p": 10,
+      "who": "You + Claude",
+      "d": "Razorpay test mode: every case tried without real money."
+    },
+    {
+      "id": "pay-live",
+      "t": "Switch on real payments",
+      "s": "plan",
+      "p": 10,
+      "who": "You + Claude",
+      "d": "Only after all payment tests pass."
+    }
+  ],
+  "inputs": [
+    {
+      "item": "Logo file",
+      "why": "Top of every page and the browser tab",
+      "status": "Waiting",
+      "card": "logo"
+    },
+    {
+      "item": "Safe photos",
+      "why": "Home, courses, gallery",
+      "status": "Waiting",
+      "card": "photos"
+    },
+    {
+      "item": "Number of exam passes",
+      "why": "Removes a \"to be confirmed\" label",
+      "status": "Waiting",
+      "card": "achievement-details"
+    },
+    {
+      "item": "High Achiever Award: body, year, recipient",
+      "why": "Accurate claim",
+      "status": "Waiting",
+      "card": "achievement-details"
+    },
+    {
+      "item": "\"Since 2006\": what it refers to",
+      "why": "Accurate claim",
+      "status": "Waiting",
+      "card": "achievement-details"
+    },
+    {
+      "item": "Guitar exam board",
+      "why": "Courses page",
+      "status": "Waiting",
+      "card": "guitar-board"
+    },
+    {
+      "item": "Instagram account type",
+      "why": "Live feed on the website",
+      "status": "Waiting",
+      "card": "instagram-feed"
+    },
+    {
+      "item": "Gmail for the institute",
+      "why": "Google Maps listing and email alerts",
+      "status": "Planned",
+      "card": "gmail"
+    },
+    {
+      "item": "Website address and hosting",
+      "why": "Going live",
+      "status": "Planned",
+      "card": "hosting"
+    },
+    {
+      "item": "Map location",
+      "why": "Map and directions",
+      "status": "Received",
+      "card": ""
+    }
+  ]
+}

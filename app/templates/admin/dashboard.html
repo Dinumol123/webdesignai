@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% set section = 'dashboard' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome 👋</h1>
+<p class="sub">Here is a quick summary of your website.</p>
+
+<div class="stats">
+  <a class="stat{% if stats.new %} hot{% endif %}" href="{{ url_for('admin.enquiries', status='New') }}"><div class="n">{{ stats.new }}</div><div class="l">New enquiries – waiting for your call</div></a>
+  <a class="stat" href="{{ url_for('admin.enquiries') }}"><div class="n">{{ stats.this_month }}</div><div class="l">Enquiries this month</div></a>
+  <a class="stat" href="{{ url_for('admin.enquiries') }}"><div class="n">{{ stats.total }}</div><div class="l">Total enquiries</div></a>
+  <a class="stat" href="{{ url_for('admin.enquiries', status='Admitted') }}"><div class="n">{{ stats.admitted }}</div><div class="l">Admitted from enquiries</div></a>
+  <a class="stat" href="{{ url_for('admin.courses') }}"><div class="n">{{ stats.courses }}</div><div class="l">Courses on the website</div></a>
+  <a class="stat" href="{{ url_for('admin.events') }}"><div class="n">{{ stats.upcoming }}</div><div class="l">Upcoming events</div></a>
+  <a class="stat" href="{{ url_for('admin.gallery') }}"><div class="n">{{ stats.photos }}</div><div class="l">Photos in the gallery</div></a>
+  <a class="stat{% if stats.pending %} hot{% endif %}" href="{{ url_for('admin.achievements') }}"><div class="n">{{ stats.pending }}</div><div class="l">Achievements still "to be confirmed"</div></a>
+</div>
+
+<div class="card">
+  <div class="head-row"><h2>Latest enquiries</h2><a class="btn btn-light btn-sm" href="{{ url_for('admin.enquiries') }}">See all</a></div>
+  {% if latest %}
+  <div class="table-wrap"><table>
+    <tr><th>Date</th><th>Student</th><th>Course</th><th>Phone</th><th>Status</th></tr>
+    {% for e in latest %}
+    <tr onclick="location.href='{{ url_for('admin.enquiry_detail', id=e.id) }}'" style="cursor:pointer">
+      <td>{{ (e.created_at|ist).strftime('%d %b %Y') }}</td>
+      <td><a href="{{ url_for('admin.enquiry_detail', id=e.id) }}">{{ e.student_name }}</a> <span class="muted">({{ e.student_age }})</span></td>
+      <td>{{ e.course_name }}</td>
+      <td>{{ e.phone }}</td>
+      <td><span class="status status-{{ e.status }}">{{ e.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}
+  <p class="muted">No enquiries yet. They will appear here when parents fill in the form on the Contact page.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Quick actions</h2>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('admin.event_edit') }}">+ Add Event</a>
+    <a class="btn btn-primary" href="{{ url_for('admin.achievement_edit') }}">+ Add Achievement</a>
+    <a class="btn btn-primary" href="{{ url_for('admin.gallery') }}">+ Add Photo</a>
+    <a class="btn btn-light" href="{{ url_for('admin.courses') }}">Change course prices</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks ordinary commits made directly on the production branch.
+. "$(git rev-parse --show-toplevel)/.githooks/_protect.sh"
+if [ "$(current_branch)" = "$PROD_BRANCH" ]; then
+  echo "BLOCKED: you are on '$PROD_BRANCH'. Never commit straight to production."
+  echo "Switch to '$DEV_BRANCH' (git switch $DEV_BRANCH), commit there,"
+  echo "then bring the change into production by merging $DEV_BRANCH."
+  exit 1
+fi
+exit 0

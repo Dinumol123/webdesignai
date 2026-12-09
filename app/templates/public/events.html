@@ -1,0 +1,32 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import icon, event_card %}
+{% block title %}Events &amp; Programmes | {{ site.institution_name }}, Thrissur{% endblock %}
+{% block description %}Upcoming and past events, performances and programmes at {{ site.institution_name }}, Viyyur, Thrissur.{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Events &amp; Programmes</h1>
+    <p>Performances, celebrations and special programmes from our institute.</p>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Upcoming Events</h2></div>
+    {% if upcoming %}
+    <div class="event-list">{% for ev in upcoming %}{{ event_card(ev) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty">No upcoming events right now. Follow us on <a href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">Instagram</a> for the latest news.</div>
+    {% endif %}
+  </div>
+</section>
+
+{% if past %}
+<section>
+  <div class="wrap">
+    <div class="section-head"><h2>Past Events</h2></div>
+    <div class="event-list">{% for ev in past %}{{ event_card(ev) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

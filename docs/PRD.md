@@ -1,0 +1,722 @@
+# Product Requirements Document (PRD)
+# Mewije Music Academy – Website & Admin Panel
+
+| | |
+|---|---|
+| **Product** | Mewije Music Academy public website + owner's admin panel |
+| **Owner / decision-maker** | Institute owner (sole administrator) |
+| **Document version** | 2.0 |
+| **Last updated** | 8 December 2026 |
+| **Status** | V1 requirements approved (5 Dec 2026); Change Request 1 – Admin Panel approved (8 Dec 2026); built and running locally; **not yet live** |
+| **Sources** | Owner discovery interview (`docs/DISCOVERY_NOTES.md`), approved summary (`docs/REQUIREMENTS_SUMMARY.md`), original outline (`docs/REQUIREMENTS.md`) |
+
+> **Rule for anyone using this document:** every fact about the institute in this PRD comes from the owner. Nothing may be invented: no fees, awards, counts, timings or claims. Unknowns are marked **TBC** (to be confirmed) and must stay as placeholders until the owner confirms them.
+
+---
+
+## Table of Contents
+1. [Product Purpose](#1-product-purpose)
+2. [Business Context](#2-business-context)
+3. [Goals, Non-Goals and Success Measures](#3-goals-non-goals-and-success-measures)
+4. [Users and Personas](#4-users-and-personas)
+5. [Scope](#5-scope)
+6. [Business Rules and Logic](#6-business-rules-and-logic)
+7. [Public Website – Functional Requirements](#7-public-website--functional-requirements)
+8. [Admin Panel – Functional Requirements](#8-admin-panel--functional-requirements)
+9. [Key Workflows](#9-key-workflows)
+10. [Data Model](#10-data-model)
+11. [Editable Website Settings](#11-editable-website-settings)
+12. [Integrations](#12-integrations)
+13. [Non-Functional Requirements](#13-non-functional-requirements)
+14. [Technology and Architecture](#14-technology-and-architecture)
+15. [Deployment, Operations and Backup](#15-deployment-operations-and-backup)
+16. [Testing and Acceptance Criteria](#16-testing-and-acceptance-criteria)
+17. [Content Inventory and Pending Owner Inputs](#17-content-inventory-and-pending-owner-inputs)
+18. [Roadmap and Future Phases](#18-roadmap-and-future-phases)
+19. [Assumptions, Risks and Open Questions](#19-assumptions-risks-and-open-questions)
+20. [Decision Log](#20-decision-log)
+21. [Glossary](#21-glossary)
+
+---
+
+## 1. Product Purpose
+
+### 1.1 Problem
+Mewije Music Academy has **too few new students walking in**. New students come almost only through **word of mouth** and **local events where students perform**. The institute:
+- has **no website**,
+- is **not on Google Maps**,
+- appears on Google only through its Instagram page (**@mewije_musicacademy**).
+
+Parents searching online for "music class near me", "violin class Thrissur" or "dance class Viyyur" do not find the institute.
+
+### 1.2 Product vision
+A professional, mobile-first website that helps people **find** Mewije, **trust** it, and **contact** it in one tap. The owner manages it **without technical help**.
+
+### 1.3 What the product does
+1. **Attracts**: presents courses, starting prices, achievements, events and photos; optimised for local Google search.
+2. **Converts**: one-tap **Call** and **WhatsApp** on every page, an **enquiry form**, and clear "visit any time, no appointment" information.
+3. **Captures**: stores every form enquiry so none is lost, and lets the owner track follow-up (New → Contacted → Admitted/Closed).
+4. **Self-manages**: a private **admin panel** lets the owner change prices, text, achievements, events, photos and contact details.
+
+---
+
+## 2. Business Context
+
+### 2.1 The institute
+| Item | Value |
+|---|---|
+| Official name | **Mewije Music Academy** (decided 5 Dec 2026; the original document's "Mewije Music and Dance" is not used) |
+| Address | Chelappaden Memorial Building, Shornur Road, Near Companypadi Stop, P.O. Viyyur, Thrissur – 680010, Kerala |
+| Map location | 10.552312, 76.214304 |
+| Phone & WhatsApp | +91 90741 81913 (same number for both) |
+| Email | None yet (a free Gmail is planned) |
+| Instagram | @mewije_musicacademy |
+| Website address (domain) | Not bought yet |
+| Visiting hours | **Monday – Saturday, 9:30 AM – 6:30 PM**, no appointment needed |
+| Language | English only |
+| Brand colours | **Purple & Gold** (primary #4b2a7b, dark #331c57, accent #d4a531) |
+| Logo | Exists (the Instagram profile picture); original file TBC |
+| Track record | Owner states: students have won Kerala State School Kalolsavam First A Grades "since 2006" (meaning TBC) |
+
+### 2.2 Courses offered
+| Course | Teacher (**internal only, never shown on website**) | Levels / styles | Grade exams | At institute | Online | Website "from" price |
+|---|---|---|---|---|---|---|
+| Keyboard & Piano | Mr. Justin Joseph | Beginner → advanced | ABRSM and RSL | Fixed **Saturday** classes | Yes; time agreed with student | **₹700 / month** |
+| Guitar | Mr. Justin Joseph | Beginner → advanced | Grade exams (board TBC) | Fixed **Saturday** classes | Yes; time agreed with student | **₹700 / month** |
+| Violin | Mr. C.C. Joseph | Beginner → advanced | RSL | Time agreed with student | Yes; time agreed with student | **₹500 / month** |
+| Dance | Mrs. Merlin Santhosh | Bharatanatyam, Cinematic; **all ages** | – | Time agreed with student | **No** | **₹600 / month** |
+
+**For all courses:** 1 class a week, 1 hour; **group and individual** classes are both available; online classes are mostly one-to-one.
+
+**Online classes:** Keyboard/Piano, Guitar and Violin only, on **Google Meet or Zoom**, for students **anywhere in India or abroad**, between **9:30 AM and 9:30 PM IST**.
+
+### 2.3 Current way of working (as-is)
+1. A parent **phones the owner directly**.
+2. The owner invites them to **visit the institute** (Mon–Sat, 9:30–6:30, no appointment). This is an **informal meeting**, not a demo class.
+3. The parent fills in a **paper admission form**.
+4. The parent pays the **admission fee in cash**.
+5. The student **starts the following week**.
+
+Records are kept on paper or by the owner. Only the owner handles enquiries; there are no office staff.
+
+### 2.4 Target audience
+- **Parents** of children aged roughly 5–15, across **all of Thrissur town**
+- **Teenagers** and **adults** learning for themselves (all courses are open to all ages)
+- **Malayali / Indian families outside Kerala and abroad** wanting online classes
+
+---
+
+## 3. Goals, Non-Goals and Success Measures
+
+### 3.1 Goals
+| # | Goal |
+|---|---|
+| G1 | Be findable on Google search and Google Maps for local music/dance class searches |
+| G2 | Turn visitors into contacts: Call, WhatsApp or enquiry form within one tap from any page |
+| G3 | Build trust through achievements, exam results, events and photos |
+| G4 | Never lose a form enquiry; let the owner track every one to a result |
+| G5 | Owner updates all content alone, without technical help |
+| G6 | Promote online classes to students outside Thrissur and India |
+
+### 3.2 Non-goals (this release)
+- Student records, fee tracking, receipts or attendance ("Option B", deferred)
+- Online payments (Razorpay)
+- Multiple admin users or teacher logins
+- Malayalam language
+- Automated WhatsApp messages (paid WhatsApp Business API)
+
+### 3.3 Success measures (proposed; the owner sets targets)
+| Measure | How it is seen |
+|---|---|
+| Website enquiries per month | Admin dashboard "Enquiries this month" |
+| Enquiry → admission rate | Count of "Admitted" ÷ total enquiries (dashboard) |
+| New enquiries left uncontacted | Dashboard "New enquiries" should trend to 0 |
+| Google Maps calls / direction requests | Google Business Profile insights (after setup) |
+| Owner self-sufficiency | Content changes made by the owner without developer help |
+
+---
+
+## 4. Users and Personas
+
+| Persona | Description | Needs | Access |
+|---|---|---|---|
+| **Owner (Administrator)** | Runs the institute and is the only system user. Non-technical. | Simple screens in business language; see enquiries quickly; change prices, text and photos alone | Full admin panel (username + password) |
+| **Parent** | Thrissur parent looking for classes for a child, usually on a mobile phone | Courses, prices, trust signals, location, an easy way to call or WhatsApp | Public website only |
+| **Adult / teen learner** | Wants to learn an instrument or dance | Is it for my age? When are classes? How much? | Public website only |
+| **Overseas / online student** | Lives outside Kerala or India | Online availability, time window (IST), how to ask fees | Public website only |
+
+**Roles explicitly not required:** office staff, teachers, students or parents with logins.
+
+---
+
+## 5. Scope
+
+### 5.1 Release history
+| Release | Content | Status |
+|---|---|---|
+| V1.0 (static) | 4-page static site (Home, Courses, Achievements, Contact) | Built 5 Dec 2026, **superseded** by V1.1 (`website/` folder kept for reference) |
+| **V1.1 (current)** | 6 public pages + enquiry form + admin panel (Change Request 1) | Built 8 Dec 2026; running locally; awaiting owner review and go-live |
+
+### 5.2 In scope – V1.1
+**Public website:** Home, Courses, Achievements, Events, Gallery, Contact (with enquiry form), Thank-you page, error pages, floating WhatsApp button, Call buttons, Google Map, Instagram link, local-search (SEO) data.
+
+**Admin panel:** login/logout, login lockout, change password, dashboard, enquiries (list, filter, detail, status, notes, delete), courses, achievements, events, gallery photos, website settings (text, contact details, logo, main photo).
+
+**Outside the website but in the plan:** step-by-step guidance for the owner to create a free Gmail and a **Google Business Profile** (Google Maps listing).
+
+### 5.3 Out of scope – V1.1 (see Roadmap §18)
+Fee and student management, payments, receipts, attendance, email alerts, a live Instagram feed, multi-user roles, Malayalam.
+
+---
+
+## 6. Business Rules and Logic
+
+### 6.1 Content and publishing rules (mandatory)
+| ID | Rule |
+|---|---|
+| BR-01 | **Teacher names must never appear anywhere on the public website.** (The "3 Specialist Teachers" count is allowed.) |
+| BR-02 | Show only **"starting from"** monthly prices for in-person courses. Never show full fee tables. |
+| BR-03 | Online class fees (India and overseas) are **never shown**; display "Contact us for online fees". |
+| BR-04 | **No student names and no recognisable children's photos** without written parental permission. Every gallery upload requires the owner to tick a permission confirmation. |
+| BR-05 | Achievement claims are published only in wording the owner approves. Unconfirmed details carry a visible yellow "TBC" label until the owner clears it. |
+| BR-06 | No invented facts: awards, counts, years, affiliations or timings. |
+| BR-07 | Visiting info is always shown as "{days}, {hours}. No appointment needed." |
+| BR-08 | Dance is offered **at the institute only**, never online. |
+| BR-09 | Overseas online classes run only within **9:30 AM – 9:30 PM IST**. |
+| BR-10 | Hidden ("unpublished") courses, achievements, events and photos must never appear publicly. |
+
+### 6.2 Enquiry rules
+| ID | Rule |
+|---|---|
+| BR-20 | Statuses: **New → Contacted → Admitted** or **Closed**. Any status can be changed to any other by the owner. |
+| BR-21 | Every new enquiry starts as **New**. |
+| BR-22 | Duplicate enquiries (same phone) are **kept**, and the detail screen warns "This phone number has sent N other enquiries" with links. |
+| BR-23 | Deleting a course must **not** delete its enquiries. The enquiry keeps the course name as text. |
+| BR-24 | The owner should use **Closed** rather than delete for real enquiries. Delete is meant for spam and tests (the UI states this). |
+| BR-25 | The WhatsApp follow-up link from the website's thank-you page must not contain the student's name or other personal details; it may contain the course name. |
+| BR-26 | The enquirer must tick consent ("I agree that Mewije Music Academy may contact me about this enquiry"). |
+| BR-27 | Indian 10-digit phone numbers are converted to WhatsApp format by adding country code 91 (a leading 0 is dropped). |
+
+### 6.3 Event rules
+| ID | Rule |
+|---|---|
+| BR-30 | An event dated **today or later** is "Upcoming"; after its date it automatically becomes "Past". Events without a date are listed under Past. |
+| BR-31 | The Home page shows up to **3** upcoming published events, nearest first. |
+
+### 6.4 Achievement rules
+| ID | Rule |
+|---|---|
+| BR-40 | The Home page shows up to **3** published achievements marked "Show on Home page", by position number. |
+| BR-41 | The dashboard counts achievements that still have a TBC note. |
+
+### 6.5 Fee and admission rules (**recorded for the future fee module, NOT calculated by V1.1**)
+These rules come from the owner and must be used exactly when fee tracking (Option B) is built.
+
+| ID | Rule | Owner's example / expected result |
+|---|---|---|
+| FEE-01 | **Admission fee ₹500**, paid once, **in-person students only** | New keyboard student at the institute → ₹500 |
+| FEE-02 | **No admission fee** for online or overseas students | Online violin student from Dubai → ₹0 admission |
+| FEE-03 | Admission is charged **separately for dance and for instruments** | Keyboard + Dance → ₹500 + ₹500 = **₹1,000** |
+| FEE-04 | **Joining mid-month:** join on the **1st–15th → full monthly fee**; join on the **16th or later → half the monthly fee** for the first month | Monthly fee ₹1,000, joins 20 Dec → ₹500 for December + ₹500 admission (in person) = **₹1,000** |
+| FEE-05 | Monthly fees vary by **course**, **group vs individual**, and **beginner vs advanced** | Amounts per combination **TBC** |
+| FEE-06 | Known amounts: Keyboard ₹1,000/month (type TBC); Keyboard/Guitar/Piano group in person from ₹700; Violin ₹500 (type TBC); Dance ₹600/month (corrected from ₹800 on 5 Dec 2026) | – |
+| FEE-07 | Overseas online: **₹1,000 per hour** (= per class; currency and billing cycle TBC) | 4 classes in a month → likely ₹4,000 (**TBC**) |
+| FEE-08 | **Exam fees (ABRSM/RSL)** are paid separately to the exam board, not to the institute | – |
+| FEE-09 | Open questions: one admission fee or two for two instruments (e.g. Keyboard + Guitar)? Refunds, pauses, late fees and discounts were not discussed. | **TBC** |
+
+**Draft formula (for Option B, to be confirmed with the owner before coding):**
+```
+first_month_fee = monthly_fee                 if join_day <= 15
+                = monthly_fee / 2             if join_day >= 16
+admission_fee   = 0                           if mode is Online
+                = 500 × (number of distinct categories joined: "Dance", "Instruments")
+amount_due_first_payment = first_month_fee + admission_fee
+```
+
+---
+
+## 7. Public Website – Functional Requirements
+
+### 7.1 Global elements (all public pages)
+| ID | Requirement |
+|---|---|
+| FR-P01 | **Header:** logo (uploaded image, or a round initial-letter placeholder), institute name, tagline, menu (Home, Courses, Achievements, Events, Gallery, Contact), and a Call button showing the phone number (hidden on narrow screens). The current page is highlighted. |
+| FR-P02 | **Mobile menu:** below 900 px wide the menu collapses into a ☰ button. |
+| FR-P03 | **Floating WhatsApp button** (bottom-right) on every page; opens `wa.me/{number}` with the configured greeting. |
+| FR-P04 | **Footer:** name, address, page links, phone, WhatsApp, Instagram, visiting days and hours, © year (updated automatically). |
+| FR-P05 | All contact data comes from **Website Settings** (no hard-coded phone or address in page content). |
+| FR-P06 | Each page has its own title and meta description for search engines. The site carries structured data (`MusicSchool` + `LocalBusiness`) with name, phone, address, geo location and Instagram. |
+| FR-P07 | Friendly error pages for 404 (not found), 413 (photo too large) and 500 (server error), with the phone number. |
+
+### 7.2 Home (`/`)
+| ID | Requirement |
+|---|---|
+| FR-H01 | Hero: small heading, main title and welcome text (all editable), **WhatsApp Us** and **Explore Courses** buttons, and the main photo (or a placeholder prompting the owner to upload one). |
+| FR-H02 | Gold strip: "Visit us {days}, {hours}" + visit note. |
+| FR-H03 | Achievements section: up to 3 (BR-40), with a "See all achievements" button. Hidden when there are none. |
+| FR-H04 | Courses grid: every published course with photo or icon, tags, "From ₹X / month" (if a price is set) and a "View details" link to its section on the Courses page. |
+| FR-H05 | Online classes banner + "Contact us for online fees" WhatsApp button. |
+| FR-H06 | Upcoming events (up to 3, BR-31), shown only if any exist. |
+| FR-H07 | "Why Mewije?" block: 3 Specialist Teachers, Exam Preparation, All Ages Welcome, Online Classes. |
+| FR-H08 | Instagram section: placeholder tiles + "Follow @handle" button (live feed in the future). |
+| FR-H09 | Closing call-to-action: WhatsApp + "Send an Enquiry" (links to the Contact form). |
+
+### 7.3 Courses (`/courses`)
+| ID | Requirement |
+|---|---|
+| FR-C01 | One section per published course, ordered by position, with anchor `#{slug}` (e.g. `#violin`). |
+| FR-C02 | Each section shows: photo or icon, name, description, and a fact list (Levels/styles, Grade exams, Class, At the institute, Online). **Empty facts are not shown.** |
+| FR-C03 | "From ₹X / month" (hidden if no price) and an "Ask about {course}" WhatsApp button with a course-specific pre-filled message. |
+| FR-C04 | Price note under the list (editable). |
+| FR-C05 | Online classes section (`#online`). |
+| FR-C06 | "How to Join" in 3 steps: Call/WhatsApp/enquire → Visit (days, hours, no appointment) → Fill in admission form and start the following week. |
+
+### 7.4 Achievements (`/achievements`)
+| ID | Requirement |
+|---|---|
+| FR-A01 | All published achievements: icon, title, description, optional photo, and the TBC label if a note is set. |
+| FR-A02 | An "About the Grade Exams" block explaining ABRSM (Keyboard & Piano) and RSL/Rockschool (Keyboard & Piano, Violin). |
+| FR-A03 | Call-to-action: "Your child could be next" + WhatsApp + View Courses. |
+
+### 7.5 Events (`/events`)
+| ID | Requirement |
+|---|---|
+| FR-E01 | "Upcoming Events" (date ascending) and "Past Events" (date descending) per BR-30. |
+| FR-E02 | Each event card: cover photo or icon, date badge, title, venue, description. |
+| FR-E03 | If there are no upcoming events, show a friendly message linking to Instagram. |
+
+### 7.6 Gallery (`/gallery`)
+| ID | Requirement |
+|---|---|
+| FR-G01 | Grid of published photos, newest first, with captions. |
+| FR-G02 | Category filter buttons (All, Institute, Classes, Performances, Events), shown only for categories that have photos and only if there is more than one. |
+| FR-G03 | Clicking or pressing Enter on a photo opens a larger preview (lightbox), which closes with ×, Escape or a click outside. |
+| FR-G04 | Empty state: "Photos are coming soon" + Instagram link. |
+
+### 7.7 Contact & Enquiry (`/contact`)
+| ID | Requirement |
+|---|---|
+| FR-K01 | Contact card: address, phone (tap to call), days and hours, and **Call Now**, **WhatsApp** and **Get Directions** buttons (Google Maps directions to the saved coordinates). |
+| FR-K02 | Embedded Google Map at the saved coordinates. |
+| FR-K03 | **Enquiry form** (`#enquiry`) with the fields below. |
+| FR-K04 | Server-side validation; on error, show a banner "Please check the highlighted fields" plus a message under each faulty field; entered values are kept. |
+| FR-K05 | On success: save the enquiry (status New) and redirect to `/thank-you`. |
+| FR-K06 | Spam protection: a hidden "website" field. If it is filled, pretend success and save nothing. |
+| FR-K07 | "Good to Know" info cards: finding us, online students, Instagram. |
+
+**Enquiry form fields** (approved by the owner on 5 Dec 2026, plus consent from the original requirements):
+
+| Field | Required | Validation / options |
+|---|---|---|
+| Student's name | ✅ | max 120 characters |
+| Student's age | ✅ | whole number, 2–100 |
+| Parent's name (for children) | – | max 120 |
+| Phone / WhatsApp number | ✅ | 8–20 characters: digits, spaces, dashes, optional leading + |
+| Email | – | valid email if given |
+| Course interested in | ✅ | published courses + "Not sure yet / other" |
+| Online or at the institute? | ✅ | "At the institute" / "Online" |
+| Country / city (for online students) | – | max 160 |
+| Message | – | max 2,000 |
+| Consent to be contacted | ✅ | checkbox |
+
+### 7.8 Thank-you (`/thank-you`)
+| ID | Requirement |
+|---|---|
+| FR-T01 | Confirmation message + **"Also send on WhatsApp"** button with "Hello, I have just sent an enquiry on your website about {course} classes." (no personal details, BR-25) + Back to Home. |
+
+---
+
+## 8. Admin Panel – Functional Requirements
+
+### 8.1 Access and security
+| ID | Requirement |
+|---|---|
+| FR-AD01 | The admin area lives at `/admin`. Every admin page except Login redirects to Login if the user is not logged in. |
+| FR-AD02 | **No public sign-up.** The first admin account is created either (a) on the **local practice copy** through the browser page `/admin/first-time-setup` (works only when no admin exists, the request comes from this computer, and no `DATABASE_URL` is set; it switches off for good once a login exists), or (b) on any copy, including live, from the command line: `flask --app run create-admin`. The password must be ≥10 characters and is entered twice. |
+| FR-AD03 | Forgotten password: `flask --app run reset-password` (command line). |
+| FR-AD04 | **Lockout:** 5 failed logins from one IP within 15 minutes block login for 15 minutes ("Too many wrong attempts…"). A successful login clears the counter. |
+| FR-AD05 | After login, redirect to the requested page only if it is a safe local path; otherwise go to the Dashboard. |
+| FR-AD06 | Logout is a protected POST button; the session is cleared. |
+| FR-AD07 | Change Password screen: current password + new (≥10 characters) + confirm. |
+| FR-AD08 | Admin pages carry `noindex, nofollow`. |
+| FR-AD09 | Every form and delete button is protected against forged requests (CSRF). Every delete asks "Delete …? This cannot be undone." |
+
+### 8.2 Layout
+Sidebar menu (on mobile, a ☰ Menu top bar): 🏠 Dashboard · 📩 Enquiries (gold badge = number of New) · 🎹 Courses · 🏆 Achievements · 📅 Events · 🖼️ Photos · ⚙️ Website Settings · 🌐 View Website ↗ · 🔑 Change Password · 🚪 Log out. Success and error messages appear at the top of the page.
+
+### 8.3 Dashboard
+| ID | Requirement |
+|---|---|
+| FR-D01 | Summary cards (each clickable): New enquiries (highlighted if > 0), Enquiries this month (IST), Total enquiries, Admitted, Courses on website, Upcoming events, Photos in gallery, Achievements still TBC (highlighted if > 0). |
+| FR-D02 | Latest 5 enquiries (date, student + age, course, phone, status). |
+| FR-D03 | Quick actions: + Add Event, + Add Achievement, + Add Photo, Change course prices. |
+
+### 8.4 Enquiries
+| ID | Requirement |
+|---|---|
+| FR-EN01 | Status tabs with counts: All, New, Contacted, Admitted, Closed. |
+| FR-EN02 | Filters: search (student name, parent name, phone), course, status, from date, to date (dates in **IST**), Clear. |
+| FR-EN03 | Table: date and time (IST), student (age), parent, phone (tap to call), course, mode, status badge; newest first; result count. |
+| FR-EN04 | Detail screen: all fields, received date and time (IST), **Call** and **WhatsApp** buttons (WhatsApp pre-filled: "Hello {parent}, thank you for your enquiry about {course} classes at {institute}."), duplicate-phone warning (BR-22). |
+| FR-EN05 | Follow-up form: status dropdown + private notes → Save → "Enquiry saved." |
+| FR-EN06 | Delete with confirmation; help text recommends Closed for real enquiries. |
+
+### 8.5 Courses
+| ID | Requirement |
+|---|---|
+| FR-CO01 | List: position, name, tags, starting price (or "Not shown"), Shown/Hidden, Edit, Delete. |
+| FR-CO02 | Add/Edit fields: Course name*, Starting price per month (empty = hidden), Short labels (comma-separated), Description, Levels/styles, Grade exams, Class details, At the institute, Online, Picture symbol (music note/dancer), Photo (upload/replace/remove), Position, Show on website. |
+| FR-CO03 | The web address part (slug) is generated from the name on creation and made unique (e.g. `carnatic-vocal`, `carnatic-vocal-2`); it does not change on rename. |
+| FR-CO04 | Delete removes the photo file and keeps enquiries (BR-23). |
+
+### 8.6 Achievements
+| ID | Requirement |
+|---|---|
+| FR-AC01 | List: position, title, TBC note (warning pill), where shown (Hidden / Achievements page / Home page). |
+| FR-AC02 | Add/Edit fields: Title*, Description (with a privacy reminder), Still-to-confirm note, Symbol (star/award/certificate), Position, Photo, Also show on Home page, Show on website. |
+
+### 8.7 Events
+| ID | Requirement |
+|---|---|
+| FR-EV01 | List: date, title, venue, status (Hidden / Upcoming / Past). |
+| FR-EV02 | Add/Edit fields: Event name*, Date, Venue, Description, Photo, Show on website. |
+
+### 8.8 Photos (Gallery)
+| ID | Requirement |
+|---|---|
+| FR-PH01 | Upload form: Photo*, Caption, Category (Institute, Classes, Performances, Events), **permission checkbox*** (BR-04), Show on website. |
+| FR-PH02 | Photo cards: caption, category and shown/hidden editable in place (Save); Delete (removes the file). |
+
+### 8.9 Website Settings
+| ID | Requirement |
+|---|---|
+| FR-S01 | Photos: upload, replace or remove the **logo** and the **main Home photo**. |
+| FR-S02 | Text settings grouped as Institute, Contact details and Home page text (see §11); one Save for all. |
+| FR-S03 | Values are stored as plain text and **always escaped** on the website (no HTML can be injected). |
+
+### 8.10 Photo upload rules (all upload points)
+| ID | Requirement |
+|---|---|
+| FR-UP01 | Allowed: JPG, JPEG, PNG, WEBP. Maximum 10 MB per request. |
+| FR-UP02 | The file must open as a real image, or it is rejected with "This file is not a valid photo." |
+| FR-UP03 | Auto-rotated, resized to a maximum of 1600 px, re-saved (JPEG quality 85, or PNG if transparent). **Hidden details such as GPS location are removed.** |
+| FR-UP04 | Saved with random names under `static/uploads/{courses|achievements|events|gallery|site}/`. A replaced or deleted record's old file is removed. |
+| FR-UP05 | If the upload fails, nothing else on that record is changed or deleted. |
+
+---
+
+## 9. Key Workflows
+
+### 9.1 Enquiry to admission (to-be)
+```
+Parent finds site (Google / Maps / Instagram / word of mouth)
+   ├─► taps WhatsApp or Call ───────────────► owner replies directly (outside the system)
+   └─► fills enquiry form ─► saved as NEW ─► thank-you page ─► (optional) "Also send on WhatsApp"
+                                   │
+Owner opens admin: Dashboard shows "New enquiries: N"
+   ─► opens enquiry ─► Call / WhatsApp ─► status CONTACTED + note ("Visiting Saturday")
+   ─► parent visits institute (Mon–Sat 9:30–6:30) ─► paper admission form + cash admission fee
+   ─► status ADMITTED   (or CLOSED if not joining)
+   ─► student starts the following week
+```
+
+### 9.2 Enquiry status model
+```
+NEW ──► CONTACTED ──► ADMITTED
+  │          │
+  └──────────┴──────► CLOSED        (owner may set any status at any time)
+```
+
+### 9.3 Content update (example: price change)
+Admin → Courses → Edit "Violin" → Starting price 500 → 600 → Save → "'Violin' saved." → the website shows "From ₹600 / month" immediately.
+
+### 9.4 Confirming an achievement
+Admin → Achievements → Edit → correct the wording → empty "Still to confirm" → Save → the yellow label disappears from the website and the dashboard TBC count drops.
+
+### 9.5 Adding a photo
+Admin → Photos → choose file → caption → category → tick permission → Upload → resized and stripped of location data → appears in the Gallery (if shown).
+
+### 9.6 Forgotten password
+VS Code Terminal → `.\.venv\Scripts\flask.exe --app run reset-password` → username → new password twice.
+
+---
+
+## 10. Data Model
+
+All tables have an integer primary key unless noted. Timestamps are stored in **UTC** and displayed in **IST (UTC+5:30)**.
+
+| Table | Fields |
+|---|---|
+| `admins` | id, username (unique), password_hash, created_at, updated_at |
+| `login_attempts` | id, ip (indexed), attempted_at (indexed) |
+| `settings` | **key** (PK), value (text) |
+| `courses` | id, title, slug (unique), icon (note/dance), tags, description, levels, exams, class_info, institute_timing, online_info, price_from (int, nullable), image_filename, sort_order, is_published, created_at, updated_at |
+| `achievements` | id, title, description, icon (star/award/cert), pending_note, image_filename, show_on_home, sort_order, is_published, created_at, updated_at |
+| `events` | id, title, event_date (date, nullable, indexed), venue, description, cover_image, is_published, created_at, updated_at |
+| `gallery_items` | id, image_filename, caption, category, is_published, created_at |
+| `enquiries` | id, student_name, student_age, parent_name, phone (indexed), email, course_id (FK → courses, **ON DELETE SET NULL**), course_name (text copy), mode, location, message, consent, status (indexed: New/Contacted/Admitted/Closed), admin_notes, created_at, updated_at |
+
+**Starting content** (`flask setup`): the 4 courses and 3 achievements above, with the owner-approved wording and TBC notes.
+
+---
+
+## 11. Editable Website Settings
+
+| Group | Key | Default |
+|---|---|---|
+| Institute | institution_name | Mewije Music Academy |
+| | tagline | Music & Dance · Viyyur, Thrissur |
+| Contact | phone_display | +91 90741 81913 |
+| | phone_dial | +919074181913 |
+| | whatsapp_number | 919074181913 |
+| | address | Chelappaden Memorial Building, Shornur Road, / Near Companypadi Stop, P.O. Viyyur, / Thrissur – 680010, Kerala |
+| | visiting_days / visiting_hours | Monday – Saturday / 9:30 AM – 6:30 PM |
+| | instagram_handle | mewije_musicacademy |
+| | map_lat / map_lng | 10.552312 / 76.214304 |
+| Home text | hero_eyebrow, hero_title, hero_text, visit_note, online_title, online_text, courses_intro, price_note, whatsapp_greeting | As approved in the 5 Dec 2026 design |
+| Images | logo_image, hero_image | empty (placeholders shown) |
+
+---
+
+## 12. Integrations
+
+| Integration | V1.1 behaviour | Future |
+|---|---|---|
+| **WhatsApp** | Free click-to-chat links (`https://wa.me/{number}?text=…`), URL-encoded, no personal data in public links | WhatsApp Business app auto-reply (owner's phone; free). Paid Business API only if approved. |
+| **Phone** | `tel:` links | – |
+| **Google Maps** | Embedded map + "Get Directions" link from the saved coordinates | Link the website to the Google Business Profile |
+| **Instagram** | Profile links + placeholder tiles | Live feed via a widget service (needs a Business/Creator account) or selected embedded posts |
+| **Email** | Not used | SMTP alert to the owner's Gmail on each new enquiry. Saving the enquiry must still work if email fails. |
+| **Razorpay** | Not used | Only with Option B, after the payment rules are confirmed; test mode first; server-side signature verification; never store card data |
+
+---
+
+## 13. Non-Functional Requirements
+
+| Area | Requirement |
+|---|---|
+| **Responsive** | Works on phones (≥320 px), tablets and desktops; breakpoints at 1100, 900 and 560 px. Most visitors use mobile. |
+| **Usability** | Plain business language ("Save", "Add Event", "Starting price"); empty fields are hidden publicly; confirmations on delete; success messages after save. |
+| **Accessibility** | Skip-to-content link; labels on every input; `aria-invalid` on errors; keyboard-usable menu, gallery and lightbox; visible focus outline; alt text on photos; readable contrast. |
+| **Performance** | Photos resized to ≤1600 px; lazy loading for below-the-fold images; minimal JavaScript; no front-end framework. |
+| **Security** | Hashed passwords (Werkzeug); CSRF on all forms; HttpOnly + SameSite=Lax cookies, Secure cookies on HTTPS (`SESSION_COOKIE_SECURE=true`); 8-hour session lifetime; login lockout; safe redirects; security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`); upload validation; auto-escaped output; secrets only in `.env` (never in Git). |
+| **Privacy** | Collect only the approved enquiry fields; consent checkbox; enquiries visible only to the admin; photo location data removed; child-photo permission rule (BR-04). |
+| **Reliability** | Valid enquiries are saved before anything else happens; friendly error pages; future email failures must not block saving. |
+| **SEO** | Unique page titles and descriptions; semantic headings; descriptive URLs; LocalBusiness/MusicSchool structured data; Open Graph tags; `sitemap.xml` + `robots.txt` once the domain is known. |
+| **Compatibility** | Current Chrome, Edge, Safari and Firefox, including mobile. |
+| **Maintainability** | Flask blueprints (public/admin); reusable Jinja layouts and macros; one stylesheet per area; automated tests. |
+| **Backup** | Monthly backup of the database and `static/uploads` (see §15). |
+
+---
+
+## 14. Technology and Architecture
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.12 |
+| Web framework | Flask 3.1 (blueprints `public` and `admin`) |
+| Database access | Flask-SQLAlchemy 3.1 / SQLAlchemy 2.0 |
+| Database | **SQLite** on the local computer (`instance/mewije.db`); **MySQL** in production via `DATABASE_URL=mysql+pymysql://…` |
+| Authentication | Flask-Login + Werkzeug password hashing |
+| Forms / CSRF | Flask-WTF / WTForms 3.2 |
+| Images | Pillow |
+| Front end | Server-rendered Jinja templates, hand-written CSS (Purple & Gold), small vanilla JS; Google Fonts (Playfair Display, Poppins) |
+| Tests | pytest (24 tests) |
+| Config | `.env` via python-dotenv (`SECRET_KEY`, `DATABASE_URL`, `SESSION_COOKIE_SECURE`) |
+
+```
+webdesignai/
+├── run.py                    # starts the app
+├── requirements.txt
+├── .env / .env.example       # secrets (never commit .env)
+├── app/
+│   ├── __init__.py           # create_app, filters, error pages, CLI: setup / create-admin / reset-password
+│   ├── config.py             # Config, TestConfig
+│   ├── extensions.py         # db, login_manager, csrf
+│   ├── models.py             # tables (§10)
+│   ├── forms.py              # all forms + validation
+│   ├── utils.py              # settings, WhatsApp helpers, IST, image saving
+│   ├── seed.py               # starting content
+│   ├── public/routes.py      # public pages + enquiry
+│   ├── admin/routes.py       # admin panel
+│   ├── templates/public/…    # public pages
+│   ├── templates/admin/…     # admin screens
+│   └── static/ (css, js, images, uploads/)
+├── instance/mewije.db        # local database (not in Git)
+├── tests/                    # pytest suite
+├── website/                  # V1.0 static site – superseded, reference only
+└── docs/                     # requirements, notes, PRD, admin guide
+```
+
+---
+
+## 15. Deployment, Operations and Backup
+
+### 15.1 Hosting requirements
+- Supports **Python 3.10+ web apps (WSGI)** and **MySQL**, with **free HTTPS (SSL)**. Approximate cost: ₹3,000–8,000 per year.
+- A domain name (e.g. `.com` or `.in`): approximately ₹500–1,000 per year.
+- Writable persistent storage for `app/static/uploads/`.
+
+### 15.2 Go-live steps
+1. The owner buys the domain and hosting; the developer receives access through a secure channel (never in chat).
+2. Create the MySQL database. Set `.env` on the server: a new `SECRET_KEY`, `DATABASE_URL`, `SESSION_COOKIE_SECURE=true`.
+3. Install `requirements.txt`; run `flask --app run setup`; the owner runs `create-admin` on the server.
+4. Configure WSGI (`run:app`); serve `/static` efficiently; force HTTPS. If behind a proxy, enable `ProxyFix` so the login lockout sees real IPs.
+5. Add `sitemap.xml` and `robots.txt` with the real domain.
+6. Remove all TBC labels or confirm them; add the logo and photos.
+7. Link the website in the Google Business Profile and the Instagram bio.
+8. Final test on a real phone (see §16).
+
+### 15.3 Backup and restore
+| What | How often | How |
+|---|---|---|
+| Database | Monthly (weekly once busy) | Local: copy `instance/mewije.db`. Live: hosting MySQL backup / `mysqldump`. |
+| Photos | Monthly | Copy `app/static/uploads/` |
+| Restore | When needed | Put the files back / import the dump; restart the app |
+
+### 15.4 Running locally (owner)
+`Terminal → New Terminal` → `.\.venv\Scripts\python.exe run.py` → website at http://127.0.0.1:5000, admin at http://127.0.0.1:5000/admin. Stop with Ctrl + C. Full guide: `docs/ADMIN_GUIDE.md`.
+
+---
+
+## 16. Testing and Acceptance Criteria
+
+### 16.1 Automated tests (`.venv\Scripts\python.exe -m pytest`) – 24 passing as of 8 Dec 2026
+| Area | Tests |
+|---|---|
+| Public | All 6 pages load; no teacher names on any page; prices and WhatsApp link present; hidden course not shown; 404 page |
+| Enquiry | Valid enquiry saved, visible to admin, WhatsApp number formatted; thank-you page has no personal data; invalid input rejected with messages; spam trap; status and notes update and filter |
+| Security | Admin pages require login; wrong-password lockout after 5; unsafe `next` redirect blocked; logout; change password |
+| Content | Change course price; add course with photo (resized); delete course keeps enquiries; add achievement; events upcoming/past split; gallery requires permission; upload and hide photo; fake or non-image files rejected; settings update; HTML in settings escaped |
+
+### 16.2 Owner acceptance checklist (before go-live)
+- [ ] All public pages look right on the owner's phone and on a computer
+- [ ] A test enquiry arrives in the admin panel; status, notes and delete work
+- [ ] The owner changes a price and sees it on the website
+- [ ] The owner adds an event, an achievement and a photo
+- [ ] Logo and main photo uploaded
+- [ ] All TBC labels resolved
+- [ ] WhatsApp, Call and Get Directions work from a phone
+- [ ] Owner can log in, log out and change the password
+
+---
+
+## 17. Content Inventory and Pending Owner Inputs
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Logo file (original, or the Instagram picture) | ⏳ Pending |
+| 2 | Safe photos: building, classrooms, instruments, stage shots without recognisable children | ⏳ Pending |
+| 3 | Grade exam success: approximate number of students and grades | ⏳ TBC |
+| 4 | High Achiever Award – South India: organisation, year, recipient | ⏳ TBC |
+| 5 | Kalolsavam "since 2006": what it refers to | ⏳ TBC |
+| 6 | Guitar exam board | ⏳ TBC |
+| 7 | Instagram account type (Business/Creator) for a live feed | ⏳ TBC |
+| 8 | Gmail account for the institute | ⏳ Planned |
+| 9 | Google Business Profile | ⏳ Planned (owner guided step by step) |
+| 10 | Domain + hosting | ⏳ When ready to go live |
+| 11 | Parental photo permission line added to the paper admission form | 💡 Suggested |
+| 12 | Map location | ✅ 10.552312, 76.214304 |
+| 13 | Colours (Purple & Gold), name, contact details, prices | ✅ Confirmed |
+
+---
+
+## 18. Roadmap and Future Phases
+
+| Phase | Feature | Notes / prerequisites |
+|---|---|---|
+| **Now** | Owner review of V1.1 → content entry → Gmail + Google Business Profile → go-live | §15, §17 |
+| Soon | **Email alert** on new enquiry | Needs Gmail + app password set in `.env` on the server |
+| Soon | **Live Instagram feed** | Business/Creator account |
+| Soon | WhatsApp Business app auto-reply | Free, set up on the owner's phone |
+| Later | **Option B – Students & Fees**: student register, enrolments per course, monthly fee due, payments (cash/UPI/bank), receipts, pending-fee list, fee reminders | Rules FEE-01…09 (§6.5); full fee table and open questions must be confirmed with worked examples before coding |
+| Later | Reports: monthly enquiries, admissions by course, fee collection | Depends on Option B |
+| **Phase 10** | **Online payments (Razorpay)**: see §18.1 | Added to the plan 8 Dec 2026; not started |
+| Optional | Attendance, progress and exam records; parent view | Not discussed; needs a discovery interview |
+| Optional | Malayalam version | Owner chose English only |
+
+### 18.1 Phase 10 – Online payments (Razorpay) — planned, not started
+**Prerequisites:** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); ideally Option B (student and fee tracking) so payments link to students and dues.
+
+| Step | Who | Requirement |
+|---|---|---|
+| Confirm fee rules | Owner | Full fee table, overseas currency, admission rule for two instruments |
+| Decide payable items | Owner | e.g. admission fee, monthly fee |
+| Optional quick start | Owner | Razorpay **Payment Links** created in the Razorpay dashboard and sent on WhatsApp; no website change |
+| Razorpay account | Owner | KYC (business PAN, bank account). API keys go into the server `.env` through a secure process, **never in chat** |
+| Policy pages | Owner + Claude | Terms, Privacy, Refund/Cancellation and Contact pages on the live site (required by Razorpay for activation) |
+| Checkout | Claude | Server creates the Razorpay order with an amount **calculated on the server** (never trusted from the browser); Razorpay Checkout (UPI, cards, net banking) |
+| Verification | Claude | Server verifies the payment signature; webhook signature verified if webhooks are used; failed, cancelled and duplicate callbacks handled safely |
+| Records | Claude | `payments` table (order id, payment id, amount, currency, status, verified_at, link to enquiry/student); admin list with filters |
+| Receipts | Claude | Receipt for each verified payment |
+| Test mode | Owner + Claude | All success, failure and cancel cases in Razorpay test mode |
+| Go live | Owner + Claude | Switch to live keys only after tests pass |
+
+**Rules:** never store card numbers, CVV or bank credentials; the secret key never reaches the browser; a payment is "Paid" only after server-side verification. **Cost:** Razorpay charges a per-transaction fee (typically about 2%; confirm at sign-up).
+
+---
+
+## 19. Assumptions, Risks and Open Questions
+
+### 19.1 Assumptions
+- A single owner administers everything, with one login.
+- Most visitors use mobile phones.
+- The current visiting hours, prices and online window stay valid until the owner edits them in the admin panel.
+
+### 19.2 Risks
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Enquiries depend on the owner's single phone | Missed parents | Enquiry form stored in the admin panel; dashboard "New" count; future email alert; WhatsApp Business auto-reply |
+| Publishing children's photos without consent | Legal and trust damage | BR-04 permission checkbox; consent line on the admission form |
+| Unverified achievement claims | Credibility | BR-05 TBC labels until confirmed |
+| Owner forgets the password | Locked out | `reset-password` command; guide in ADMIN_GUIDE.md |
+| No backups | Data loss | Monthly backup routine (§15.3) |
+| Hosting cost or complexity | Delay in going live | Choose managed Python hosting; developer-guided setup |
+| Not on Google Maps | Low discovery | Google Business Profile is a must-have |
+
+### 19.3 Open questions
+1. Exact achievement details (items 3–5 in §17).
+2. Guitar exam board.
+3. Full fee table, overseas currency and billing cycle, and the admission rule for two instruments (needed only for Option B).
+4. Instagram account type.
+5. Hosting provider and domain name.
+
+---
+
+## 20. Decision Log
+
+| Date | Decision |
+|---|---|
+| 5 Dec 2026 | Main problem: too few walk-ins → the product's priority is attracting enquiries |
+| 5 Dec 2026 | Single user (owner); no staff or teacher roles |
+| 5 Dec 2026 | Visits: informal meeting, Mon–Sat 9:30–6:30, no appointment |
+| 5 Dec 2026 | All ages for music and dance; dance in person only; online for Keyboard/Piano, Guitar, Violin incl. overseas (9:30 AM–9:30 PM IST) |
+| 5 Dec 2026 | Show only "starting from" prices (Keyboard/Piano ₹700, Guitar ₹700, Violin ₹500, Dance ₹600); online = "Contact us" |
+| 5 Dec 2026 | Option A: website only, no fee tracking |
+| 5 Dec 2026 | English only; Purple & Gold; name "Mewije Music Academy"; **no teacher names on the website** |
+| 5 Dec 2026 | No parental photo permission → no recognisable children's photos or names |
+| 5 Dec 2026 | Google Business Profile + Gmail included in the plan |
+| 5 Dec 2026 | V1.0 static 4-page site approved and built |
+| 8 Dec 2026 | **Change Request 1:** admin panel so the owner can self-update; adds enquiry form, Events and Gallery; stack becomes Flask + database (SQLite local / MySQL live) |
+| 8 Dec 2026 | Enquiry alerts: admin panel + "Also send on WhatsApp"; email later |
+| 8 Dec 2026 | **Phase 10 – Online payments (Razorpay)** added to the plan (not started; after go-live and confirmed fee rules) |
+| 9 Dec 2026 | **Version control (Git):** two branches, `Development` (all work) and `production` (live site). A checkpoint commit before each phase. **Never commit or push straight to production; production is only updated by merging Development** (enforced by `.githooks` + Claude deny rules; later GitHub branch protection + Pull Requests) |
+
+---
+
+## 21. Glossary
+
+| Term | Meaning |
+|---|---|
+| Admin panel | The private part of the website where the owner logs in to manage content and enquiries |
+| Enquiry | A message sent by a parent or student through the website form |
+| Published / Shown | Visible on the public website. Hidden items are saved but not shown. |
+| TBC | To be confirmed by the owner |
+| Slug | The short web-address name of a course (e.g. `violin` in `/courses#violin`) |
+| ABRSM | Associated Board of the Royal Schools of Music (UK) – graded music exams |
+| RSL | RSL Awards / Rockschool (UK) – graded contemporary music exams |
+| Kalolsavam | Kerala State School Arts Festival |
+| Google Business Profile | Free Google listing that puts the institute on Google Maps |
+| Option B | Future student and fee management module |
+| IST | Indian Standard Time (UTC+5:30) |
+| CSRF | A security check that stops other websites submitting forms on the owner's behalf |

@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, photo_field with context %}
+{% set section = 'events' %}
+{% block title %}{{ 'Add Event' if is_new else 'Edit Event' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.events') }}">← All events</a></p>
+<h1>{{ 'Add Event' if is_new else 'Edit: ' ~ item.title }}</h1>
+<p class="sub">Example: "Annual Day 2026", 20 Dec 2026, Viyyur Town Hall.</p>
+<form class="card" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.title, "full") }}
+    {{ field(form.event_date) }}
+    {{ field(form.venue) }}
+    {{ field(form.description, "full") }}
+    {{ photo_field(form, item.cover_image) }}
+    {{ field(form.is_published) }}
+  </div>
+  <div class="form-foot">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-light" href="{{ url_for('admin.events') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

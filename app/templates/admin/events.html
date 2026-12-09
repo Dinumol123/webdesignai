@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import delete_button with context %}
+{% set section = 'events' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Events</h1><p class="sub">Events with a future date appear as "Upcoming"; after the date passes they move to "Past Events" automatically.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.event_edit') }}">+ Add Event</a>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Event</th><th>Status</th><th></th></tr>
+  {% for ev in items %}
+  <tr>
+    <td>{{ ev.event_date.strftime('%d %b %Y') if ev.event_date else '–' }}</td>
+    <td><strong>{{ ev.title }}</strong>{% if ev.venue %}<div class="muted">{{ ev.venue }}</div>{% endif %}</td>
+    <td>{% if not ev.is_published %}<span class="pill pill-off">Hidden</span>
+        {% elif ev.event_date and ev.event_date >= today %}<span class="pill pill-on">Upcoming</span>
+        {% else %}<span class="pill pill-off">Past</span>{% endif %}</td>
+    <td class="actions"><a class="btn btn-light btn-sm" href="{{ url_for('admin.event_edit', id=ev.id) }}">Edit</a>{{ delete_button(url_for('admin.event_delete', id=ev.id), 'the event "' ~ ev.title ~ '"') }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No events yet. Click "+ Add Event" to add your first one, e.g. your Annual Day.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

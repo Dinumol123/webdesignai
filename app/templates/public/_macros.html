@@ -1,0 +1,26 @@
+{% macro icon(name) -%}<svg aria-hidden="true"><use href="#i-{{ name }}"/></svg>{%- endmacro %}
+
+{% macro photo_url(path) -%}{{ url_for('static', filename='uploads/' ~ path) }}{%- endmacro %}
+
+{% macro multiline(text) -%}{{ (text or '') | replace("\r", "") | e | replace("\n", "<br>"|safe) }}{%- endmacro %}
+
+{% macro ach_card(a) %}
+<div class="ach">
+  <div class="icon">{{ icon(a.icon) }}</div>
+  <h3>{{ a.title }}</h3>
+  <p>{{ a.description }}</p>
+  {% if a.pending_note %}<span class="tbc">{{ a.pending_note }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro event_card(ev) %}
+<article class="event">
+  <div class="cover">{% if ev.cover_image %}<img src="{{ photo_url(ev.cover_image) }}" alt="{{ ev.title }}" loading="lazy">{% else %}{{ icon('star') }}{% endif %}</div>
+  <div class="body">
+    {% if ev.event_date %}<span class="date">{{ ev.event_date.strftime('%d %b %Y') }}</span>{% endif %}
+    <h3>{{ ev.title }}</h3>
+    {% if ev.venue %}<div class="venue">📍 {{ ev.venue }}</div>{% endif %}
+    {% if ev.description %}<p>{{ ev.description }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}

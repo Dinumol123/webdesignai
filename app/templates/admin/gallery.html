@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, delete_button with context %}
+{% set section = 'photos' %}
+{% block title %}Photos{% endblock %}
+{% block content %}
+<h1>Photos</h1>
+<p class="sub">Photos added here appear on the website's Gallery page.</p>
+
+<form class="card" method="post" enctype="multipart/form-data" novalidate>
+  <h2>+ Add a photo</h2>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    <div class="field full{% if form.photo.errors %} has-error{% endif %}">
+      {{ form.photo.label() }}{{ form.photo(accept="image/jpeg,image/png,image/webp") }}
+      <div class="help">JPG, PNG or WEBP, up to 10 MB. Large photos are made smaller automatically, and hidden details such as location are removed.</div>
+      {% for e in form.photo.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+    {{ field(form.caption) }}
+    {{ field(form.category) }}
+    {{ field(form.permission, "full") }}
+    {{ field(form.is_published) }}
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Upload Photo</button></div>
+</form>
+
+<h2>Your photos ({{ items|length }})</h2>
+{% if items %}
+<div class="photo-grid">
+  {% for p in items %}
+  {% set ef = edit_forms[p.id] %}
+  <div class="photo-card" id="photo-{{ p.id }}">
+    <img src="{{ url_for('static', filename='uploads/' ~ p.image_filename) }}" alt="{{ p.caption }}" loading="lazy">
+    <div class="body">
+      <form method="post" action="{{ url_for('admin.gallery_edit', id=p.id) }}">
+        {{ ef.hidden_tag() }}
+        {{ field(ef.caption) }}
+        {{ field(ef.category) }}
+        {{ field(ef.is_published) }}
+        <div class="actions"><button class="btn btn-light btn-sm" type="submit">Save</button></div>
+      </form>
+      <div style="margin-top:8px">{{ delete_button(url_for('admin.gallery_delete', id=p.id), 'this photo') }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="muted">No photos yet. Upload your first photo above.</p></div>
+{% endif %}
+{% endblock %}

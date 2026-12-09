@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+instance/
+.pytest_cache/
+.DS_Store
+# Photos uploaded from the admin panel (back these up separately)
+app/static/uploads/
+
+# Personal Claude Code settings
+.claude/settings.local.json

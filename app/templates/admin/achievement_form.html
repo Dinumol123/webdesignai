@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, photo_field with context %}
+{% set section = 'achievements' %}
+{% block title %}{{ 'Add Achievement' if is_new else 'Edit Achievement' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.achievements') }}">← All achievements</a></p>
+<h1>{{ 'Add Achievement' if is_new else 'Edit: ' ~ item.title }}</h1>
+<p class="sub">Example: Title "Kalolsavam 2027 – A Grade", Description "Our students won A Grades in Bharatanatyam at the State School Kalolsavam."</p>
+<form class="card" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.title, "full") }}
+    {{ field(form.description, "full") }}
+    {{ field(form.pending_note, "full") }}
+    {{ field(form.icon) }}
+    {{ field(form.sort_order) }}
+    {{ photo_field(form, item.image_filename) }}
+    {{ field(form.show_on_home) }}
+    {{ field(form.is_published) }}
+  </div>
+  <div class="form-foot">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-light" href="{{ url_for('admin.achievements') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

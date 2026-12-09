@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% set section = 'enquiries' %}
+{% block title %}Enquiries{% endblock %}
+{% block content %}
+<h1>Enquiries</h1>
+<p class="sub">Every enquiry sent from the website's Contact page. Click a name to see details, update the status and add notes.</p>
+
+<div class="actions" style="margin-bottom:14px;">
+  <a class="btn btn-sm {{ 'btn-primary' if not f.status else 'btn-light' }}" href="{{ url_for('admin.enquiries') }}">All ({{ counts.values()|sum }})</a>
+  {% for s in statuses %}
+  <a class="btn btn-sm {{ 'btn-primary' if f.status == s else 'btn-light' }}" href="{{ url_for('admin.enquiries', status=s) }}">{{ s }} ({{ counts.get(s, 0) }})</a>
+  {% endfor %}
+</div>
+
+<form class="card" method="get">
+  <div class="filters">
+    <div class="field"><label for="q">Search name or phone</label><input type="search" id="q" name="q" value="{{ f.q }}" placeholder="e.g. Arjun or 98470"></div>
+    <div class="field"><label for="course">Course</label>
+      <select id="course" name="course"><option value="">All courses</option>
+        {% for c in course_names %}<option value="{{ c }}" {{ 'selected' if f.course == c }}>{{ c }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">All</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if f.status == s }}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="from">From date</label><input type="date" id="from" name="from" value="{{ f.from }}"></div>
+    <div class="field"><label for="to">To date</label><input type="date" id="to" name="to" value="{{ f.to }}"></div>
+    <div class="actions"><button class="btn btn-primary" type="submit">Search</button><a class="btn btn-light" href="{{ url_for('admin.enquiries') }}">Clear</a></div>
+  </div>
+</form>
+
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Student</th><th class="hide-sm">Parent</th><th>Phone</th><th>Course</th><th class="hide-sm">Mode</th><th>Status</th></tr>
+  {% for e in items %}
+  <tr>
+    <td>{{ (e.created_at|ist).strftime('%d %b %Y') }}<div class="muted">{{ (e.created_at|ist).strftime('%I:%M %p') }}</div></td>
+    <td><a href="{{ url_for('admin.enquiry_detail', id=e.id) }}"><strong>{{ e.student_name }}</strong></a> <span class="muted">({{ e.student_age }})</span></td>
+    <td class="hide-sm">{{ e.parent_name or '–' }}</td>
+    <td><a href="tel:{{ e.phone }}">{{ e.phone }}</a></td>
+    <td>{{ e.course_name }}</td>
+    <td class="hide-sm">{{ e.mode }}</td>
+    <td><span class="status status-{{ e.status }}">{{ e.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="muted" style="margin-top:10px;">Showing {{ items|length }} enquir{{ 'y' if items|length == 1 else 'ies' }}.</p>
+{% else %}
+<div class="card"><p class="muted">No enquiries found.</p></div>
+{% endif %}
+{% endblock %}

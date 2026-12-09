@@ -1,0 +1,126 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import icon, photo_url, ach_card, event_card %}
+{% block content %}
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">{{ site.hero_eyebrow }}</span>
+      <h1>{{ site.hero_title }}</h1>
+      <p>{{ site.hero_text }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-whatsapp" href="{{ wa() }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp Us</a>
+        <a class="btn btn-outline" href="{{ url_for('public.courses') }}">Explore Courses</a>
+      </div>
+    </div>
+    {% if site.hero_image %}
+    <img class="hero-photo" src="{{ photo_url(site.hero_image) }}" alt="{{ site.institution_name }}">
+    {% else %}
+    <div class="photo-ph"><div><b>📷 Main photo</b>Add a main photo from the admin panel: Website Settings → Photos.</div></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="visit">
+  <div class="wrap">
+    <span>🏫 <strong>Visit us {{ site.visiting_days }}, {{ site.visiting_hours }}</strong></span>
+    <span>{{ site.visit_note }}</span>
+  </div>
+</div>
+
+{% if achievements %}
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Our Students' Achievements</h2>
+      <p>Proud results from years of dedicated teaching.</p>
+    </div>
+    <div class="ach-grid">
+      {% for a in achievements %}{{ ach_card(a) }}{% endfor %}
+    </div>
+    <div class="center mt"><a class="btn btn-ghost" href="{{ url_for('public.achievements') }}">See all achievements</a></div>
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Our Courses</h2>
+      <p>{{ site.courses_intro }}</p>
+    </div>
+    <div class="course-grid">
+      {% for c in courses %}
+      <div class="course">
+        <div class="img{% if c.image_filename %} has-photo{% endif %}">
+          {% if c.image_filename %}<img src="{{ photo_url(c.image_filename) }}" alt="{{ c.title }} class" loading="lazy">
+          {% else %}<div>{{ icon(c.icon) }}</div>{% endif %}
+        </div>
+        <div class="body">
+          <h3>{{ c.title }}</h3>
+          <div class="tags">{% for t in c.tag_list %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+          {% if c.price_from is not none %}<div class="price">From <strong>₹{{ "{:,}".format(c.price_from) }}</strong> / month</div>{% endif %}
+          <a class="btn btn-ghost" href="{{ url_for('public.courses') }}#{{ c.slug }}">View details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="online">
+      <div>
+        <h3>🌍 {{ site.online_title }}</h3>
+        <p>{{ site.online_text }}</p>
+      </div>
+      <a class="btn btn-whatsapp" href="{{ wa('Hello, I would like to know about online classes and fees.') }}" target="_blank" rel="noopener">{{ icon('wa') }}Contact us for online fees</a>
+    </div>
+  </div>
+</section>
+
+{% if upcoming %}
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Upcoming Events</h2></div>
+    <div class="event-list">{% for ev in upcoming %}{{ event_card(ev) }}{% endfor %}</div>
+    <div class="center mt"><a class="btn btn-ghost" href="{{ url_for('public.events') }}">All events</a></div>
+  </div>
+</section>
+{% endif %}
+
+<section{% if not upcoming %} class="alt"{% endif %}>
+  <div class="wrap">
+    <div class="section-head"><h2>Why Mewije?</h2></div>
+    <div class="why-grid">
+      <div class="why"><div class="num">3</div><h3>Specialist Teachers</h3><p>Dedicated teachers in keyboard, piano, guitar, violin and dance.</p></div>
+      <div class="why"><div class="num" aria-hidden="true">🎓</div><h3>Exam Preparation</h3><p>Structured training for ABRSM and RSL grade exams.</p></div>
+      <div class="why"><div class="num" aria-hidden="true">👨‍👩‍👧</div><h3>All Ages Welcome</h3><p>Young children, teenagers and adults, at every level.</p></div>
+      <div class="why"><div class="num" aria-hidden="true">💻</div><h3>Online Classes</h3><p>Learn from home, in India or abroad.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Follow Us on Instagram</h2>
+      <p>See our latest classes, performances and celebrations.</p>
+    </div>
+    <div class="insta-grid">
+      <div>Your latest Instagram post will appear here</div>
+      <div>Instagram post</div>
+      <div>Instagram post</div>
+      <div>Instagram post</div>
+    </div>
+    <div class="center"><a class="btn btn-insta" href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">Follow @{{ site.instagram_handle }}</a></div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <h2>Ready to start learning?</h2>
+    <p>Send us an enquiry, call or WhatsApp us, or simply visit the institute {{ site.visiting_days }}, {{ site.visiting_hours }}.</p>
+    <div class="hero-actions">
+      <a class="btn btn-whatsapp" href="{{ wa() }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp Us</a>
+      <a class="btn btn-outline" href="{{ url_for('public.contact') }}#enquiry">Send an Enquiry</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

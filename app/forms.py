@@ -1,0 +1,126 @@
+from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed, FileField
+from wtforms import (BooleanField, DateField, IntegerField, PasswordField, SelectField,
+                     StringField, TextAreaField)
+from wtforms.validators import (DataRequired, Email, EqualTo, Length, NumberRange, Optional,
+                                Regexp)
+
+from .models import ENQUIRY_STATUSES
+
+PHOTO = FileField("Photo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP photos.")])
+
+
+# ------------------------------------------------------------------ public
+
+class EnquiryForm(FlaskForm):
+    student_name = StringField("Student's name", validators=[DataRequired("Please enter the student's name."), Length(max=120)])
+    student_age = IntegerField("Student's age", validators=[DataRequired("Please enter the student's age."),
+                                                            NumberRange(min=2, max=100, message="Please enter a valid age.")])
+    parent_name = StringField("Parent's name (for children)", validators=[Optional(), Length(max=120)])
+    phone = StringField("Phone / WhatsApp number", validators=[
+        DataRequired("Please enter a phone number."),
+        Regexp(r"^\+?[0-9\s\-]{8,20}$", message="Please enter a valid phone number (digits only, you may start with +)."),
+    ])
+    email = StringField("Email", validators=[Optional(), Email("Please enter a valid email address."), Length(max=160)])
+    course = SelectField("Course interested in", validators=[DataRequired("Please choose a course.")])
+    mode = SelectField("Online or at the institute?", choices=[("", "Please choose"), ("At the institute", "At the institute"), ("Online", "Online")],
+                       validators=[DataRequired("Please choose online or at the institute.")])
+    location = StringField("Country / city (for online students)", validators=[Optional(), Length(max=160)])
+    message = TextAreaField("Message", validators=[Optional(), Length(max=2000)])
+    consent = BooleanField("I agree that Mewije Music Academy may contact me about this enquiry.",
+                           validators=[DataRequired("Please tick the box so we can contact you.")])
+    website = StringField("Leave this empty")  # spam trap, hidden from people
+
+
+# ------------------------------------------------------------------ admin
+
+class LoginForm(FlaskForm):
+    username = StringField("Username", validators=[DataRequired(), Length(max=64)])
+    password = PasswordField("Password", validators=[DataRequired()])
+
+
+class FirstSetupForm(FlaskForm):
+    username = StringField("Choose a username", validators=[DataRequired("Please choose a username."), Length(min=3, max=64)])
+    password = PasswordField("Choose a password", validators=[DataRequired(), Length(min=10, message="Use at least 10 characters.")])
+    confirm = PasswordField("Type the password again", validators=[DataRequired(), EqualTo("password", "The two passwords do not match.")])
+
+
+class ChangePasswordForm(FlaskForm):
+    current_password = PasswordField("Current password", validators=[DataRequired()])
+    new_password = PasswordField("New password", validators=[DataRequired(), Length(min=10, message="Use at least 10 characters.")])
+    confirm = PasswordField("Type the new password again", validators=[DataRequired(), EqualTo("new_password", "The two passwords do not match.")])
+
+
+class CourseForm(FlaskForm):
+    title = StringField("Course name", validators=[DataRequired(), Length(max=120)])
+    icon = SelectField("Picture symbol (when no photo)", choices=[("note", "Music note"), ("dance", "Dancer")])
+    tags = StringField("Short labels on the card (separate with commas)", validators=[Optional(), Length(max=255)],
+                       description="e.g. Beginner–Advanced, ABRSM & RSL exams, Online too")
+    description = TextAreaField("Description", validators=[Optional(), Length(max=2000)])
+    levels = StringField("Levels / styles", validators=[Optional(), Length(max=255)])
+    exams = StringField("Grade exams", validators=[Optional(), Length(max=255)])
+    class_info = StringField("Class details", validators=[Optional(), Length(max=255)])
+    institute_timing = StringField("At the institute", validators=[Optional(), Length(max=255)])
+    online_info = StringField("Online", validators=[Optional(), Length(max=255)])
+    price_from = IntegerField("Starting price per month (₹) – leave empty to hide", validators=[Optional(), NumberRange(min=0, max=1000000)])
+    photo = PHOTO
+    remove_photo = BooleanField("Remove the current photo")
+    sort_order = IntegerField("Position in the list (1 = first)", default=1, validators=[Optional()])
+    is_published = BooleanField("Show this course on the website", default=True)
+
+
+class AchievementForm(FlaskForm):
+    title = StringField("Title", validators=[DataRequired(), Length(max=160)])
+    description = TextAreaField("Description", validators=[Optional(), Length(max=2000)],
+                                description="Do not include student names without parents' written permission.")
+    icon = SelectField("Symbol", choices=[("star", "Star"), ("award", "Award medal"), ("cert", "Certificate")])
+    pending_note = StringField("Still to confirm (shown as a yellow label – clear it when confirmed)", validators=[Optional(), Length(max=255)])
+    photo = PHOTO
+    remove_photo = BooleanField("Remove the current photo")
+    show_on_home = BooleanField("Also show on the Home page", default=True)
+    sort_order = IntegerField("Position in the list (1 = first)", default=1, validators=[Optional()])
+    is_published = BooleanField("Show on the website", default=True)
+
+
+class EventForm(FlaskForm):
+    title = StringField("Event name", validators=[DataRequired(), Length(max=160)])
+    event_date = DateField("Date", validators=[Optional()])
+    venue = StringField("Venue", validators=[Optional(), Length(max=160)])
+    description = TextAreaField("Description", validators=[Optional(), Length(max=4000)])
+    photo = PHOTO
+    remove_photo = BooleanField("Remove the current photo")
+    is_published = BooleanField("Show on the website", default=True)
+
+
+GALLERY_CATEGORIES = ["Institute", "Classes", "Performances", "Events"]
+
+
+class GalleryUploadForm(FlaskForm):
+    photo = FileField("Photo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP photos.")])
+    caption = StringField("Caption", validators=[Optional(), Length(max=255)])
+    category = SelectField("Category", choices=[(c, c) for c in GALLERY_CATEGORIES])
+    permission = BooleanField("I have permission to publish this photo (written parent permission if children are recognisable).",
+                              validators=[DataRequired("Please confirm you have permission to publish this photo.")])
+    is_published = BooleanField("Show on the website", default=True)
+
+
+class GalleryEditForm(FlaskForm):
+    caption = StringField("Caption", validators=[Optional(), Length(max=255)])
+    category = SelectField("Category", choices=[(c, c) for c in GALLERY_CATEGORIES])
+    is_published = BooleanField("Show on the website")
+
+
+class EnquiryUpdateForm(FlaskForm):
+    status = SelectField("Status", choices=[(s, s) for s in ENQUIRY_STATUSES])
+    admin_notes = TextAreaField("Your notes (private)", validators=[Optional(), Length(max=4000)])
+
+
+class SiteImagesForm(FlaskForm):
+    logo = FileField("Logo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP.")])
+    remove_logo = BooleanField("Remove logo (show the round 'M' instead)")
+    hero = FileField("Main photo on the Home page", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP.")])
+    remove_hero = BooleanField("Remove main photo")
+
+
+class DeleteForm(FlaskForm):
+    """Empty form used only for its CSRF token on delete buttons."""

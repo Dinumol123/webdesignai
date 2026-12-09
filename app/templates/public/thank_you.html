@@ -1,0 +1,24 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import icon %}
+{% block title %}Thank You | {{ site.institution_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Thank you!</h1>
+    <p>Your enquiry has been received. We will contact you soon.</p>
+  </div>
+</div>
+<section class="alt">
+  <div class="wrap center">
+    <div class="enquiry-card">
+      <h2 style="color:var(--primary);margin-bottom:10px;">Want a faster reply?</h2>
+      <p style="color:var(--muted);margin-bottom:22px;">Send us a quick WhatsApp message as well. You can also visit us {{ site.visiting_days }}, {{ site.visiting_hours }}.</p>
+      {% set msg = "Hello, I have just sent an enquiry on your website" ~ (" about " ~ course ~ " classes" if course and course != "Not sure yet / other" else "") ~ "." %}
+      <div class="hero-actions" style="justify-content:center;">
+        <a class="btn btn-whatsapp" href="{{ wa(msg) }}" target="_blank" rel="noopener">{{ icon('wa') }}Also send on WhatsApp</a>
+        <a class="btn btn-ghost" href="{{ url_for('public.index') }}">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

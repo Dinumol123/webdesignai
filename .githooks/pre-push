@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks pushing to the production branch on the online repository.
+# Online, production is updated ONLY through a Pull Request from Development.
+. "$(git rev-parse --show-toplevel)/.githooks/_protect.sh"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    "refs/heads/$PROD_BRANCH")
+      echo "BLOCKED: never push straight to '$PROD_BRANCH'."
+      echo "Push '$DEV_BRANCH' and open a Pull Request: $DEV_BRANCH -> $PROD_BRANCH."
+      exit 1 ;;
+  esac
+done
+exit 0

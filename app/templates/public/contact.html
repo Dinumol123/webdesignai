@@ -1,0 +1,99 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import icon, multiline %}
+{% block title %}Contact, Location &amp; Enquiry – {{ site.institution_name }}, Viyyur, Thrissur{% endblock %}
+{% block description %}Visit {{ site.institution_name }}, Shornur Road, near Companypadi Stop, Viyyur, Thrissur. Open {{ site.visiting_days }}, {{ site.visiting_hours }}. Call or WhatsApp {{ site.phone_display }}, or send an enquiry.{% endblock %}
+
+{% macro field(f, required=False, type=None, cls="") %}
+<div class="field {{ cls }}{% if f.errors %} has-error{% endif %}">
+  {{ f.label() }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}
+  {% if type %}{{ f(type=type, required=required, **{'aria-invalid': 'true' if f.errors else 'false'}) }}
+  {% else %}{{ f(required=required, **{'aria-invalid': 'true' if f.errors else 'false'}) }}{% endif %}
+  {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Visit or Contact Us</h1>
+    <p>Call, WhatsApp, send an enquiry, or simply walk in. We'd love to meet you and show you around the institute.</p>
+  </div>
+</div>
+
+<div class="visit">
+  <div class="wrap">
+    <span>🏫 <strong>Open {{ site.visiting_days }}, {{ site.visiting_hours }}</strong></span>
+    <span>No appointment needed.</span>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h2>{{ site.institution_name }}</h2>
+        <div class="row">{{ icon('pin') }}<div>{{ multiline(site.address) }}</div></div>
+        <div class="row">{{ icon('phone') }}<div><a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a><small>Call or WhatsApp</small></div></div>
+        <div class="row">{{ icon('clock') }}<div>{{ site.visiting_days }}<br>{{ site.visiting_hours }}<small>No appointment needed</small></div></div>
+        <div class="btns">
+          <a class="btn btn-primary" href="tel:{{ site.phone_dial }}">{{ icon('phone') }}Call Now</a>
+          <a class="btn btn-whatsapp" href="{{ wa() }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat }},{{ site.map_lng }}" target="_blank" rel="noopener">{{ icon('pin') }}Get Directions</a>
+        </div>
+      </div>
+      <div class="map">
+        <iframe title="Map showing {{ site.institution_name }}" loading="lazy"
+          src="https://maps.google.com/maps?q={{ site.map_lat }},{{ site.map_lng }}&amp;z=17&amp;output=embed"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="enquiry">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Send an Enquiry</h2>
+      <p>Fill in this short form and we will call or WhatsApp you. Fields marked <span style="color:#b3261e">*</span> are required.</p>
+    </div>
+    <div class="enquiry-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('public.contact') }}#enquiry" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="hp" aria-hidden="true">{{ form.website.label() }}{{ form.website(tabindex="-1", autocomplete="off") }}</div>
+        <div class="form-grid">
+          {{ field(form.student_name, True) }}
+          {{ field(form.student_age, True, "number") }}
+          {{ field(form.parent_name) }}
+          {{ field(form.phone, True, "tel") }}
+          {{ field(form.email, False, "email") }}
+          {{ field(form.course, True) }}
+          {{ field(form.mode, True) }}
+          {{ field(form.location) }}
+          {{ field(form.message, False, None, "full") }}
+          <div class="field full{% if form.consent.errors %} has-error{% endif %}">
+            <label class="check">{{ form.consent() }} <span>{{ form.consent.label.text }} <span class="req">*</span></span></label>
+            {% for e in form.consent.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send Enquiry</button>
+          <span style="color:var(--muted);font-size:14px;">We only use your details to reply to this enquiry.</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Good to Know</h2></div>
+    <div class="info-grid">
+      <div class="info"><h3>🚌 Finding us</h3><p>We are on Shornur Road in Viyyur, near the Companypadi bus stop, in the Chelappaden Memorial Building.</p></div>
+      <div class="info"><h3>🌍 Online students</h3><p>Outside Thrissur or abroad? Ask us about online Keyboard, Piano, Guitar and Violin classes, available 9:30 AM – 9:30 PM India time.</p></div>
+      <div class="info"><h3>📷 Instagram</h3><p>See our latest classes and performances on <a href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">@{{ site.instagram_handle }}</a>.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

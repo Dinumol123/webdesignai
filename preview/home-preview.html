@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESIGN PREVIEW – Mewije Music Academy | Music &amp; Dance Classes in Viyyur, Thrissur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Colour themes (owner will choose one) ---------- */
+  :root, body[data-theme="maroon"] {
+    --primary: #7a1f2b; --primary-dark: #561520; --accent: #c9a227;
+    --soft: #fbf5ec; --text: #2b1d1d; --muted: #6b5a5a;
+  }
+  body[data-theme="purple"] {
+    --primary: #4b2a7b; --primary-dark: #331c57; --accent: #d4a531;
+    --soft: #f7f3fb; --text: #241a33; --muted: #625775;
+  }
+  body[data-theme="navy"] {
+    --primary: #1d3b6e; --primary-dark: #12264a; --accent: #e0a82e;
+    --soft: #f3f6fb; --text: #18223a; --muted: #56627a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Poppins", Arial, sans-serif; color: var(--text); background: #fff; line-height: 1.6; }
+  h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.25; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Preview banner */
+  .preview-bar { background: #ffe58a; color: #3a2e00; text-align: center; font-size: 14px; padding: 8px 12px; font-weight: 500; }
+
+  /* Header */
+  header { background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 20; }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: var(--accent);
+          display: grid; place-items: center; font-family: "Playfair Display", serif; font-size: 24px; font-weight: 700;
+          border: 2px solid var(--accent); flex-shrink: 0; }
+  .brand-name { font-family: "Playfair Display", serif; font-weight: 700; font-size: 20px; color: var(--primary); line-height: 1.1; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .menu { display: flex; gap: 26px; list-style: none; }
+  .menu a { text-decoration: none; font-weight: 500; font-size: 15px; }
+  .menu a:hover { color: var(--primary); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 40px;
+         font-weight: 600; font-size: 15px; text-decoration: none; border: 2px solid transparent; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-whatsapp { background: #25d366; color: #fff; }
+  .btn-whatsapp:hover { background: #1ebe5a; }
+  .btn-outline { border-color: #fff; color: #fff; }
+  .btn-outline:hover { background: rgba(255,255,255,.12); }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; position: relative; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 70px; padding-bottom: 70px; }
+  .eyebrow { display: inline-block; color: var(--accent); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-size: 13px; margin-bottom: 14px; }
+  .hero h1 { font-size: 46px; margin-bottom: 18px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 18px; opacity: .92; margin-bottom: 28px; max-width: 520px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .photo-ph { border: 2px dashed rgba(255,255,255,.5); border-radius: 18px; aspect-ratio: 4/3; display: grid; place-items: center;
+              text-align: center; padding: 20px; font-size: 14px; background: rgba(255,255,255,.06); }
+  .photo-ph b { display: block; font-size: 16px; margin-bottom: 4px; }
+
+  /* Visit strip */
+  .visit { background: var(--accent); color: #1a1a1a; }
+  .visit .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 28px; padding-top: 16px; padding-bottom: 16px; text-align: center; font-weight: 500; }
+  .visit strong { font-weight: 700; }
+
+  /* Sections */
+  section { padding: 80px 0; }
+  .section-head { text-align: center; max-width: 640px; margin: 0 auto 46px; }
+  .section-head h2 { font-size: 36px; color: var(--primary); margin-bottom: 10px; }
+  .section-head p { color: var(--muted); }
+  .alt { background: var(--soft); }
+
+  /* Achievements */
+  .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .ach { background: #fff; border-radius: 16px; padding: 32px 26px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.06); border-top: 4px solid var(--accent); }
+  .ach .icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+  .ach .icon svg { width: 32px; height: 32px; fill: var(--primary); }
+  .ach h3 { font-size: 21px; margin-bottom: 8px; color: var(--primary); }
+  .ach p { color: var(--muted); font-size: 15px; }
+  .tbc { display: inline-block; margin-top: 12px; font-size: 12px; background: #fff3c4; color: #6b5200; padding: 3px 10px; border-radius: 20px; }
+
+  /* Courses */
+  .course-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .course { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.07); display: flex; flex-direction: column; }
+  .course .img { height: 150px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: rgba(255,255,255,.85);
+                 display: grid; place-items: center; font-size: 13px; text-align: center; padding: 10px; }
+  .course .img svg { width: 54px; height: 54px; fill: var(--accent); display: block; margin: 0 auto 6px; }
+  .course .body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+  .course h3 { font-size: 22px; margin-bottom: 4px; }
+  .teacher { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tag { font-size: 12px; background: var(--soft); color: var(--primary); padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .price { margin-top: auto; font-size: 14px; color: var(--muted); }
+  .price strong { font-size: 24px; color: var(--primary); font-family: "Playfair Display", serif; }
+  .course .btn { margin-top: 14px; justify-content: center; padding: 10px 16px; font-size: 14px; }
+
+  .online { margin-top: 30px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border-radius: 18px;
+            padding: 34px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .online h3 { font-size: 26px; margin-bottom: 6px; }
+  .online h3 span { color: var(--accent); }
+  .online p { opacity: .9; max-width: 640px; }
+
+  /* Why */
+  .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; text-align: center; }
+  .why h3 { font-size: 19px; margin: 12px 0 6px; color: var(--primary); }
+  .why p { font-size: 14px; color: var(--muted); }
+  .why .num { font-family: "Playfair Display", serif; font-size: 40px; color: var(--accent); font-weight: 700; }
+
+  /* Instagram */
+  .insta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .insta-grid div { aspect-ratio: 1; border-radius: 12px; background: linear-gradient(135deg, #f1e7ff, #ffe3ec); display: grid; place-items: center;
+                    font-size: 13px; color: #7b5c86; text-align: center; padding: 8px; }
+  .center { text-align: center; }
+  .btn-insta { background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af); color: #fff; }
+
+  /* Contact */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; align-items: stretch; }
+  .contact-card { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+  .contact-card h3 { color: var(--primary); font-size: 24px; margin-bottom: 18px; }
+  .row { display: flex; gap: 14px; margin-bottom: 16px; }
+  .row svg { width: 22px; height: 22px; fill: var(--primary); flex-shrink: 0; margin-top: 3px; }
+  .row small { color: var(--muted); display: block; }
+  .contact-card .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .map { border-radius: 16px; overflow: hidden; min-height: 340px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+  .map iframe { width: 100%; height: 100%; min-height: 340px; border: 0; }
+
+  footer { background: var(--primary-dark); color: rgba(255,255,255,.85); padding: 34px 0; font-size: 14px; text-align: center; }
+  footer a { color: var(--accent); }
+
+  /* Floating WhatsApp */
+  .float-wa { position: fixed; right: 20px; bottom: 20px; width: 60px; height: 60px; border-radius: 50%; background: #25d366;
+              display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 50; }
+  .float-wa svg { width: 32px; height: 32px; fill: #fff; }
+
+  /* Theme chooser (preview only) */
+  .chooser { position: fixed; left: 20px; bottom: 20px; background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2);
+             padding: 12px 14px; z-index: 60; font-size: 13px; max-width: 240px; }
+  .chooser b { display: block; margin-bottom: 8px; }
+  .chooser button { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 1px solid #ddd; border-radius: 8px;
+                    padding: 6px 8px; margin-bottom: 6px; cursor: pointer; font-family: inherit; font-size: 13px; text-align: left; }
+  .chooser button.active { border-color: #333; font-weight: 600; }
+  .sw { width: 28px; height: 16px; border-radius: 4px; flex-shrink: 0; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .menu { display: none; }
+    .hero .wrap, .contact-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 36px; }
+    .course-grid, .why-grid { grid-template-columns: 1fr 1fr; }
+    .ach-grid { grid-template-columns: 1fr; }
+    .insta-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .course-grid, .why-grid { grid-template-columns: 1fr; }
+    .nav .btn-primary span { display: none; }
+    section { padding: 56px 0; }
+    .section-head h2 { font-size: 30px; }
+    .chooser { left: 10px; bottom: 90px; max-width: 200px; }
+  }
+</style>
+</head>
+<body data-theme="purple">
+
+<!-- SVG icons -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1l-2.2 2.2z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V22l4-2 4 2v-7.3A7 7 0 0 0 12 2zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5v4l-3-1.5L9 21v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h12V7H6zm0 4v2h8v-2H6z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-dance" viewBox="0 0 24 24"><path d="M13 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-3.5 5h5l3 4-1.6 1.2L14 10l-1 4 3 3v5h-2v-4l-3-2.5L9.5 22h-2l2.5-9-2 1.5V18H6v-4.5z"/></symbol>
+</svg>
+
+<div class="preview-bar">⚠️ DESIGN PREVIEW: not the final website. Logo, photos and achievement wording are placeholders until you supply and approve them.</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand">
+      <div class="logo" title="Your logo will go here">M</div>
+      <div>
+        <div class="brand-name">Mewije Music Academy</div>
+        <div class="brand-sub">Music &amp; Dance · Viyyur, Thrissur</div>
+      </div>
+    </a>
+    <ul class="menu">
+      <li><a href="#top">Home</a></li>
+      <li><a href="#courses">Courses</a></li>
+      <li><a href="#achievements">Achievements</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="btn btn-primary" href="tel:+919074181913"><svg><use href="#i-phone"/></svg><span>90741 81913</span></a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Music &amp; Dance Classes in Thrissur</span>
+        <h1>Discover the joy of <span>music and dance</span> at Mewije</h1>
+        <p>Keyboard, Piano, Guitar, Violin and Dance for all ages. Learn at our institute in Viyyur, or online from anywhere in the world.</p>
+        <div class="hero-actions">
+          <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%20Mewije%20Music%20Academy%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20about%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp Us</a>
+          <a class="btn btn-outline" href="#courses">Explore Courses</a>
+        </div>
+      </div>
+      <div class="photo-ph"><div><b>📷 Main photo</b>A bright photo of the institute, a teacher with an instrument, or a stage performance (no clear children's faces) will go here.</div></div>
+    </div>
+  </div>
+
+  <!-- VISIT STRIP -->
+  <div class="visit">
+    <div class="wrap">
+      <span>🏫 <strong>Visit us Monday – Saturday, 9:30 AM – 6:30 PM</strong></span>
+      <span>No appointment needed. Come, meet us and see the institute.</span>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <section id="achievements" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Our Students' Achievements</h2>
+        <p>Proud results from years of dedicated teaching.</p>
+      </div>
+      <div class="ach-grid">
+        <div class="ach">
+          <div class="icon"><svg><use href="#i-cert"/></svg></div>
+          <h3>Grade Exam Success</h3>
+          <p>Many students have passed graded exams in Piano, Violin and Guitar (ABRSM &amp; RSL).</p>
+          <span class="tbc">Number of students: to be confirmed</span>
+        </div>
+        <div class="ach">
+          <div class="icon"><svg><use href="#i-award"/></svg></div>
+          <h3>High Achiever Award</h3>
+          <p>Recognised with a High Achiever Award in South India.</p>
+          <span class="tbc">Awarding body &amp; year: to be confirmed</span>
+        </div>
+        <div class="ach">
+          <div class="icon"><svg><use href="#i-star"/></svg></div>
+          <h3>State School Kalolsavam</h3>
+          <p>Our students have won First A Grades at the Kerala State School Kalolsavam.</p>
+          <span class="tbc">"Since 2006": meaning to be confirmed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section id="courses">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Our Courses</h2>
+        <p>One-hour classes once a week. Group and individual classes, from beginner to advanced.</p>
+      </div>
+      <div class="course-grid">
+        <div class="course">
+          <div class="img"><div><svg><use href="#i-note"/></svg>Photo: keyboard / piano</div></div>
+          <div class="body">
+            <h3>Keyboard &amp; Piano</h3>
+            <div class="tags"><span class="tag">Beginner–Advanced</span><span class="tag">ABRSM &amp; RSL exams</span><span class="tag">Online too</span></div>
+            <div class="price">From <strong>₹700</strong> / month</div>
+            <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%2C%20I%20would%20like%20to%20know%20about%20Keyboard%20%2F%20Piano%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Ask about this</a>
+          </div>
+        </div>
+        <div class="course">
+          <div class="img"><div><svg><use href="#i-note"/></svg>Photo: guitar</div></div>
+          <div class="body">
+            <h3>Guitar</h3>
+            <div class="tags"><span class="tag">Beginner–Advanced</span><span class="tag">Grade exams</span><span class="tag">Online too</span></div>
+            <div class="price">From <strong>₹700</strong> / month</div>
+            <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%2C%20I%20would%20like%20to%20know%20about%20Guitar%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Ask about this</a>
+          </div>
+        </div>
+        <div class="course">
+          <div class="img"><div><svg><use href="#i-note"/></svg>Photo: violin</div></div>
+          <div class="body">
+            <h3>Violin</h3>
+            <div class="tags"><span class="tag">Beginner–Advanced</span><span class="tag">RSL exams</span><span class="tag">Online too</span></div>
+            <div class="price">From <strong>₹500</strong> / month</div>
+            <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%2C%20I%20would%20like%20to%20know%20about%20Violin%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Ask about this</a>
+          </div>
+        </div>
+        <div class="course">
+          <div class="img"><div><svg><use href="#i-dance"/></svg>Photo: dance</div></div>
+          <div class="body">
+            <h3>Dance</h3>
+            <div class="tags"><span class="tag">Bharatanatyam</span><span class="tag">Cinematic</span><span class="tag">All ages</span></div>
+            <div class="price">From <strong>₹600</strong> / month</div>
+            <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%2C%20I%20would%20like%20to%20know%20about%20Dance%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Ask about this</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="online">
+        <div>
+          <h3>🌍 Learn <span>online</span>, from anywhere in the world</h3>
+          <p>One-to-one Keyboard, Piano, Guitar and Violin classes on Google Meet or Zoom, between 9:30 AM and 9:30 PM (India time). Students across India and abroad are welcome.</p>
+        </div>
+        <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%2C%20I%20would%20like%20to%20know%20about%20online%20classes%20and%20fees." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Contact us for online fees</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY MEWIJE -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head"><h2>Why Mewije?</h2></div>
+      <div class="why-grid">
+        <div class="why"><div class="num">3</div><h3>Specialist Teachers</h3><p>Dedicated teachers in keyboard, piano, guitar, violin and dance.</p></div>
+        <div class="why"><div class="num">🎓</div><h3>Exam Preparation</h3><p>Structured training for ABRSM and RSL grade exams.</p></div>
+        <div class="why"><div class="num">👨‍👩‍👧</div><h3>All Ages Welcome</h3><p>Young children, teenagers and adults, at every level.</p></div>
+        <div class="why"><div class="num">💻</div><h3>Online Classes</h3><p>Learn from home, in India or abroad.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Follow Us on Instagram</h2>
+        <p>See our latest classes, performances and celebrations.</p>
+      </div>
+      <div class="insta-grid">
+        <div>Your latest Instagram post will appear here</div>
+        <div>Instagram post</div>
+        <div>Instagram post</div>
+        <div>Instagram post</div>
+      </div>
+      <div class="center"><a class="btn btn-insta" href="https://www.instagram.com/mewije_musicacademy/" target="_blank" rel="noopener">@mewije_musicacademy</a></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="alt">
+    <div class="wrap">
+      <div class="section-head"><h2>Visit or Contact Us</h2></div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>Mewije Music Academy</h3>
+          <div class="row"><svg><use href="#i-pin"/></svg><div>Chelappaden Memorial Building, Shornur Road,<br>Near Companypadi Stop, P.O. Viyyur,<br>Thrissur – 680010, Kerala</div></div>
+          <div class="row"><svg><use href="#i-phone"/></svg><div><a href="tel:+919074181913">+91 90741 81913</a><small>Call or WhatsApp</small></div></div>
+          <div class="row"><svg><use href="#i-clock"/></svg><div>Monday – Saturday<br>9:30 AM – 6:30 PM<small>No appointment needed</small></div></div>
+          <div class="btns">
+            <a class="btn btn-primary" href="tel:+919074181913"><svg><use href="#i-phone"/></svg>Call Now</a>
+            <a class="btn btn-whatsapp" href="https://wa.me/919074181913?text=Hello%20Mewije%20Music%20Academy%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20about%20classes." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+          </div>
+        </div>
+        <div class="map">
+          <iframe title="Map showing Mewije Music Academy, Viyyur" loading="lazy"
+            src="https://maps.google.com/maps?q=10.552312,76.214304&z=17&output=embed"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 Mewije Music Academy, Viyyur, Thrissur · <a href="tel:+919074181913">+91 90741 81913</a> · <a href="https://www.instagram.com/mewije_musicacademy/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp button -->
+<a class="float-wa" href="https://wa.me/919074181913?text=Hello%20Mewije%20Music%20Academy%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20about%20classes." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+</body>
+</html>

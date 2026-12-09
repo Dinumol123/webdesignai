@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, photo_field with context %}
+{% set section = 'courses' %}
+{% block title %}{{ 'Add Course' if is_new else 'Edit ' ~ item.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.courses') }}">← All courses</a></p>
+<h1>{{ 'Add Course' if is_new else 'Edit: ' ~ item.title }}</h1>
+<p class="sub">Empty boxes are simply not shown on the website.</p>
+<form class="card" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.title) }}
+    {{ field(form.price_from) }}
+    {{ field(form.tags, "full") }}
+    {{ field(form.description, "full") }}
+    {{ field(form.levels) }}
+    {{ field(form.exams) }}
+    {{ field(form.class_info) }}
+    {{ field(form.institute_timing) }}
+    {{ field(form.online_info) }}
+    {{ field(form.icon) }}
+    {{ photo_field(form, item.image_filename) }}
+    {{ field(form.sort_order) }}
+    {{ field(form.is_published) }}
+  </div>
+  <div class="form-foot">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-light" href="{{ url_for('admin.courses') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

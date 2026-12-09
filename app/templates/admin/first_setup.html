@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>First-time Setup – {{ site.institution_name }}</title>
+<link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login" style="max-width:460px">
+    <h1>Welcome! 👋</h1>
+    <p class="sub">Create your login for the {{ site.institution_name }} admin panel. You only do this once.</p>
+    <div class="flash success" style="font-weight:400;font-size:14px;">
+      🔒 Choose a password only <b>you</b> know: at least 10 characters. A short sentence of your own works well.
+      Don't use your phone number or the institute's name. <b>Never share it with anyone, including in chat.</b>
+    </div>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for f in [form.username, form.password, form.confirm] %}
+      <div class="field{% if f.errors %} has-error{% endif %}">
+        {{ f.label() }}{{ f(autocomplete="username" if f.name == 'username' else "new-password") }}
+        {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Create My Login</button>
+    </form>
+    <p class="muted" style="margin-top:14px;text-align:center;">Tip: write your username down somewhere safe.</p>
+  </div>
+</div>
+</body>
+</html>

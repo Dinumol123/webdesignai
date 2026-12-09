@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import delete_button with context %}
+{% set section = 'courses' %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Courses</h1><p class="sub">Change prices, descriptions and timings. Click "Edit" on a course.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.course_edit') }}">+ Add Course</a>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Course</th><th>Starting price</th><th>On website?</th><th></th></tr>
+  {% for c in items %}
+  <tr>
+    <td>{{ c.sort_order }}</td>
+    <td><strong>{{ c.title }}</strong><div class="muted">{{ c.tags }}</div></td>
+    <td>{% if c.price_from is not none %}₹{{ "{:,}".format(c.price_from) }} / month{% else %}<span class="muted">Not shown</span>{% endif %}</td>
+    <td>{% if c.is_published %}<span class="pill pill-on">Shown</span>{% else %}<span class="pill pill-off">Hidden</span>{% endif %}</td>
+    <td class="actions"><a class="btn btn-light btn-sm" href="{{ url_for('admin.course_edit', id=c.id) }}">Edit</a>{{ delete_button(url_for('admin.course_delete', id=c.id), 'the course "' ~ c.title ~ '"') }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No courses yet.</td></tr>
+  {% endfor %}
+</table></div>
+<p class="muted" style="margin-top:10px;">Tip: to stop showing a course for a while, edit it and untick "Show this course on the website" instead of deleting it.</p>
+{% endblock %}

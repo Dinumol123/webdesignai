@@ -1,0 +1,89 @@
+# Discovery Interview Notes – Mewije Music and Dance
+
+Running record of the owner's answers and decisions. Updated during the interview.
+Status: **Discovery complete. REQUIREMENTS_SUMMARY.md APPROVED by owner on 2026-12-05.** Version 1 = simple 4-page website (no database/login). Home page design approved 2026-12-05. Step 2 done: full 4-page website built in `website/` – awaiting owner review.
+Note: rows 26 (enquiry form) and 27 (notifications) are parked because the enquiry form moved to "later" (row 34).
+
+---
+
+## Confirmed answers
+
+| # | Topic | Owner's answer | Date |
+|---|---|---|---|
+| 1 | Enquiry-to-admission process | Parent phones the owner directly → owner invites them to the institute on Saturday → parent fills a paper admission form → pays admission fee in cash → student starts the following week. | 2026-12-05 |
+| 2 | Who uses the system | Owner only. No office staff or teacher logins needed (for now). | 2026-12-05 |
+| 3 | Biggest problem to solve | Too few students walking in. Main goal is attracting new students. | 2026-12-05 |
+| 4 | Saturday visit | Not a demo class. An informal meeting with the owner to talk and see the institute. No appointment needed; owner is available 9:30 AM – 6:30 PM. (To confirm: Saturdays only, or other days too?) | 2026-12-05 |
+| 5 | How people find the institute | Word of mouth; local events where students perform. Has an Instagram page. (Google Maps listing: not yet answered.) | 2026-12-05 |
+| 6 | Target students | All ages (children 5–15, teenagers, adults), all of Thrissur town. Online classes are also offered. (To confirm: "all ages" reading.) | 2026-12-05 |
+| 7 | Online presence | No Google Maps / Google Business listing. Instagram: @mewije_musicacademy (appears in Google search). | 2026-12-05 |
+| 8 | Online classes | Piano, Keyboard and Violin only (not dance). Via Google Meet and Zoom. Wants students outside Kerala and outside India. | 2026-12-05 |
+| 9 | Courses | Piano & Keyboard – Mr. Justin Joseph – beginner to advanced, ABRSM and RSL exam preparation. Violin – Mr. C.C. Joseph – beginner to advanced. Dance – Mrs. Merlin Santhosh – Bharatanatyam and cinematic dance, children only. (To confirm: Guitar? Violin exam prep? Dance children-only?) | 2026-12-05 |
+| 10 | Class format | Both individual (one-to-one, especially online) and group classes. All courses: 1 class per week, 1 hour. (To confirm: which courses have groups.) | 2026-12-05 |
+| 11 | Class timings | Keyboard/Piano & Guitar offline: fixed Saturday classes. Online: time agreed with each student. Violin & Dance: 1 hour, time agreed per student's availability. Overseas students: Keyboard/Piano, Guitar, Violin only, between 9:30 AM and 9:30 PM IST. Guitar appears to be offered (incl. online) – to confirm. | 2026-12-05 |
+| 12 | Fees on website | Do NOT show full fees. Show "starting from" prices only. | 2026-12-05 |
+| 13 | Fee types | Admission fee ₹500, one-time. Keyboard monthly ₹1,000. Dance monthly ₹800. Exam fees paid separately to ABRSM. | 2026-12-05 |
+| 14 | Fee variations | Offline group starts at ₹700 (Keyboard/Guitar/Piano). Violin ₹500. Online outside India ₹1,000 per hour. Beginner and advanced fees differ. (Many details to clarify: see fee table draft.) | 2026-12-05 |
+| 15 | Joining mid-month | Half the monthly fee. | 2026-12-05 |
+| 16 | Scope: fee tracking | **Option A – Website only.** No student/fee/payment tracking in the system for now. Owner keeps managing fees as today. Fee tracking (Option B) may come later. | 2026-12-05 |
+| 17 | Half-fee rule | Join 1st–15th → full monthly fee; join 16th or later → half monthly fee. (Business rule recorded for reference; not calculated by system under Option A.) | 2026-12-05 |
+| 18 | Admission fee rules | ₹500, offline students only. No admission fee for online or overseas students. Charged separately for dance and for instruments (to confirm: keyboard + dance = ₹1,000; keyboard + guitar = ₹500?). | 2026-12-05 |
+
+## Suggestions made to owner (not decisions)
+
+- Create a free Google Business Profile (Google Maps listing) – strongly recommended given the goal of more walk-ins.
+- Website message: "Visit any time 9:30 AM – 6:30 PM, no appointment needed" with Call / WhatsApp / Directions buttons.
+- Separate "Online Classes" section aimed at students outside Kerala/India.
+
+| 19 | Visiting days | Monday to Saturday, 9:30 AM – 6:30 PM, no appointment needed. | 2026-12-05 |
+| 20 | Dance ages | All ages (children, teenagers, adults). Overrides earlier "children only". | 2026-12-05 |
+| 21 | Violin exams | Violin students prepare for RSL (Rockschool) exams. | 2026-12-05 |
+| 22 | Google Maps | Yes – include guidance to set up a free Google Business Profile. | 2026-12-05 |
+| 23 | Website "starting from" prices | Keyboard/Piano from ₹700/month; Guitar from ₹700/month; Violin from ₹500/month; **Dance from ₹600/month** (corrects earlier ₹800). Online (India and overseas): "Contact us for online class fees". | 2026-12-05 |
+| 24 | Language | English only. | 2026-12-05 |
+| 25 | Photos / permissions | Only some photos available. **No parental permission** to publish children's photos/names → do not publish identifiable student photos or names until consent is obtained. | 2026-12-05 |
+| 27 | Enquiry notifications | Owner prefers WhatsApp and parents tapping Call/WhatsApp buttons directly. Paid WhatsApp automation not confirmed. Owner has no email ID → form enquiries checked in back office (to confirm: create free Gmail for notifications + Google Maps). | 2026-12-05 |
+| 28 | Contact details | Phone & WhatsApp: 9074181913 (+91 90741 81913) (to confirm same number for WhatsApp). No email. Address: Mewije Music Academy, Chelappaden Memorial Building, Shornur Road, Near Companypadi Stop, P.O. Viyyur, Thrissur – 680010. | 2026-12-05 |
+| 29 | Website address / hosting | None yet. Interested to buy later. | 2026-12-05 |
+| 30 | Logo | Exists – the one used as the Instagram profile icon. Need original high-quality file. | 2026-12-05 |
+| 31 | Achievements (owner's words) | "Lot of students passed Grade exams in Piano, Violin and Guitar; also achieved High Achiever Award in South India; our students achieved School State Kalolsavam with first A grade since 2006." Exact wording, awarding body and "since 2006" meaning to confirm before publishing. | 2026-12-05 |
+| 32 | Launch priorities (owner's list) | Must-have: Course pages with "starting from" prices; Achievements / exam results; WhatsApp & Call buttons; Instagram feed on website; Google Maps listing. Not listed: teacher profiles, enquiry form + back office, gallery/events (to confirm: later or not needed). | 2026-12-05 |
+| 33 | Official name | **Mewije Music Academy** (dance shown as one of the courses). | 2026-12-05 |
+| 34 | First-version scope | **Only the must-have list.** Teacher profiles, enquiry form + back office, gallery/events → later. | 2026-12-05 |
+| 35 | Updating the website | Owner will ask a developer/Claude to make changes. No admin login needed in v1. | 2026-12-05 |
+| 36 | Gmail | Yes – guide owner to create a free Gmail for the institute (needed for Google Maps listing). | 2026-12-05 |
+| 37 | Colour theme | **Purple & Gold** (option 2). | 2026-12-05 |
+| 38 | Teacher names | **Do NOT show teacher names anywhere on the website.** | 2026-12-05 |
+| 39 | Mobile view | Approved ("phone view ok"). | 2026-12-05 |
+| 40 | Map location | Exact coordinates supplied by owner: **10.552312, 76.214304**. | 2026-12-05 |
+| 41 | **Scope change – admin panel** | Owner now wants an admin panel to update the site **themselves** (reverses rows 34–35). Wants to: change prices & course text, add photos, add achievements/events, see website enquiries, and make overall changes. **Approved 2026-12-08.** Events + Gallery pages: included (owner didn't object to suggestion). Enquiry alerts: admin panel + "Also send on WhatsApp" button; email later with Gmail. Built as Flask app in `app/` (SQLite locally, MySQL on hosting). `website/` static version is now superseded. | 2026-12-08 |
+| 42 | Razorpay phase | Owner asked to add **Phase 10: Online payments (Razorpay)** to the plan. Not started; comes after go-live and confirmed fee rules. Optional no-code start with Razorpay Payment Links. | 2026-12-08 |
+| 43 | **Git workflow (mandatory rule)** | Git set up with branches **Development** and **production**. Commit a checkpoint **before starting each phase**. All commits and pushes go to **Development only**. **Never commit or push straight to production**: production is updated only by merging Development (on GitHub later: Pull Request Development → production). Enforced by hooks in `.githooks/` and deny rules in `.claude/settings.json`. Local commit name "Mewije Music Academy" (placeholder email, owner's real email not used). No online repository yet. | 2026-12-09 |
+| 26 | Enquiry form fields | Approved as proposed: Student name (req), Student age (req), Parent name (opt), Phone/WhatsApp (req), Email (opt), Course (req), Online or at institute (req), Country/city (opt), Message (opt). | 2026-12-05 |
+
+## What this means for the project (understanding, to be confirmed)
+
+- Top priority is **getting found and attracting enquiries** (website, Google search, WhatsApp/phone contact), not office management.
+- Back office needs only **one login** (the owner). No staff/teacher roles.
+- Enquiries currently come by **phone** to the owner. The website should make calling, WhatsApp and the enquiry form very easy.
+
+## Questions still open
+
+- Visiting days: Saturdays only, or other days too?
+- "All ages" confirmation.
+- Guitar still offered? (listed in original REQUIREMENTS.md under Justin Joseph)
+- Violin exam preparation (ABRSM/Trinity)?
+- Dance really children only?
+- Guitar confirmed as offered online too?
+- Which courses run as groups vs individual?
+- Google Business Profile: include in plan? (recommended)
+- Official name: "Mewije Music and Dance" or "Mewije Music Academy"?
+- Logo and brand colours.
+- Create a free Gmail for the institute?
+- Events and achievements content.
+- Admission fee for two instruments (e.g. keyboard + guitar): once or twice?
+- Razorpay/online payment: likely not needed under Option A – confirm.
+- Fees, payment and receipts workflow.
+- Whether fee tracking, attendance and student records are wanted at all.
+- Website content, language (English/Malayalam), photos and permissions.
+- Notifications, reports, exceptions, priorities.

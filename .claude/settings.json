@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push*production*)",
+      "Bash(git push*--all*)",
+      "Bash(git push*--mirror*)",
+      "Bash(git*--no-verify*)",
+      "Bash(git*core.hooksPath*)",
+      "PowerShell(git push*production*)",
+      "PowerShell(git push*--all*)",
+      "PowerShell(git push*--mirror*)",
+      "PowerShell(git*--no-verify*)",
+      "PowerShell(git*core.hooksPath*)"
+    ]
+  }
+}

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mewije Project Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a studio's project room for a music academy, calm and exact
+   IDEA the academy's own noticeboard: purple felt board with gold-pinned cards, one column per stage
+   PICTURE the board itself, five status columns filled with phase-tagged cards, filter chips above
+   COLOUR the website's purple #4b2a7b as the dominant field, gold #d4a531 for pins and progress, white cards
+   TYPE Playfair Display (the website's titles) + Poppins (the website's text)
+   LAYOUT laptop: slim purple header with figures, board full width beneath; phone: board scrolls sideways one column at a time, sections stack */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15101f);--ink:light-dark(#22182f,#efe9f7);--muted:light-dark(#5f5470,#b9aecb);
+--line:light-dark(#e6dfef,#342a45);--card:light-dark(#ffffff,#1f182c);--soft:light-dark(#f6f2fb,#1b1527);
+--purple:#4b2a7b;--deep:#331c57;--gold:#d4a531;--felt:light-dark(#3d2266,#24163a);
+--done:light-dark(#1d6b35,#7fd69a);--test:light-dark(#1d4ea0,#8fb6ff);--dev:light-dark(#9a5b00,#ffc266);--wait:light-dark(#a1324a,#ff9db1);--plan:light-dark(#5f5470,#b9aecb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px;color:var(--purple)}
+:root[data-theme=dark] h2{color:#c9b3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#c9b3ff}}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{background:var(--purple);color:#fff}
+.head .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.head p{color:#e9e0f7;max-width:60ch;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.fig-n{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
+.fig-n b{display:block;font:700 clamp(26px,3vw,34px)/1 "Playfair Display",serif;color:var(--gold)}
+.fig-n span{font-size:13px;color:#e9e0f7}
+.prog{margin-top:18px;height:12px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:#e9e0f7}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--deep);display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:rgba(255,255,255,.12)}
+.boardband{background:var(--felt)}
+.boardtop{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px;color:#fff}
+.boardtop h2{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px Poppins,sans-serif;min-height:40px;padding:8px 14px;border-radius:22px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d1408;font-weight:600}
+.chip:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.phase-note{color:#e9e0f7;font-size:14px;margin:-4px 0 16px;min-height:1.5em}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:rgba(255,255,255,.07);border-radius:14px;padding:12px}
+.col h3{font:600 15px Poppins,sans-serif;color:#fff;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:2px 4px}
+.col h3 b{background:rgba(255,255,255,.16);border-radius:20px;padding:1px 10px;font-size:13px}
+.col h3 small{display:block;font-weight:400;font-size:12px;color:#d9cdee}
+.card{position:relative;background:var(--card);color:var(--ink);border-radius:10px;padding:14px 14px 12px;margin-bottom:10px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.card::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gold);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.card h4{margin:0 0 4px;font:600 15px/1.35 Poppins,sans-serif}
+.card p{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.tag{border-radius:12px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.who{border:1px solid var(--line)}
+.empty{color:#d9cdee;font-size:14px;padding:10px 6px}
+@media(max-width:1000px){.board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.col{flex:0 0 min(78vw,300px);scroll-snap-align:start}}
+.boardnav{display:none;gap:8px;margin-top:10px}
+@media(max-width:1000px){.boardnav{display:flex}}
+.boardnav button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:500 14px Poppins,sans-serif}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.panel{background:var(--soft);border-radius:14px;padding:20px}
+.alt{background:var(--soft)}
+.alt .panel{background:var(--card)}
+.lead{color:var(--muted);max-width:70ch;margin-bottom:20px}
+ul.clean{margin:0;padding-left:18px}
+ul.clean li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--done);font-weight:600;white-space:nowrap}
+.screen{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.screen code{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.screen ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.ph{border-left:4px solid var(--gold);background:var(--card);border-radius:0 12px 12px 0;padding:14px 16px}
+.ph .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.ph .bar i{display:block;height:100%;background:var(--done)}
+.ph small{color:var(--muted);font-size:13px}
+footer{background:var(--deep);color:#e9e0f7;font-size:14px}
+@media(max-width:860px){.head .wrap,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none;width:40%}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+
+<header class="head band">
+  <div class="wrap">
+    <div>
+      <h1>Mewije Music Academy: project hub</h1>
+      <p id="summary">Loading the latest project status…</p>
+    </div>
+    <div>
+      <div class="figs" id="figs"></div>
+      <div class="prog" id="prog" role="img" aria-label="Share of cards by status"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#board">Board</a><a href="#health">Project health</a><a href="#phases">Phases</a><a href="#overview">Overview</a><a href="#screens">Screens</a>
+  <a href="#features">Features</a><a href="#rules">Business rules</a><a href="#tests">Tests</a><a href="#inputs">Your inputs</a><a href="#decisions">Decisions</a><a href="#tech">Technology</a>
+</nav>
+
+<section class="band boardband" id="board">
+  <div class="wrap">
+    <div class="boardtop">
+      <h2>Project board</h2>
+      <div class="chips" id="chips" role="group" aria-label="Filter by phase"></div>
+    </div>
+    <p class="phase-note" id="phaseNote"></p>
+    <div class="board" id="boardCols"></div>
+    <div class="boardnav"><button type="button" id="prevCol">← Previous column</button><button type="button" id="nextCol">Next column →</button></div>
+  </div>
+</section>
+
+<section class="band" id="health">
+  <div class="wrap">
+    <h2>Project health</h2>
+    <p class="lead" id="healthLead">Checked automatically by the update-project-hub skill.</p>
+    <div class="grid3" id="envCards"></div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel"><h3>Recent changes</h3><ul class="clean" id="changeList"></ul></div>
+      <div class="panel"><h3 id="vcTitle">Saved checkpoints</h3><p id="vcNote" style="color:var(--muted);font-size:14px"></p><ul class="clean" id="vcList" style="font-size:14px"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="phases">
+  <div class="wrap">
+    <h2>Phases at a glance</h2>
+    <p class="lead">Each phase groups the cards above. Click a phase to filter the board.</p>
+    <div class="phases" id="phaseList"></div>
+  </div>
+</section>
+
+<section class="band alt" id="overview">
+  <div class="wrap">
+    <h2>Project overview</h2>
+    <p class="lead">Too few new students walk in. Families come mostly through word of mouth and local performances, and the institute is not on Google Maps. The website helps people find Mewije, trust it, and call or WhatsApp in one tap. The owner manages everything from a private admin panel.</p>
+    <div class="grid3">
+      <div class="panel"><h3>Goals</h3><ul class="clean">
+        <li>Be found on Google search and Google Maps</li><li>One-tap Call and WhatsApp on every page</li><li>Build trust with achievements, events and photos</li>
+        <li>Never lose an enquiry; track each one to a result</li><li>Owner updates the site alone</li><li>Promote online classes in India and abroad</li></ul></div>
+      <div class="panel"><h3>The institute</h3><ul class="clean">
+        <li>Mewije Music Academy</li><li>Chelappaden Memorial Building, Shornur Road, near Companypadi Stop, P.O. Viyyur, Thrissur 680010</li>
+        <li>+91 90741 81913 (call and WhatsApp)</li><li>Visits Monday to Saturday, 9:30 AM to 6:30 PM, no appointment</li><li>Instagram @mewije_musicacademy</li><li>Purple and gold, English only</li></ul></div>
+      <div class="panel"><h3>People</h3><ul class="clean">
+        <li><b>Owner</b>: the only admin user</li><li><b>Parents</b> of children about 5 to 15 across Thrissur</li><li><b>Teens and adults</b> learning for themselves</li>
+        <li><b>Online students</b> elsewhere in India and abroad</li><li>No staff or teacher logins</li></ul></div>
+    </div>
+    <h3 style="margin-top:28px">Courses</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Course</th><th>Levels / styles</th><th>Exams</th><th>At the institute</th><th>Online</th><th>Website price</th></tr></thead>
+      <tbody id="courseRows"></tbody></table></div>
+    <p class="lead" style="margin-top:10px;font-size:14px">All courses: 1 hour, once a week, group or individual. Online classes run on Google Meet or Zoom, 9:30 AM to 9:30 PM India time. Online fees are never shown: "Contact us for online fees".</p>
+  </div>
+</section>
+
+<section class="band" id="screens">
+  <div class="wrap">
+    <h2>Screens</h2>
+    <p class="lead">What each page shows, and who uses it.</p>
+    <h3>Public website (parents and students)</h3>
+    <div class="grid3" id="pubScreens" style="margin-bottom:28px"></div>
+    <h3>Admin panel (owner only, at /admin)</h3>
+    <div class="grid3" id="admScreens"></div>
+    <h3 style="margin-top:28px">Enquiry form fields</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Field</th><th>Required</th><th>Check</th></tr></thead><tbody id="formRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <div class="grid2" id="featureList"></div>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>Business rules</h2>
+    <div class="grid2">
+      <div><h3>Publishing rules (always)</h3><ul class="clean" id="pubRules"></ul></div>
+      <div><h3>Enquiries and events</h3><ul class="clean" id="enqRules"></ul>
+        <p style="margin-top:12px"><b>Enquiry status:</b> New → Contacted → Admitted, or Closed. The owner can change any status at any time.</p></div>
+    </div>
+    <h3 style="margin-top:24px">Fee rules (recorded for later, not calculated by the website)</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Rule</th><th>Your example</th></tr></thead><tbody id="feeRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="tests">
+  <div class="wrap">
+    <h2 id="testTitle">Tests</h2>
+    <p class="lead" id="testLead">They use the website the way parents and the owner would.</p>
+    <div class="grid2" id="testList"></div>
+  </div>
+</section>
+
+<section class="band" id="inputs">
+  <div class="wrap">
+    <h2>What we still need from you</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Why it matters</th><th>Status</th></tr></thead><tbody id="inputRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="decisions">
+  <div class="wrap">
+    <h2>Decisions you have made</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Decision</th></tr></thead><tbody id="decRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="tech">
+  <div class="wrap grid2">
+    <div><h2>Technology</h2><ul class="clean">
+      <li>Python 3.12 with Flask 3.1</li><li>Database: SQLite on this computer, MySQL when live</li><li>Secure login with hashed passwords, lockout after 5 wrong tries</li>
+      <li>Photos resized to 1600 px, location data removed</li><li>Pages built on the server, with a small amount of plain JavaScript</li><li>Automated tests (pytest), run by the update-project-hub skill</li></ul></div>
+    <div><h2>Documents</h2><ul class="clean">
+      <li><b>docs/PRD.md</b>: full product requirements</li><li><b>CLAUDE.md</b>: working instructions for Claude</li><li><b>docs/ADMIN_GUIDE.md</b>: how to use the admin panel</li>
+      <li><b>docs/DISCOVERY_NOTES.md</b>: every interview answer</li><li><b>docs/REQUIREMENTS_SUMMARY.md</b>: the approved summary</li></ul></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Mewije Music Academy project hub. The board shows Claude's last update; it changes when Claude republishes this page.</div></footer>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STATUS = [
+  {id:'plan', name:'Planned', sub:'Not started', c:'var(--plan)'},
+  {id:'dev',  name:'In development', sub:'Claude is building', c:'var(--dev)'},
+  {id:'test', name:'Ready for test', sub:'Please try it', c:'var(--test)'},
+  {id:'wait', name:'Waiting on you', sub:'Needs your input', c:'var(--wait)'},
+  {id:'done', name:'Completed', sub:'Built and checked', c:'var(--done)'}
+];
+let PHASES = [], CARDS = [], DATA = {};
+
+let phase = 'all';
+try { phase = localStorage.getItem('mewijePhase') || 'all'; } catch (e) {}
+const fmtDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : String(d || ''); };
+
+function renderTop() {
+  const total = CARDS.length || 1;
+  const count = s => CARDS.filter(c => c.s === s).length;
+  document.getElementById('summary').textContent = (DATA.summary || '') + ' Updated ' + fmtDate(DATA.updated) + '.';
+  document.getElementById('figs').innerHTML = STATUS.slice().reverse().map(s =>
+    `<div class="fig-n"><b>${count(s.id)}</b><span>${esc(s.name)}</span></div>`).join('');
+  document.getElementById('prog').innerHTML = STATUS.slice().reverse().map(s =>
+    `<i style="width:${(count(s.id) / total * 100).toFixed(2)}%;background:${s.c}" title="${esc(s.name)}: ${count(s.id)}"></i>`).join('');
+  document.getElementById('legend').innerHTML = STATUS.slice().reverse().map(s =>
+    `<span style="--c:${s.c}">${esc(s.name)} ${count(s.id)}</span>`).join('');
+}
+
+function renderHealth() {
+  const env = DATA.environments || {}, dev = env.development || {}, prod = env.production || {}, t = DATA.tests || {}, st = DATA.stats || {};
+  const card = (title, state, ok, lines) => `<div class="panel"><h3>${esc(title)}</h3><p style="font-weight:600;color:${ok ? 'var(--done)' : 'var(--wait)'}">${esc(state)}</p><ul class="clean" style="font-size:14px">${lines.filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
+  document.getElementById('envCards').innerHTML =
+    card('Development (this computer)', dev.server === 'running' ? 'Running' : 'Stopped', dev.server === 'running',
+      [dev.url && 'Address: ' + dev.url, dev.database && 'Database: ' + dev.database, st.admins !== undefined && 'Admin logins: ' + st.admins,
+       st.enquiries_total !== undefined && 'Enquiries saved: ' + st.enquiries_total, st.courses_published !== undefined && 'Courses shown: ' + st.courses_published, 'Checked ' + fmtDate(dev.checked)]) +
+    card('Automatic tests', `${t.passed || 0} passed, ${t.failed || 0} failed`, !t.failed,
+      ['Last run ' + fmtDate(t.run), t.failed ? 'Claude must fix the failing checks before anything else.' : 'Everything that is built works as designed.']) +
+    card('Live website (production)', prod.status === 'live' ? 'Live' : (prod.status === 'down' ? 'Not responding' : 'Not live yet'), prod.status === 'live',
+      [prod.url ? 'Address: ' + prod.url : 'Goes live in Phase 8, after you choose an address and hosting.', 'Checked ' + fmtDate(prod.checked)]);
+  document.getElementById('changeList').innerHTML = (DATA.changes || []).slice(0, 8).map(c => `<li><b>${esc(fmtDate(c.date))}</b>: ${esc(c.text)}</li>`).join('');
+  const vc = DATA.version_control || {};
+  document.getElementById('vcTitle').textContent = vc.tool === 'git' ? 'Latest commits' : 'Recently changed files';
+  document.getElementById('vcNote').textContent = vc.note || '';
+  document.getElementById('vcList').innerHTML = (vc.recent || []).slice(0, 8).map(r => `<li>${esc(r)}</li>`).join('') || '<li>Nothing recorded yet.</li>';
+  document.getElementById('testTitle').textContent = `Tests: ${t.passed || 0} automatic checks passing` + (t.failed ? `, ${t.failed} failing` : '');
+  document.getElementById('testLead').textContent = `Last run ${fmtDate(t.run)}. They use the website the way parents and the owner would.`;
+}
+
+function renderPhases() {
+  document.getElementById('phaseList').innerHTML = PHASES.map(p => {
+    const cs = CARDS.filter(c => c.p === p.id), d = cs.filter(c => c.s === 'done').length;
+    return `<button type="button" class="ph" data-ph="${p.id}" style="text-align:left;font:inherit;color:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0"><h3>${p.id}. ${esc(p.name)}</h3><small>${esc(p.d)}</small><div class="bar"><i style="width:${cs.length ? d / cs.length * 100 : 0}%"></i></div><small>${d} of ${cs.length} completed</small></button>`;
+  }).join('');
+}
+
+function renderBoard() {
+  const list = CARDS.filter(c => phase === 'all' || String(c.p) === phase);
+  const chips = [{id:'all', name:'All phases'}].concat(PHASES.map(p => ({id:String(p.id), name:p.id + '. ' + p.name})));
+  document.getElementById('chips').innerHTML = chips.map(c =>
+    `<button type="button" class="chip" data-ph="${c.id}" aria-pressed="${c.id === phase}">${esc(c.name)}</button>`).join('');
+  const ph = PHASES.find(p => String(p.id) === phase);
+  document.getElementById('phaseNote').textContent = ph ? `Phase ${ph.id}: ${ph.d}. ${list.length} cards.` : `Showing all ${list.length} cards across ${PHASES.length} phases.`;
+  document.getElementById('boardCols').innerHTML = STATUS.map(s => {
+    const cs = list.filter(c => c.s === s.id);
+    return `<div class="col" style="border-top:4px solid ${s.c}"><h3><span>${esc(s.name)}<small>${esc(s.sub)}</small></span><b>${cs.length}</b></h3>` +
+      (cs.length ? cs.map(c => {
+        const p = PHASES.find(x => x.id === c.p);
+        return `<article class="card" tabindex="0"><h4>${esc(c.t)}</h4><p>${esc(c.d)}</p><div class="meta"><span class="tag">Phase ${p.id}: ${esc(p.name)}</span><span class="tag who">${esc(c.who)}</span></div></article>`;
+      }).join('') : `<div class="empty">${s.id === 'dev' ? 'Nothing in development: work is paused until your review.' : 'No cards here.'}</div>`) + '</div>';
+  }).join('');
+  try { localStorage.setItem('mewijePhase', phase); } catch (e) {}
+}
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return; phase = b.dataset.ph; renderBoard();
+});
+const cols = document.getElementById('boardCols');
+document.getElementById('prevCol').addEventListener('click', () => cols.scrollBy({left: -cols.clientWidth * .8, behavior: 'smooth'}));
+document.getElementById('nextCol').addEventListener('click', () => cols.scrollBy({left: cols.clientWidth * .8, behavior: 'smooth'}));
+cols.addEventListener('keydown', e => { if (e.key === 'ArrowRight') cols.scrollBy({left: 280}); if (e.key === 'ArrowLeft') cols.scrollBy({left: -280}); });
+
+document.getElementById('phaseList').addEventListener('click', e => {
+  const b = e.target.closest('.ph'); if (!b) return; phase = b.dataset.ph; renderBoard();
+  document.getElementById('board').scrollIntoView({behavior: 'smooth'});
+});
+
+const rows = (id, data) => document.getElementById(id).innerHTML = data.map(r => '<tr>' + r.map((v, i) => `<td${i === r.length - 1 && /^[₹0-9]/.test(v) ? ' class="num"' : ''}>${esc(v)}</td>`).join('') + '</tr>').join('');
+rows('courseRows', [
+  ['Keyboard & Piano','Beginner to advanced','ABRSM and RSL','Saturday classes','Yes','From ₹700 / month'],
+  ['Guitar','Beginner to advanced','Grade exams (board to confirm)','Saturday classes','Yes','From ₹700 / month'],
+  ['Violin','Beginner to advanced','RSL','Time agreed with student','Yes','From ₹500 / month'],
+  ['Dance','Bharatanatyam, Cinematic, all ages','None','Time agreed with student','No','From ₹600 / month']
+]);
+
+const screens = (id, data) => document.getElementById(id).innerHTML = data.map(s =>
+  `<div class="screen"><h3>${esc(s[0])}</h3><code>${esc(s[1])}</code><ul>${s[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+screens('pubScreens', [
+  ['Home','/',['Welcome title and main photo','Visit strip: Mon to Sat, 9:30 to 6:30','Up to 3 achievements and 3 upcoming events','Course cards with starting prices','Online classes banner, Why Mewije, Instagram']],
+  ['Courses','/courses',['One section per course','Levels, exams, class, timing, online','Starting price and Ask on WhatsApp','How to join in 3 steps']],
+  ['Achievements','/achievements',['Every published achievement','Yellow label while details are unconfirmed','About ABRSM and RSL']],
+  ['Events','/events',['Upcoming events, nearest first','Past events, newest first','Photo, date, venue, description']],
+  ['Gallery','/gallery',['Photo grid with captions','Filter by category','Tap for a large preview']],
+  ['Contact','/contact',['Address, phone, hours','Map at the exact pin, Get Directions','Enquiry form, then a thank-you page with a WhatsApp button']]
+]);
+screens('admScreens', [
+  ['First-time setup','/admin/first-time-setup',['Create your username and password','Only on this computer, only once']],
+  ['Login','/admin/login',['Username and password','Locked 15 minutes after 5 wrong tries']],
+  ['Dashboard','/admin',['8 summary cards','Latest 5 enquiries','Quick add buttons']],
+  ['Enquiries','/admin/enquiries',['Tabs by status with counts','Search name or phone, course, dates','Detail: Call, WhatsApp, status, private notes']],
+  ['Courses','/admin/courses',['Change price, text, timing, photo','Show or hide, set the order']],
+  ['Achievements','/admin/achievements',['Add or edit','Clear the "to be confirmed" note','Choose if it shows on Home']],
+  ['Events','/admin/events',['Name, date, venue, photo','Moves to Past by itself']],
+  ['Photos','/admin/photos',['Upload with a permission tick','Edit caption and category','Hide or delete']],
+  ['Website settings','/admin/settings',['Phone, WhatsApp, address, hours, map','Home page wording','Logo and main photo']]
+]);
+rows('formRows', [
+  ["Student's name",'Yes','Up to 120 characters'],["Student's age",'Yes','Whole number 2 to 100'],["Parent's name",'No','For children'],
+  ['Phone / WhatsApp','Yes','8 to 20 digits, + allowed'],['Email','No','Must be a real email if given'],['Course','Yes','Published courses or "Not sure yet"'],
+  ['Online or at the institute','Yes','One of the two'],['Country / city','No','For online students'],['Message','No','Up to 2,000 characters'],['Consent to be contacted','Yes','Tick box']
+]);
+
+document.getElementById('featureList').innerHTML = [
+  ['Get found','Business details for Google, exact map pin, page titles and descriptions, Instagram links. Google Maps listing planned.'],
+  ['Get contacted','Floating WhatsApp button, Call buttons, course-specific WhatsApp messages, Get Directions, enquiry form.'],
+  ['Build trust','Achievements, ABRSM and RSL explainer, events, gallery, How to join.'],
+  ['Never lose an enquiry','Every form enquiry saved, a gold badge for new ones, duplicate-phone warning, private notes.'],
+  ['Self-service','Change prices, text, photos, events, achievements and contact details without help.'],
+  ['Safe by design','Hashed passwords, lockout, protected forms, photo checks, location data removed, child-photo permission tick.']
+].map(f => `<div class="panel"><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join('');
+
+const li = (id, data) => document.getElementById(id).innerHTML = data.map(x => `<li>${esc(x)}</li>`).join('');
+li('pubRules', ['No teacher names anywhere on the website','Only "starting from" prices; online fees say "Contact us"','No student names or recognisable children without written permission',
+  'Nothing invented: awards, counts, years and timings come only from you','Dance is in person only; online classes run 9:30 AM to 9:30 PM IST','Hidden items never appear on the website']);
+li('enqRules', ['Every new enquiry starts as New','Repeat enquiries from one phone are kept and flagged','Deleting a course keeps its enquiries','Use Closed, not Delete, for real enquiries',
+  'Events dated today or later are Upcoming; after the date they become Past','Home shows up to 3 achievements and 3 upcoming events']);
+rows('feeRows', [
+  ['Admission fee ₹500, once, in-person students only','New keyboard student → ₹500'],
+  ['No admission fee for online or overseas students','Online violin from Dubai → ₹0'],
+  ['Admission charged separately for dance and instruments','Keyboard + Dance → ₹1,000'],
+  ['Join 1st to 15th: full month. Join 16th or later: half month','₹1,000 fee, joins 20 Dec → ₹500 + ₹500 admission = ₹1,000'],
+  ['Exam fees are paid to the exam board, not the institute','ABRSM / RSL paid separately'],
+  ['Still to confirm: full fee table, overseas currency, two instruments','Needed before fee tracking is built']
+]);
+
+document.getElementById('testList').innerHTML = [
+  ['Public pages',['All 6 pages open','No teacher names on any page','Prices and WhatsApp number shown','Hidden course not shown','Friendly "page not found"']],
+  ['Enquiries',['Valid enquiry saved and visible in admin','Thank-you page has no personal details','Wrong entries rejected with messages','Spam robot blocked','Status and notes saved; filters work']],
+  ['Security',['Admin pages need login','Lockout after 5 wrong tries','Unsafe redirect blocked','Log out works','Change password works','First-time page works once, only locally','Blocked from the internet and on the live server','Blocked once a login exists']],
+  ['Content',['Change a course price','Add a course with a photo (resized)','Deleting a course keeps enquiries','Add an achievement','Events split into upcoming and past','Photo needs a permission tick','Upload and hide a photo','Fake or non-photo files rejected','Settings update the website','Code typed into settings is made harmless']]
+].map(g => `<div class="panel"><h3>${esc(g[0])}</h3><ul class="clean">${g[1].map(t => `<li><span class="ok">✓</span> ${esc(t)}</li>`).join('')}</ul></div>`).join('');
+
+rows('decRows', [
+  ['5 Dec 2026','Main goal: more students walking in'],['5 Dec 2026','Only the owner uses the system'],['5 Dec 2026','Visits Monday to Saturday, 9:30 to 6:30, no appointment'],
+  ['5 Dec 2026','All ages for music and dance; dance in person only'],['5 Dec 2026','Show "starting from" prices only; online fees on request'],
+  ['5 Dec 2026','Name: Mewije Music Academy; English only; purple and gold'],['5 Dec 2026','No teacher names on the website'],
+  ['5 Dec 2026','No children\'s photos without permission'],['5 Dec 2026','Google Maps listing and Gmail included'],
+  ['8 Dec 2026','Admin panel added so you can update the site yourself'],['8 Dec 2026','Events and Gallery pages added; enquiry form added'],
+  ['8 Dec 2026','Enquiry alerts: admin panel and a WhatsApp button now, email later'],
+  ['8 Dec 2026','Online payments with Razorpay added as Phase 10 (not started)']
+]);
+
+function renderInputs() {
+  const status = i => { const c = CARDS.find(x => x.id === i.card); return c && c.s === 'done' ? 'Received' : i.status; };
+  rows('inputRows', (DATA.inputs || []).map(i => [i.item, i.why, status(i)]));
+}
+
+function start(data) {
+  DATA = data || {};
+  PHASES = Array.isArray(DATA.phases) ? DATA.phases : [];
+  CARDS = (Array.isArray(DATA.cards) ? DATA.cards : []).filter(c => PHASES.some(p => p.id === c.p) && STATUS.some(s => s.id === c.s));
+  if (phase !== 'all' && !PHASES.some(p => String(p.id) === phase)) phase = 'all';
+  renderTop(); renderHealth(); renderPhases(); renderBoard(); renderInputs();
+}
+
+fetch('data.json', {cache: 'no-store'})
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(start)
+  .catch(err => {
+    document.getElementById('summary').textContent = 'The project status could not be loaded (' + err.message + '). Ask Claude to run the update-project-hub skill.';
+    document.getElementById('boardCols').innerHTML = '<div class="empty">No board data.</div>';
+  });
+}
+</script>
+</body>
+</html>

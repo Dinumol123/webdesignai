@@ -1,0 +1,442 @@
+from datetime import date, datetime, timedelta
+
+from flask import (Blueprint, abort, current_app, flash, redirect, render_template, request,
+                   session, url_for)
+from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import func, or_
+
+from ..extensions import db
+from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm,
+                     EnquiryUpdateForm, EventForm, FirstSetupForm, GalleryEditForm,
+                     GalleryUploadForm, LoginForm, SiteImagesForm)
+from ..models import (ENQUIRY_STATUSES, Achievement, Admin, Course, Enquiry, Event, GalleryItem,
+                      LoginAttempt, utcnow)
+from ..utils import (IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
+                     save_image, save_setting, slugify)
+
+bp = Blueprint("admin", __name__)
+
+
+@bp.before_request
+def require_login():
+    if request.endpoint in ("admin.login", "admin.first_setup"):
+        return None
+    if not current_user.is_authenticated:
+        return current_app.login_manager.unauthorized()
+    return None
+
+
+@bp.context_processor
+def admin_context():
+    if current_user.is_authenticated:
+        return {"new_enquiries": Enquiry.query.filter_by(status="New").count(),
+                "delete_form": DeleteForm()}
+    return {}
+
+
+# ------------------------------------------------------------------ login
+
+def _client_ip():
+    return request.remote_addr or "unknown"
+
+
+def _is_locked(ip):
+    since = utcnow() - timedelta(minutes=current_app.config["LOGIN_LOCK_MINUTES"])
+    count = LoginAttempt.query.filter(LoginAttempt.ip == ip, LoginAttempt.attempted_at >= since).count()
+    return count >= current_app.config["LOGIN_MAX_ATTEMPTS"]
+
+
+def _safe_next(target):
+    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return target
+    return url_for("admin.dashboard")
+
+
+def _first_setup_allowed():
+    """Browser-based first login creation: only while no admin exists,
+    and only from this computer (never from the internet)."""
+    return (current_app.config.get("BROWSER_FIRST_SETUP", False)
+            and request.remote_addr in ("127.0.0.1", "::1")
+            and Admin.query.count() == 0)
+
+
+@bp.route("/first-time-setup", methods=["GET", "POST"])
+def first_setup():
+    if not _first_setup_allowed():
+        abort(404)
+    form = FirstSetupForm()
+    if form.validate_on_submit():
+        admin = Admin(username=form.username.data.strip())
+        admin.set_password(form.password.data)
+        db.session.add(admin)
+        db.session.commit()
+        session.clear()
+        login_user(admin)
+        session.permanent = True
+        flash("Your login has been created. Welcome to your admin panel! "
+              "Please remember your username and password.", "success")
+        return redirect(url_for("admin.dashboard"))
+    return render_template("admin/first_setup.html", form=form)
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("admin.dashboard"))
+    if _first_setup_allowed():
+        return redirect(url_for("admin.first_setup"))
+    form = LoginForm()
+    ip = _client_ip()
+    if form.validate_on_submit():
+        if _is_locked(ip):
+            flash(f"Too many wrong attempts. Please wait {current_app.config['LOGIN_LOCK_MINUTES']} minutes and try again.", "error")
+        else:
+            admin = Admin.query.filter_by(username=form.username.data.strip()).first()
+            if admin and admin.check_password(form.password.data):
+                LoginAttempt.query.filter_by(ip=ip).delete()
+                db.session.commit()
+                session.clear()
+                login_user(admin)
+                session.permanent = True
+                return redirect(_safe_next(request.args.get("next")))
+            db.session.add(LoginAttempt(ip=ip))
+            db.session.commit()
+            flash("Wrong username or password.", "error")
+    return render_template("admin/login.html", form=form)
+
+
+@bp.route("/logout", methods=["POST"])
+def logout():
+    if not DeleteForm().validate_on_submit():
+        abort(400)
+    logout_user()
+    session.clear()
+    flash("You have logged out.", "success")
+    return redirect(url_for("admin.login"))
+
+
+@bp.route("/password", methods=["GET", "POST"])
+def change_password():
+    form = ChangePasswordForm()
+    if form.validate_on_submit():
+        if not current_user.check_password(form.current_password.data):
+            form.current_password.errors.append("Your current password is not correct.")
+        else:
+            current_user.set_password(form.new_password.data)
+            db.session.commit()
+            flash("Your password has been changed.", "success")
+            return redirect(url_for("admin.dashboard"))
+    return render_template("admin/password.html", form=form)
+
+
+# ------------------------------------------------------------------ dashboard
+
+@bp.route("/")
+def dashboard():
+    today = date.today()
+    stats = {
+        "total": Enquiry.query.count(),
+        "new": Enquiry.query.filter_by(status="New").count(),
+        "this_month": Enquiry.query.filter(Enquiry.created_at >= datetime(today.year, today.month, 1) - IST_OFFSET).count(),
+        "admitted": Enquiry.query.filter_by(status="Admitted").count(),
+        "courses": Course.query.filter_by(is_published=True).count(),
+        "upcoming": Event.query.filter(Event.is_published.is_(True), Event.event_date >= today).count(),
+        "photos": GalleryItem.query.filter_by(is_published=True).count(),
+        "pending": Achievement.query.filter(Achievement.pending_note != "").count(),
+    }
+    latest = Enquiry.query.order_by(Enquiry.created_at.desc()).limit(5).all()
+    return render_template("admin/dashboard.html", stats=stats, latest=latest)
+
+
+# ------------------------------------------------------------------ enquiries
+
+@bp.route("/enquiries")
+def enquiries():
+    q = Enquiry.query
+    status = request.args.get("status", "")
+    course = request.args.get("course", "")
+    search = request.args.get("q", "").strip()
+    date_from = request.args.get("from", "")
+    date_to = request.args.get("to", "")
+    if status in ENQUIRY_STATUSES:
+        q = q.filter(Enquiry.status == status)
+    if course:
+        q = q.filter(Enquiry.course_name == course)
+    if search:
+        like = f"%{search}%"
+        q = q.filter(or_(Enquiry.student_name.ilike(like), Enquiry.parent_name.ilike(like), Enquiry.phone.ilike(like)))
+    try:
+        # Dates are chosen in India time; the database stores UTC.
+        if date_from:
+            q = q.filter(Enquiry.created_at >= datetime.strptime(date_from, "%Y-%m-%d") - IST_OFFSET)
+        if date_to:
+            q = q.filter(Enquiry.created_at < datetime.strptime(date_to, "%Y-%m-%d") + timedelta(days=1) - IST_OFFSET)
+    except ValueError:
+        flash("Please choose valid dates.", "error")
+    items = q.order_by(Enquiry.created_at.desc()).all()
+    course_names = [r[0] for r in db.session.query(Enquiry.course_name).distinct().order_by(Enquiry.course_name)]
+    counts = dict(db.session.query(Enquiry.status, func.count()).group_by(Enquiry.status).all())
+    return render_template("admin/enquiries.html", items=items, statuses=ENQUIRY_STATUSES,
+                           course_names=course_names, counts=counts,
+                           f={"status": status, "course": course, "q": search, "from": date_from, "to": date_to})
+
+
+@bp.route("/enquiries/<int:id>", methods=["GET", "POST"])
+def enquiry_detail(id):
+    e = db.get_or_404(Enquiry, id)
+    form = EnquiryUpdateForm(obj=e)
+    if form.validate_on_submit():
+        e.status = form.status.data
+        e.admin_notes = form.admin_notes.data or ""
+        db.session.commit()
+        flash("Enquiry saved.", "success")
+        return redirect(url_for("admin.enquiry_detail", id=e.id))
+    earlier = (Enquiry.query.filter(Enquiry.phone == e.phone, Enquiry.id != e.id)
+               .order_by(Enquiry.created_at.desc()).all())
+    return render_template("admin/enquiry_detail.html", e=e, form=form, earlier=earlier)
+
+
+@bp.route("/enquiries/<int:id>/delete", methods=["POST"])
+def enquiry_delete(id):
+    e = db.get_or_404(Enquiry, id)
+    if DeleteForm().validate_on_submit():
+        db.session.delete(e)
+        db.session.commit()
+        flash("Enquiry deleted.", "success")
+    return redirect(url_for("admin.enquiries"))
+
+
+# ------------------------------------------------------------------ helpers
+
+def _handle_photo(form, obj, attr, subfolder):
+    """Apply 'remove photo' / new upload. Returns False if the upload failed
+    (in that case nothing is changed or deleted)."""
+    new_path = None
+    upload = form.photo.data
+    if upload and getattr(upload, "filename", ""):
+        try:
+            new_path = save_image(upload, subfolder)
+        except ImageError as err:
+            form.photo.errors.append(str(err))
+            return False
+    if new_path or (getattr(form, "remove_photo", None) is not None and form.remove_photo.data):
+        delete_image(getattr(obj, attr))
+        setattr(obj, attr, new_path)
+    return True
+
+
+def _unique_slug(title, current_id=None):
+    base = slugify(title)
+    slug, n = base, 2
+    while True:
+        existing = Course.query.filter_by(slug=slug).first()
+        if not existing or existing.id == current_id:
+            return slug
+        slug = f"{base}-{n}"
+        n += 1
+
+
+# ------------------------------------------------------------------ courses
+
+@bp.route("/courses")
+def courses():
+    items = Course.query.order_by(Course.sort_order, Course.id).all()
+    return render_template("admin/courses.html", items=items)
+
+
+@bp.route("/courses/new", methods=["GET", "POST"])
+@bp.route("/courses/<int:id>", methods=["GET", "POST"])
+def course_edit(id=None):
+    course = db.get_or_404(Course, id) if id else Course(is_published=True, sort_order=Course.query.count() + 1)
+    form = CourseForm(obj=course)
+    if form.validate_on_submit():
+        for name in ("title", "icon", "tags", "description", "levels", "exams", "class_info",
+                     "institute_timing", "online_info", "price_from", "is_published"):
+            setattr(course, name, getattr(form, name).data)
+        course.sort_order = form.sort_order.data or 1
+        for name in ("tags", "description", "levels", "exams", "class_info", "institute_timing", "online_info"):
+            setattr(course, name, (getattr(course, name) or "").strip())
+        if _handle_photo(form, course, "image_filename", "courses"):
+            if not course.slug:
+                course.slug = _unique_slug(course.title)
+            db.session.add(course)
+            db.session.commit()
+            flash(f"'{course.title}' saved.", "success")
+            return redirect(url_for("admin.courses"))
+        db.session.rollback()
+    return render_template("admin/course_form.html", form=form, item=course, is_new=id is None)
+
+
+@bp.route("/courses/<int:id>/delete", methods=["POST"])
+def course_delete(id):
+    course = db.get_or_404(Course, id)
+    if DeleteForm().validate_on_submit():
+        delete_image(course.image_filename)
+        Enquiry.query.filter_by(course_id=course.id).update({"course_id": None})
+        db.session.delete(course)
+        db.session.commit()
+        flash("Course deleted. Old enquiries for it are kept.", "success")
+    return redirect(url_for("admin.courses"))
+
+
+# ------------------------------------------------------------------ achievements
+
+@bp.route("/achievements")
+def achievements():
+    items = Achievement.query.order_by(Achievement.sort_order, Achievement.id).all()
+    return render_template("admin/achievements.html", items=items)
+
+
+@bp.route("/achievements/new", methods=["GET", "POST"])
+@bp.route("/achievements/<int:id>", methods=["GET", "POST"])
+def achievement_edit(id=None):
+    item = db.get_or_404(Achievement, id) if id else Achievement(is_published=True, show_on_home=False,
+                                                                  sort_order=Achievement.query.count() + 1)
+    form = AchievementForm(obj=item)
+    if form.validate_on_submit():
+        for name in ("title", "description", "icon", "pending_note", "show_on_home", "is_published"):
+            setattr(item, name, getattr(form, name).data)
+        item.description = (item.description or "").strip()
+        item.pending_note = (item.pending_note or "").strip()
+        item.sort_order = form.sort_order.data or 1
+        if _handle_photo(form, item, "image_filename", "achievements"):
+            db.session.add(item)
+            db.session.commit()
+            flash(f"'{item.title}' saved.", "success")
+            return redirect(url_for("admin.achievements"))
+        db.session.rollback()
+    return render_template("admin/achievement_form.html", form=form, item=item, is_new=id is None)
+
+
+@bp.route("/achievements/<int:id>/delete", methods=["POST"])
+def achievement_delete(id):
+    item = db.get_or_404(Achievement, id)
+    if DeleteForm().validate_on_submit():
+        delete_image(item.image_filename)
+        db.session.delete(item)
+        db.session.commit()
+        flash("Achievement deleted.", "success")
+    return redirect(url_for("admin.achievements"))
+
+
+# ------------------------------------------------------------------ events
+
+@bp.route("/events")
+def events():
+    items = Event.query.order_by(Event.event_date.desc()).all()
+    return render_template("admin/events.html", items=items, today=date.today())
+
+
+@bp.route("/events/new", methods=["GET", "POST"])
+@bp.route("/events/<int:id>", methods=["GET", "POST"])
+def event_edit(id=None):
+    item = db.get_or_404(Event, id) if id else Event(is_published=True)
+    form = EventForm(obj=item)
+    if form.validate_on_submit():
+        for name in ("title", "event_date", "venue", "description", "is_published"):
+            setattr(item, name, getattr(form, name).data)
+        item.description = (item.description or "").strip()
+        if _handle_photo(form, item, "cover_image", "events"):
+            db.session.add(item)
+            db.session.commit()
+            flash(f"'{item.title}' saved.", "success")
+            return redirect(url_for("admin.events"))
+        db.session.rollback()
+    return render_template("admin/event_form.html", form=form, item=item, is_new=id is None)
+
+
+@bp.route("/events/<int:id>/delete", methods=["POST"])
+def event_delete(id):
+    item = db.get_or_404(Event, id)
+    if DeleteForm().validate_on_submit():
+        delete_image(item.cover_image)
+        db.session.delete(item)
+        db.session.commit()
+        flash("Event deleted.", "success")
+    return redirect(url_for("admin.events"))
+
+
+# ------------------------------------------------------------------ gallery
+
+@bp.route("/photos", methods=["GET", "POST"])
+def gallery():
+    form = GalleryUploadForm()
+    if form.validate_on_submit():
+        try:
+            path = save_image(form.photo.data, "gallery")
+        except ImageError as err:
+            form.photo.errors.append(str(err))
+        else:
+            db.session.add(GalleryItem(image_filename=path, caption=(form.caption.data or "").strip(),
+                                       category=form.category.data, is_published=form.is_published.data))
+            db.session.commit()
+            flash("Photo added.", "success")
+            return redirect(url_for("admin.gallery"))
+    items = GalleryItem.query.order_by(GalleryItem.created_at.desc()).all()
+    edit_forms = {p.id: GalleryEditForm(formdata=None, obj=p, prefix=f"p{p.id}") for p in items}
+    return render_template("admin/gallery.html", form=form, items=items, edit_forms=edit_forms)
+
+
+@bp.route("/photos/<int:id>", methods=["POST"])
+def gallery_edit(id):
+    item = db.get_or_404(GalleryItem, id)
+    form = GalleryEditForm(prefix=f"p{id}")
+    if form.validate_on_submit():
+        item.caption = (form.caption.data or "").strip()
+        item.category = form.category.data
+        item.is_published = form.is_published.data
+        db.session.commit()
+        flash("Photo details saved.", "success")
+    return redirect(url_for("admin.gallery") + f"#photo-{id}")
+
+
+@bp.route("/photos/<int:id>/delete", methods=["POST"])
+def gallery_delete(id):
+    item = db.get_or_404(GalleryItem, id)
+    if DeleteForm().validate_on_submit():
+        delete_image(item.image_filename)
+        db.session.delete(item)
+        db.session.commit()
+        flash("Photo deleted.", "success")
+    return redirect(url_for("admin.gallery"))
+
+
+# ------------------------------------------------------------------ settings
+
+@bp.route("/settings", methods=["GET", "POST"])
+def settings():
+    images_form = SiteImagesForm(prefix="img")
+    valid_keys = [k for _, fields in SETTING_FIELDS for k, _, _ in fields]
+    if request.method == "POST" and request.form.get("section") == "text":
+        if DeleteForm().validate_on_submit():  # CSRF check
+            for key in valid_keys:
+                if key in request.form:
+                    save_setting(key, request.form[key].strip()[:2000])
+            db.session.commit()
+            flash("Website settings saved.", "success")
+            return redirect(url_for("admin.settings"))
+        abort(400)
+    if request.method == "POST" and request.form.get("section") == "images":
+        if images_form.validate_on_submit():
+            current = get_settings()
+            ok = True
+            for field, remove, key in ((images_form.logo, images_form.remove_logo, "logo_image"),
+                                       (images_form.hero, images_form.remove_hero, "hero_image")):
+                if remove.data:
+                    delete_image(current.get(key))
+                    save_setting(key, "")
+                if field.data and getattr(field.data, "filename", ""):
+                    try:
+                        path = save_image(field.data, "site")
+                    except ImageError as err:
+                        field.errors.append(str(err))
+                        ok = False
+                        continue
+                    delete_image(current.get(key))
+                    save_setting(key, path)
+            db.session.commit()
+            if ok:
+                flash("Photos updated.", "success")
+                return redirect(url_for("admin.settings"))
+    return render_template("admin/settings.html", groups=SETTING_FIELDS, values=get_settings(),
+                           images_form=images_form)
