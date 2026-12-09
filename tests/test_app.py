@@ -41,6 +41,33 @@ def test_prices_and_whatsapp(client):
     assert "https://wa.me/919074181913" in body
 
 
+WA_MSG = "https://wa.me/919074181913?text=I%20want%20to%20know%20more%20about%20your%20course."
+
+
+def test_whatsapp_prefilled_message_on_every_page(client):
+    for url in ["/", "/courses", "/achievements", "/events", "/gallery", "/contact"]:
+        body = client.get(url).data.decode()
+        assert WA_MSG in body, url                      # header link + floating button
+        assert 'target="_blank" rel="noopener"' in body  # opens WhatsApp in a new tab/app
+
+
+def test_whatsapp_course_buttons_name_the_course(client):
+    body = client.get("/courses").data.decode()
+    assert ("https://wa.me/919074181913?text=I%20want%20to%20know%20more%20about%20your%20"
+            "Violin%20course.") in body
+    assert "Keyboard%20%26%20Piano%20course." in body    # "&" is encoded safely
+
+
+def test_whatsapp_number_typed_without_country_code(client, app):
+    from app.utils import save_setting
+    save_setting("whatsapp_number", "+91 90741 81913")
+    db.session.commit()
+    assert WA_MSG in client.get("/").data.decode()
+    save_setting("whatsapp_number", "09074181913")
+    db.session.commit()
+    assert WA_MSG in client.get("/").data.decode()
+
+
 def test_hidden_course_not_shown(client, app):
     c = Course.query.filter_by(title="Violin").first()
     c.is_published = False

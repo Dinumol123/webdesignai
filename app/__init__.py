@@ -31,14 +31,14 @@ def create_app(config_class=None):
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
-    from .utils import get_settings, wa_link
+    from .utils import get_settings, wa_link, wa_phone
 
     @app.context_processor
     def inject_site():
         site = get_settings()
         return {
             "site": site,
-            "wa": lambda text=None: wa_link(site["whatsapp_number"], text if text is not None else site["whatsapp_greeting"]),
+            "wa": lambda text=None: wa_link(wa_phone(site["whatsapp_number"]), text if text is not None else site["whatsapp_greeting"]),
         }
 
     from .utils import to_ist, wa_phone

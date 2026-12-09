@@ -242,7 +242,7 @@ amount_due_first_payment = first_month_fee + admission_fee
 |---|---|
 | FR-P01 | **Header:** logo (uploaded image, or a round initial-letter placeholder), institute name, tagline, menu (Home, Courses, Achievements, Events, Gallery, Contact), and a Call button showing the phone number (hidden on narrow screens). The current page is highlighted. |
 | FR-P02 | **Mobile menu:** below 900 px wide the menu collapses into a ☰ button. |
-| FR-P03 | **Floating WhatsApp button** (bottom-right) on every page; opens `wa.me/{number}` with the configured greeting. |
+| FR-P03 | **Floating WhatsApp button** (bottom-right) on every page, on phones and computers; opens `https://wa.me/{number}` (number auto-formatted with country code 91) with the ready-made message **"I want to know more about your course."** (editable in Settings). On phones it opens the WhatsApp app; on computers WhatsApp Desktop or WhatsApp Web. |
 | FR-P04 | **Footer:** name, address, page links, phone, WhatsApp, Instagram, visiting days and hours, © year (updated automatically). |
 | FR-P05 | All contact data comes from **Website Settings** (no hard-coded phone or address in page content). |
 | FR-P06 | Each page has its own title and meta description for search engines. The site carries structured data (`MusicSchool` + `LocalBusiness`) with name, phone, address, geo location and Instagram. |
@@ -266,7 +266,7 @@ amount_due_first_payment = first_month_fee + admission_fee
 |---|---|
 | FR-C01 | One section per published course, ordered by position, with anchor `#{slug}` (e.g. `#violin`). |
 | FR-C02 | Each section shows: photo or icon, name, description, and a fact list (Levels/styles, Grade exams, Class, At the institute, Online). **Empty facts are not shown.** |
-| FR-C03 | "From ₹X / month" (hidden if no price) and an "Ask about {course}" WhatsApp button with a course-specific pre-filled message. |
+| FR-C03 | "From ₹X / month" (hidden if no price) and an "Ask about {course}" WhatsApp button with the pre-filled message "I want to know more about your {course} course." |
 | FR-C04 | Price note under the list (editable). |
 | FR-C05 | Online classes section (`#online`). |
 | FR-C06 | "How to Join" in 3 steps: Call/WhatsApp/enquire → Visit (days, hours, no appointment) → Fill in admission form and start the following week. |
@@ -701,6 +701,7 @@ webdesignai/
 | 8 Dec 2026 | Enquiry alerts: admin panel + "Also send on WhatsApp"; email later |
 | 8 Dec 2026 | **Phase 10 – Online payments (Razorpay)** added to the plan (not started; after go-live and confirmed fee rules) |
 | 9 Dec 2026 | **Version control (Git):** two branches, `Development` (all work) and `production` (live site). A checkpoint commit before each phase. **Never commit or push straight to production; production is only updated by merging Development** (enforced by `.githooks` + Claude deny rules; later GitHub branch protection + Pull Requests) |
+| 9 Dec 2026 | WhatsApp enquiry message: "I want to know more about your course." (course buttons name the course; online-fees and enquiry thank-you buttons keep their own message) |
 
 ---
 

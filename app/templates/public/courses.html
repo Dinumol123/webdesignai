@@ -30,7 +30,7 @@
         </ul>
         <div class="cd-foot">
           {% if c.price_from is not none %}<div class="price">From <strong>₹{{ "{:,}".format(c.price_from) }}</strong> / month</div>{% else %}<div></div>{% endif %}
-          <a class="btn btn-whatsapp" href="{{ wa('Hello, I would like to know about ' ~ c.title ~ ' classes.') }}" target="_blank" rel="noopener">{{ icon('wa') }}Ask about {{ c.title }}</a>
+          <a class="btn btn-whatsapp" href="{{ wa('I want to know more about your ' ~ c.title ~ ' course.') }}" target="_blank" rel="noopener">{{ icon('wa') }}Ask about {{ c.title }}</a>
         </div>
       </div>
     </div>

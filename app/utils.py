@@ -31,7 +31,7 @@ DEFAULT_SETTINGS = {
     "online_text": "One-to-one Keyboard, Piano, Guitar and Violin classes on Google Meet or Zoom, between 9:30 AM and 9:30 PM (India time). Students across India and abroad are welcome.",
     "courses_intro": "One-hour classes once a week. Group and individual classes, from beginner to advanced.",
     "price_note": "Prices shown are starting prices. Please contact us for the exact fee for your course, level and class type.",
-    "whatsapp_greeting": "Hello Mewije Music Academy, I saw your website and would like to know about classes.",
+    "whatsapp_greeting": "I want to know more about your course.",
     "logo_image": "",
     "hero_image": "",
 }
@@ -106,7 +106,7 @@ def wa_link(number, text=""):
     number = re.sub(r"\D", "", number or "")
     url = f"https://wa.me/{number}"
     if text:
-        url += "?text=" + quote(text)
+        url += "?text=" + quote(text, safe="")
     return url
 
 

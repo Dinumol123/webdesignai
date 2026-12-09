@@ -52,7 +52,7 @@
     <h2>Your child could be next</h2>
     <p>Talk to us about classes and exam preparation, or visit us {{ site.visiting_days }}, {{ site.visiting_hours }}.</p>
     <div class="hero-actions">
-      <a class="btn btn-whatsapp" href="{{ wa('Hello, I saw your achievements and would like to know about classes and exam preparation.') }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp Us</a>
+      <a class="btn btn-whatsapp" href="{{ wa() }}" target="_blank" rel="noopener">{{ icon('wa') }}WhatsApp Us</a>
       <a class="btn btn-outline" href="{{ url_for('public.courses') }}">View Courses</a>
     </div>
   </div>
