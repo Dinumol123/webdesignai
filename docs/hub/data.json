@@ -1,28 +1,30 @@
 {
-  "updated": "2026-12-09",
-  "summary": "Website and admin panel built and tested (34 checks passing). New: WhatsApp buttons with a ready message, and a Google Map with Get Directions on the Contact page and footer. Next: try both on your phone and computer.",
+  "updated": "2026-12-10",
+  "summary": "Website and admin panel built and tested (43 checks passing). Local search is set up on the website side. Next: create and verify your Google Business Profile using the guide, and tell Claude whether you are open on Sunday.",
   "environments": {
     "development": {
       "server": "running",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
-      "checked": "2026-12-09"
+      "checked": "2026-12-10"
     },
     "production": {
       "status": "not live",
       "url": "",
-      "checked": "2026-12-09"
+      "checked": "2026-12-10"
     }
   },
   "tests": {
-    "passed": 34,
+    "passed": 43,
     "failed": 0,
-    "run": "2026-12-09"
+    "run": "2026-12-10"
   },
   "version_control": {
     "tool": "git",
-    "note": "7 most recent commits.",
+    "note": "9 most recent commits.",
     "recent": [
+      "2026-12-10 Local SEO and Google Business Profile link-up",
+      "2026-12-09 Update project hub: Google Map",
       "2026-12-09 Google Map on Contact page and footer",
       "2026-12-09 Update project hub: WhatsApp enquiry buttons",
       "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'",
@@ -45,6 +47,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-10",
+      "text": "Local search setup: name, address, phone, hours and map given to Google; sitemap ready; Google profile guide written for you"
+    },
     {
       "date": "2026-12-09",
       "text": "Google Map with your location pin, zoom and Get Directions added to the Contact page and the footer of every page"
@@ -482,11 +488,11 @@
     },
     {
       "id": "google-maps",
-      "t": "Google Maps listing",
-      "s": "plan",
+      "t": "Create your Google Business Profile",
+      "s": "wait",
       "p": 6,
       "who": "You",
-      "d": "Free Google Business Profile with the exact pin."
+      "d": "Only you can do this (Google checks the owner). Follow the step-by-step guide Claude wrote: docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md. Verification can take a few days."
     },
     {
       "id": "reviews",
@@ -544,10 +550,10 @@
     {
       "id": "sitemap",
       "t": "Sitemap and robots file",
-      "s": "plan",
+      "s": "done",
       "p": 8,
       "who": "Claude",
-      "d": "Needs the real website address."
+      "d": "Sitemap and robots file are ready and will use your real website address automatically when you go live."
     },
     {
       "id": "phone-check",
@@ -700,6 +706,30 @@
       "p": 3,
       "who": "You",
       "d": "Map with your location pin, zoom and a Get Directions button on the Contact page and at the bottom of every page. Please check the pin sits on your building, on your phone and computer."
+    },
+    {
+      "id": "local-seo",
+      "t": "Local search setup (website side)",
+      "s": "done",
+      "p": 6,
+      "who": "Claude",
+      "d": "Your name, address, phone, opening hours and map location are given to Google in its own format, and match exactly on every page."
+    },
+    {
+      "id": "gbp-connect",
+      "t": "Connect your Google profile to the website",
+      "s": "plan",
+      "p": 6,
+      "who": "You",
+      "d": "After Google verifies your profile, paste its link and review link into Website Settings. The website then shows See us / Review us on Google."
+    },
+    {
+      "id": "sunday-hours",
+      "t": "Decide: open or closed on Sunday?",
+      "s": "wait",
+      "p": 6,
+      "who": "You",
+      "d": "Google asks for hours for every day. The website only lists Monday to Saturday and does not assume anything about Sunday."
     }
   ],
   "inputs": [
@@ -762,6 +792,18 @@
       "why": "Map and directions",
       "status": "Received",
       "card": ""
+    },
+    {
+      "item": "Google Business Profile (create and verify)",
+      "why": "Show your institute on Google Maps and Search",
+      "status": "Waiting on you",
+      "card": "google-maps"
+    },
+    {
+      "item": "Sunday: open or closed?",
+      "why": "Opening hours on Google",
+      "status": "Waiting on you",
+      "card": "sunday-hours"
     }
   ]
 }
