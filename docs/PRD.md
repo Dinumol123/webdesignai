@@ -317,12 +317,22 @@ amount_due_first_payment = first_month_fee + admission_fee
 | Online or at the institute? | ✅ | "At the institute" / "Online" |
 | Country / city (for online students) | – | max 160 |
 | Message | – | max 2,000 |
-| Consent to be contacted | ✅ | checkbox |
+| Consent (privacy notice) | ✅ | checkbox: "I have read the **Privacy Policy** (linked) and agree that Mewije Music Academy may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian." (DPDP Act: notice before consent; parent/guardian declaration for children) |
 
 ### 7.8 Thank-you (`/thank-you`)
 | ID | Requirement |
 |---|---|
 | FR-T01 | Confirmation message + **"Also send on WhatsApp"** button with "Hello, I have just sent an enquiry on your website about {course} classes." (no personal details, BR-25) + Back to Home. |
+
+### 7.9 Legal pages (`/privacy-policy`, `/terms`)
+| ID | Requirement |
+|---|---|
+| FR-L01 | **Privacy Policy** aligned with the **Digital Personal Data Protection Act, 2023** and DPDP Rules, 2025: Data Fiduciary identity and contact; itemised personal data and purpose (enquiry form); consent and how to withdraw it; children (under 18) and parent/guardian consent, no tracking or targeted ads; who can see the data (owner only, hosting provider as processor, WhatsApp, legal requests); third-party services (Google Maps, Google Fonts, WhatsApp/Instagram links); essential cookies only; retention; security measures and breach notification; rights (information, correction, erasure, withdrawal, grievance, nomination); grievance route and the Data Protection Board of India; changes. |
+| FR-L02 | **Terms & Conditions** (Indian law): acceptance; website information and "starting from" prices; online fees on request; enquiry ≠ admission (admission form + fees at the institute); classes and online platforms (Google Meet/Zoom, IST); exam boards independent, no guaranteed results; photos of children only with written permission; acceptable use (IT Act, 2000); intellectual property; third-party links; limitation of liability without affecting Consumer Protection Act, 2019 rights; privacy link; changes; Indian law and courts; contact. |
+| FR-L03 | Contact details on both pages come from Settings. "Last updated" date and a **"Draft for review"** notice are controlled by `LEGAL_UPDATED` / `LEGAL_IS_DRAFT` in `app/public/routes.py`. Undecided items are shown as highlighted **TBC**. |
+| FR-L04 | Footer of every page links to both pages; both are in `sitemap.xml`; the enquiry consent box links to the Privacy Policy. |
+| FR-L05 | **Whenever personal-data handling changes** (new form fields, email alerts, online payments, analytics, hosting provider), the Privacy Policy and `LEGAL_UPDATED` must be updated in the same change. |
+| FR-L06 | The drafts are **not legal advice**: the owner must approve them and should have an Indian advocate review them before go-live; then set `LEGAL_IS_DRAFT = False`. |
 
 ---
 
@@ -620,6 +630,11 @@ webdesignai/
 | 8 | Gmail account for the institute | ⏳ Planned |
 | 9 | Google Business Profile | ⏳ Owner to create and verify (guide: `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`), then paste the profile + review links into Settings. Website side ready. |
 | 9a | Sunday: open or closed? (needed for Google hours) | ⏳ TBC (not assumed) |
+| 9b | Legal pages: owner approval + review by an Indian advocate | ⏳ Pending (drafts at `/privacy-policy`, `/terms`) |
+| 9c | How long to keep enquiries that do not lead to admission (Privacy Policy §8) | ⏳ TBC (suggested: 12 months after last contact) |
+| 9d | Fee payment dates, refunds, breaks, missed classes (Terms §3) | ⏳ TBC (see FEE-09) |
+| 9e | Courts for disputes (Terms §13) | ⏳ TBC (suggested: Thrissur, Kerala) |
+| 9f | Email address to show for privacy requests | ⏳ TBC |
 | 10 | Domain + hosting | ⏳ When ready to go live |
 | 11 | Parental photo permission line added to the paper admission form | 💡 Suggested |
 | 12 | Map location | ✅ 10.552312, 76.214304 |
@@ -710,6 +725,7 @@ webdesignai/
 | 9 Dec 2026 | WhatsApp enquiry message: "I want to know more about your course." (course buttons name the course; online-fees and enquiry thank-you buttons keep their own message) |
 | 9 Dec 2026 | Google Map on the Contact page and in every page's footer, with marker, zoom and Get Directions, at the owner's saved location. The pasted embed code was not used because it pins a different business ("MIT Linux Training Institute") |
 | 10 Dec 2026 | **Local SEO + Google Business Profile link-up:** address and opening hours stored in parts (one source for website and Google); full business structured data; sitemap/robots; profile and review links via Settings. The owner creates and verifies the profile; no Google API is used |
+| 10 Dec 2026 | **Legal pages (drafts):** Privacy Policy aligned with the DPDP Act 2023 and Terms & Conditions under Indian law, linked in the footer and from the enquiry consent box (which now includes the parent/guardian declaration). Pending owner approval and advocate review; TBC items listed in §17 |
 
 ---
 

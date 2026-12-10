@@ -458,3 +458,47 @@ def test_live_server_links_use_https_behind_proxy(tmp_path):
             "X-Forwarded-Proto": "https", "X-Forwarded-Host": "www.example.com"})
         assert "Sitemap: https://www.example.com/sitemap.xml" in r.data.decode()
         db.drop_all()
+
+
+# ---------------------------------------------------------------- legal pages
+
+def test_legal_pages_load_and_are_linked_from_every_page(client):
+    for url in ["/privacy-policy", "/terms"]:
+        r = client.get(url)
+        assert r.status_code == 200, url
+        body = r.data.decode()
+        assert "Draft for review." in body                  # stays until owner + legal review approve
+        assert "+91 90741 81913" in body and "680010" in body
+        for name in ("Joseph", "Merlin", "Santhosh"):
+            assert name not in body, (url, name)
+    for url in ["/", "/courses", "/achievements", "/events", "/gallery", "/contact", "/thank-you"]:
+        body = client.get(url).data.decode()
+        assert 'href="/privacy-policy"' in body and 'href="/terms"' in body, url
+
+
+def test_privacy_policy_covers_dpdp_essentials(client):
+    body = client.get("/privacy-policy").data.decode()
+    for phrase in ["Digital Personal Data Protection Act, 2023", "Data Fiduciary", "withdraw your consent",
+                   "under 18", "Data Protection Board of India", "Nominate", "Correct or update",
+                   "Erase", "essential cookies", "Google Maps", "Student's age"]:
+        assert phrase in body, phrase
+    assert "Sunday" not in body                             # no assumed facts
+
+
+def test_terms_keep_owner_rules(client):
+    body = client.get("/terms").data.decode()
+    assert "&#34;starting from&#34; prices" in body or '"starting from" prices' in body
+    assert "online classes</strong> are given on request" in body
+    assert "written permission" in body
+    assert "laws of India" in body and "Consumer Protection Act, 2019" in body
+
+
+def test_enquiry_consent_links_privacy_policy(client):
+    body = client.get("/contact").data.decode()
+    assert 'I have read the <a href="/privacy-policy"' in body
+    assert "If the student is under 18, I am their parent or guardian." in body
+
+
+def test_legal_pages_in_sitemap(client):
+    xml = client.get("/sitemap.xml").data.decode()
+    assert "<loc>http://localhost/privacy-policy</loc>" in xml and "<loc>http://localhost/terms</loc>" in xml

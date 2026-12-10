@@ -49,6 +49,7 @@ Read `docs/PRD.md` for the full product requirements. This file covers how to wo
 - Hidden or unpublished items must never be shown publicly. Filter with `is_published=True` in public routes.
 - Deleting a course must keep its enquiries (`course_id` set to NULL; `course_name` text kept).
 - New user-facing wording: short, friendly, business language ("Save", "Add Event", "Starting price").
+- **Legal pages** (`templates/public/privacy.html`, `terms.html`; PRD §7.9): whenever a change affects personal data (new form fields, email alerts, online payments, analytics, a new third-party service, the hosting provider), update the Privacy Policy in the same change and bump `LEGAL_UPDATED` in `app/public/routes.py`. Never state anything in them that the site does not actually do. They are drafts (`LEGAL_IS_DRAFT = True`) until the owner approves them and an advocate reviews them. Claude is not a lawyer and must say so.
 - Any new public form needs CSRF, server-side validation with per-field messages, and the spam-trap pattern.
 - Uploads only go through `save_image`. Never trust the filename or extension alone.
 - Add or adjust tests in `tests/test_app.py` for every behaviour change. Keep the "no teacher names" test.

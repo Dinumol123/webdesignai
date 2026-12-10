@@ -80,13 +80,13 @@
           {{ field(form.location) }}
           {{ field(form.message, False, None, "full") }}
           <div class="field full{% if form.consent.errors %} has-error{% endif %}">
-            <label class="check">{{ form.consent() }} <span>{{ form.consent.label.text }} <span class="req">*</span></span></label>
+            <label class="check">{{ form.consent() }} <span>I have read the <a href="{{ url_for('public.privacy') }}" target="_blank">Privacy Policy</a> and agree that {{ site.institution_name }} may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian. <span class="req">*</span></span></label>
             {% for e in form.consent.errors %}<div class="err">{{ e }}</div>{% endfor %}
           </div>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">Send Enquiry</button>
-          <span style="color:var(--muted);font-size:14px;">We only use your details to reply to this enquiry.</span>
+          <span style="color:var(--muted);font-size:14px;">We only use your details to reply to this enquiry. You can ask us to delete them at any time. <a href="{{ url_for('public.privacy') }}">Privacy Policy</a></span>
         </div>
       </form>
     </div>

@@ -1,0 +1,103 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import multiline %}
+{% block title %}Terms &amp; Conditions | {{ site.institution_name }}{% endblock %}
+{% block description %}Terms and conditions for using the {{ site.institution_name }} website and enquiring about music and dance classes in Viyyur, Thrissur.{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Terms &amp; Conditions</h1>
+    <p>The rules for using our website and enquiring about classes.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap legal">
+    {% include "public/_legal_draft_note.html" %}
+    <p class="legal-meta">Last updated: {{ legal_updated }}</p>
+
+    <h2>1. About these terms</h2>
+    <p>This website is run by <strong>{{ site.institution_name }}</strong> ("we", "us", "our"), a music and dance institute at {{ site.street_address }}, {{ site.address_city }} – {{ site.address_pin }}, {{ site.address_state }}, India.</p>
+    <p>By using this website or sending us an enquiry, you agree to these Terms &amp; Conditions and to our <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>. If you do not agree, please do not use the website.</p>
+    <p>If you are under 18, please use this website and send enquiries with the help of your parent or guardian.</p>
+
+    <h2>2. Information on this website</h2>
+    <ul>
+      <li>We try to keep the information about our courses, timings and activities correct and up to date, but it is for general information only and may change without notice.</li>
+      <li><strong>Prices are "starting from" prices.</strong> The exact fee depends on the course, level (beginner or advanced) and class type (group or individual). We confirm the exact fee before you join.</li>
+      <li>Fees for <strong>online classes</strong> are given on request. Please contact us.</li>
+      <li>Photos and descriptions are examples of our institute and activities.</li>
+    </ul>
+
+    <h2>3. Enquiries and admission</h2>
+    <ul>
+      <li>Sending an enquiry, calling or messaging us is <strong>a request for information only</strong>. It does not reserve a place or create an agreement to join or to pay.</li>
+      <li>A student is admitted only after the <strong>admission form</strong> has been completed and any fees explained to you at that time have been paid.</li>
+      <li>The fees, class timings and any rules that apply to a student are explained at admission. For a student under 18, these are agreed with the parent or guardian.</li>
+      <li><span class="tbc">Fee payment dates, refunds, breaks and missed classes: TBC (the owner will confirm these rules; until then they are explained at admission).</span></li>
+    </ul>
+
+    <h2>4. Classes</h2>
+    <ul>
+      <li>Classes at the institute and online are arranged directly with us. Class days and times may change because of holidays, events or other reasons; we will let you know in good time where possible.</li>
+      <li><strong>Online classes</strong> take place on third-party video services such as <strong>Google Meet</strong> or <strong>Zoom</strong>. You need your own device, a stable internet connection and, for music classes, your instrument. Those services have their own terms and privacy policies. Online class times are given in India Standard Time (IST).</li>
+      <li>We are not responsible for interruptions caused by internet, power or video service problems outside our control.</li>
+    </ul>
+
+    <h2>5. Grade exams</h2>
+    <ul>
+      <li>We prepare students for graded music exams with external exam boards such as <strong>ABRSM</strong> and <strong>RSL (Rockschool)</strong>. These boards are independent organisations and are not part of {{ site.institution_name }}.</li>
+      <li>Exam entry fees are paid to the exam board and are separate from our class fees.</li>
+      <li>Exam dates, rules, marking and results are decided by the exam board. We cannot guarantee any exam result.</li>
+    </ul>
+
+    <h2>6. Photos, videos and children</h2>
+    <ul>
+      <li>We do <strong>not</strong> publish students' names or recognisable photos or videos of children on our website or social media without <strong>written permission</strong> from a parent or guardian.</li>
+      <li>Please do not record or share photos or videos of other students or their families without their permission.</li>
+    </ul>
+
+    <h2>7. Using this website properly</h2>
+    <p>When using this website you agree not to:</p>
+    <ul>
+      <li>give false information, or send an enquiry in someone else's name without their permission;</li>
+      <li>send spam, advertising, harmful files or offensive content;</li>
+      <li>try to access the admin area or any part of the website you are not allowed to use, or disrupt the website;</li>
+      <li>copy large parts of the website, or use automated tools to collect information from it.</li>
+    </ul>
+    <p>Misuse of the website may be an offence under the <strong>Information Technology Act, 2000</strong>.</p>
+
+    <h2>8. Our content and names</h2>
+    <ul>
+      <li>The text, design, logo, photos and other content on this website belong to {{ site.institution_name }} or are used with permission. You may view and share links to our pages for personal use, but you may not copy, change or use our content or logo for business purposes without our written permission.</li>
+      <li>ABRSM, RSL (Rockschool), Google, Google Meet, Zoom, WhatsApp and Instagram are trademarks of their owners. We mention them only to describe our services.</li>
+    </ul>
+
+    <h2>9. Links to other services</h2>
+    <p>Our website links to and uses other services, such as WhatsApp, Instagram, Google Maps and Google Fonts. We do not control them and are not responsible for their content, availability or how they use your data. Their own terms and privacy policies apply.</p>
+
+    <h2>10. Limits of our responsibility</h2>
+    <ul>
+      <li>We work to keep this website available and correct, but we cannot promise it will always be available, free of errors, or free of viruses.</li>
+      <li>To the extent the law allows, we are not responsible for any loss caused by relying on information on this website, or by your use of the website, except where we have been careless or acted wrongly.</li>
+      <li>Nothing in these terms takes away your rights as a consumer under the <strong>Consumer Protection Act, 2019</strong> or any other Indian law.</li>
+    </ul>
+
+    <h2>11. Your privacy</h2>
+    <p>How we collect and use personal data, including children's data, is explained in our <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>, which follows the Digital Personal Data Protection Act, 2023.</p>
+
+    <h2>12. Changes to these terms</h2>
+    <p>We may update these terms from time to time, for example when we add online fee payments. The "Last updated" date at the top shows the latest version. Please check this page now and then.</p>
+
+    <h2>13. Law and courts</h2>
+    <p>These terms are governed by the <strong>laws of India</strong>. Any dispute will be handled by the courts at <span class="tbc">Thrissur, Kerala (TBC: to be confirmed by the owner / legal adviser)</span>. Before going to court, please contact us so we can try to sort the matter out together.</p>
+
+    <h2>14. Contact us</h2>
+    <ul class="legal-contact">
+      <li><strong>Phone / WhatsApp:</strong> <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a></li>
+      <li><strong>Address:</strong></li>
+    </ul>
+    <address class="legal-address">{{ multiline(site.address) }}</address>
+    <p><strong>Office hours:</strong> {{ site.visiting_days }}, {{ site.visiting_hours }}</p>
+  </div>
+</section>
+{% endblock %}

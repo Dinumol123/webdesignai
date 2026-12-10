@@ -94,9 +94,26 @@ def thank_you():
     return render_template("public/thank_you.html", course=course)
 
 
+# Legal pages. Change LEGAL_UPDATED whenever the wording changes, and set
+# LEGAL_IS_DRAFT = False once the owner (and a legal adviser) have approved them.
+LEGAL_UPDATED = "10 December 2026"
+LEGAL_IS_DRAFT = True
+
+
+@bp.route("/privacy-policy")
+def privacy():
+    return render_template("public/privacy.html", legal_updated=LEGAL_UPDATED, legal_is_draft=LEGAL_IS_DRAFT)
+
+
+@bp.route("/terms")
+def terms():
+    return render_template("public/terms.html", legal_updated=LEGAL_UPDATED, legal_is_draft=LEGAL_IS_DRAFT)
+
+
 # Pages listed for Google. The thank-you page and the admin panel are left out.
 SITEMAP_PAGES = [("public.index", "1.0"), ("public.courses", "0.9"), ("public.contact", "0.9"),
-                 ("public.achievements", "0.7"), ("public.events", "0.6"), ("public.gallery", "0.6")]
+                 ("public.achievements", "0.7"), ("public.events", "0.6"), ("public.gallery", "0.6"),
+                 ("public.privacy", "0.3"), ("public.terms", "0.3")]
 
 
 @bp.route("/sitemap.xml")
