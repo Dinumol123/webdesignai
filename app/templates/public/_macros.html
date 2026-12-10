@@ -32,10 +32,6 @@
 https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat | urlencode }},{{ site.map_lng | urlencode }}
 {%- endmacro %}
 
-{% macro map_open_url(site) -%}
-https://www.google.com/maps/search/?api=1&amp;query={{ site.map_lat | urlencode }},{{ site.map_lng | urlencode }}
-{%- endmacro %}
-
 {% macro map_embed(site, zoom=17, cls="", lazy=True) %}
 <div class="map-frame {{ cls }}">
   <iframe title="Map showing the location of {{ site.institution_name }}"

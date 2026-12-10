@@ -17,9 +17,20 @@ DEFAULT_SETTINGS = {
     "phone_display": "+91 90741 81913",
     "phone_dial": "+919074181913",
     "whatsapp_number": "919074181913",
-    "address": "Chelappaden Memorial Building, Shornur Road,\nNear Companypadi Stop, P.O. Viyyur,\nThrissur – 680010, Kerala",
-    "visiting_days": "Monday – Saturday",
-    "visiting_hours": "9:30 AM – 6:30 PM",
+    # Address in parts (Google needs it this way). The full address shown on
+    # the website is built from these, so the website and Google always match.
+    "address_line1": "Chelappaden Memorial Building, Shornur Road",
+    "address_line2": "Near Companypadi Stop, P.O. Viyyur",
+    "address_city": "Thrissur",
+    "address_pin": "680010",
+    "address_state": "Kerala",
+    # Opening hours = the owner-confirmed visiting days and hours.
+    "open_days": "Mo,Tu,We,Th,Fr,Sa",
+    "opens": "09:30",
+    "closes": "18:30",
+    # Google Business Profile links (the owner fills these in once Google has verified the profile).
+    "google_business_url": "",
+    "google_review_url": "",
     "instagram_handle": "mewije_musicacademy",
     "map_lat": "10.552312",
     "map_lng": "76.214304",
@@ -46,12 +57,23 @@ SETTING_FIELDS = [
         ("phone_display", "Phone number (as shown to visitors)", "line"),
         ("phone_dial", "Phone number for the Call button (with +91, no spaces)", "line"),
         ("whatsapp_number", "WhatsApp number (country code + number, digits only, e.g. 919074181913)", "line"),
-        ("address", "Address (press Enter for a new line)", "text"),
-        ("visiting_days", "Visiting days", "line"),
-        ("visiting_hours", "Visiting hours", "line"),
         ("instagram_handle", "Instagram name (without @)", "line"),
-        ("map_lat", "Map location – latitude", "line"),
-        ("map_lng", "Map location – longitude", "line"),
+    ]),
+    ("Address, opening hours and map (Google uses these too)", [
+        ("address_line1", "Building and street", "line"),
+        ("address_line2", "Landmark / area / post office", "line"),
+        ("address_city", "Town or city", "line"),
+        ("address_pin", "PIN code (6 digits)", "line"),
+        ("address_state", "State", "line"),
+        ("open_days", "Open days", "days"),
+        ("opens", "Opening time", "time"),
+        ("closes", "Closing time", "time"),
+        ("map_lat", "Map location – latitude (e.g. 10.552312)", "line"),
+        ("map_lng", "Map location – longitude (e.g. 76.214304)", "line"),
+    ]),
+    ("Google Business Profile", [
+        ("google_business_url", "Link to your Google Business Profile (leave empty until Google has verified it)", "line"),
+        ("google_review_url", "Google review link (the \"Ask for reviews\" link from your profile)", "line"),
     ]),
     ("Home page text", [
         ("hero_eyebrow", "Small heading above the main title", "line"),
@@ -67,11 +89,137 @@ SETTING_FIELDS = [
 ]
 
 
+DAYS = [("Mo", "Monday"), ("Tu", "Tuesday"), ("We", "Wednesday"), ("Th", "Thursday"),
+        ("Fr", "Friday"), ("Sa", "Saturday"), ("Su", "Sunday")]
+DAY_CODES = [c for c, _ in DAYS]
+DAY_NAMES = dict(DAYS)
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+GOOGLE_LINK_RE = re.compile(
+    r"^https://((www\.|maps\.|business\.|search\.)?google\.[a-z.]+|g\.page|maps\.app\.goo\.gl|goo\.gl|g\.co)/")
+
+
+def parse_days(value):
+    """'Mo,Tu,We' -> ['Mo', 'Tu', 'We'] in week order; unknown codes are ignored."""
+    chosen = {d.strip() for d in (value or "").split(",")}
+    return [c for c in DAY_CODES if c in chosen]
+
+
+def days_text(codes):
+    """['Mo'..'Sa'] -> 'Monday – Saturday'; with gaps -> 'Monday, Wednesday, Friday'."""
+    if not codes:
+        return ""
+    idx = [DAY_CODES.index(c) for c in codes]
+    if len(idx) >= 3 and idx == list(range(idx[0], idx[-1] + 1)):
+        return f"{DAY_NAMES[codes[0]]} – {DAY_NAMES[codes[-1]]}"
+    return ", ".join(DAY_NAMES[c] for c in codes)
+
+
+def time_text(hhmm):
+    """'18:30' -> '6:30 PM'."""
+    if not TIME_RE.match(hhmm or ""):
+        return hhmm or ""
+    h, m = map(int, hhmm.split(":"))
+    return f"{(h % 12) or 12}:{m:02d} {'AM' if h < 12 else 'PM'}"
+
+
+def add_derived(s):
+    """Build the display address and opening hours from their parts, so every
+    page and the data Google reads show exactly the same business details."""
+    s["address"] = (f"{s['address_line1']},\n{s['address_line2']},\n"
+                    f"{s['address_city']} – {s['address_pin']}, {s['address_state']}")
+    s["street_address"] = f"{s['address_line1']}, {s['address_line2']}"
+    s["open_day_codes"] = parse_days(s["open_days"])
+    s["open_day_names"] = [DAY_NAMES[c] for c in s["open_day_codes"]]
+    s["visiting_days"] = days_text(s["open_day_codes"])
+    s["visiting_hours"] = f"{time_text(s['opens'])} – {time_text(s['closes'])}"
+    return s
+
+
+def validate_setting(key, value):
+    """Return a friendly error message, or None if the value is fine."""
+    if key in ("opens", "closes") and not TIME_RE.match(value):
+        return "Please choose a time, for example 09:30."
+    if key == "open_days" and not parse_days(value):
+        return "Please tick at least one open day."
+    if key == "address_pin" and not re.fullmatch(r"\d{6}", value):
+        return "The PIN code must be 6 digits."
+    if key in ("map_lat", "map_lng"):
+        try:
+            num = float(value)
+        except ValueError:
+            return "Please enter a number, for example 10.552312."
+        limit = 90 if key == "map_lat" else 180
+        if not -limit <= num <= limit:
+            return "This number is outside the possible range."
+    if key in ("google_business_url", "google_review_url") and value and not GOOGLE_LINK_RE.match(value):
+        return "Please paste the link exactly as Google gives it (it starts with https://)."
+    if key in ("institution_name", "phone_display", "phone_dial", "address_line1",
+               "address_city", "address_state") and not value:
+        return "This cannot be empty."
+    return None
+
+
+def maps_place_url(s):
+    """Where 'the business on Google Maps' points: the verified Google Business
+    Profile once the owner adds it, otherwise the map pin at the saved location."""
+    return s.get("google_business_url") or (
+        f"https://www.google.com/maps/search/?api=1&query={s['map_lat']},{s['map_lng']}")
+
+
+def business_schema(s, home_url, logo_url=None, photo_url=None):
+    """schema.org data that tells Google the business name, address, phone,
+    opening hours and map location (the same details shown on the website)."""
+    def as_float(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return v
+
+    same_as = [f"https://www.instagram.com/{s['instagram_handle']}/"] if s.get("instagram_handle") else []
+    if s.get("google_business_url"):
+        same_as.append(s["google_business_url"])
+    data = {
+        "@context": "https://schema.org",
+        "@type": ["MusicSchool", "LocalBusiness"],
+        "@id": home_url + "#business",
+        "name": s["institution_name"],
+        "url": home_url,
+        "telephone": s["phone_dial"],
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": s["street_address"],
+            "addressLocality": s["address_city"],
+            "postalCode": s["address_pin"],
+            "addressRegion": s["address_state"],
+            "addressCountry": "IN",
+        },
+        "geo": {"@type": "GeoCoordinates", "latitude": as_float(s["map_lat"]),
+                "longitude": as_float(s["map_lng"])},
+        "hasMap": maps_place_url(s),
+        "areaServed": {"@type": "City", "name": s["address_city"]},
+    }
+    if s["open_day_names"] and TIME_RE.match(s["opens"]) and TIME_RE.match(s["closes"]):
+        data["openingHoursSpecification"] = [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": s["open_day_names"],
+            "opens": s["opens"],
+            "closes": s["closes"],
+        }]
+    images = [u for u in (photo_url, logo_url) if u]
+    if images:
+        data["image"] = images
+    if logo_url:
+        data["logo"] = logo_url
+    if same_as:
+        data["sameAs"] = same_as
+    return data
+
+
 def get_settings():
     rows = {s.key: s.value for s in Setting.query.all()}
     merged = dict(DEFAULT_SETTINGS)
     merged.update(rows)
-    return merged
+    return add_derived(merged)
 
 
 def save_setting(key, value):

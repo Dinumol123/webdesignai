@@ -110,3 +110,10 @@ tr:hover td { background: #fcfbfe; }
   .filters, .form-grid, .two-col, .detail { grid-template-columns: 1fr; }
   .hide-sm { display: none; }
 }
+
+/* Open days picker (Website Settings) */
+.field .label { display: block; font-weight: 600; margin-bottom: 6px; }
+.day-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.day-pick { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #d9d2e4;
+            border-radius: 30px; background: #fff; cursor: pointer; font-weight: 500; }
+.day-pick input { width: auto; margin: 0; }

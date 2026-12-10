@@ -5,9 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site.institution_name }} | Music &amp; Dance Classes in Viyyur, Thrissur{% endblock %}</title>
 <meta name="description" content="{% block description %}Keyboard, Piano, Guitar, Violin and Dance classes for all ages in Viyyur, Thrissur. ABRSM & RSL exam preparation. Online classes worldwide.{% endblock %}">
+{% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+<link rel="canonical" href="{{ request.base_url }}">
+<meta name="geo.region" content="IN-KL">
+<meta name="geo.placename" content="{{ site.address_city }}">
+<meta name="geo.position" content="{{ site.map_lat }};{{ site.map_lng }}">
+<meta name="ICBM" content="{{ site.map_lat }}, {{ site.map_lng }}">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.base_url }}">
+<meta property="og:site_name" content="{{ site.institution_name }}">
+<meta property="og:locale" content="en_IN">
+{% set share_image = site.hero_image or site.logo_image %}
+{% if share_image %}<meta property="og:image" content="{{ url_for('static', filename='uploads/' ~ share_image, _external=True) }}">{% endif %}
 <meta name="theme-color" content="#4b2a7b">
 <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,15 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <script type="application/ld+json">
-{{ {
-  "@context": "https://schema.org",
-  "@type": ["MusicSchool", "LocalBusiness"],
-  "name": site.institution_name,
-  "telephone": site.phone_dial,
-  "address": {"@type": "PostalAddress", "streetAddress": site.address.replace("\n", " "), "addressRegion": "Kerala", "addressCountry": "IN"},
-  "geo": {"@type": "GeoCoordinates", "latitude": site.map_lat, "longitude": site.map_lng},
-  "sameAs": ["https://www.instagram.com/" ~ site.instagram_handle ~ "/"]
-} | tojson }}
+{{ business_schema() | tojson }}
 </script>
 </head>
 <body>
@@ -70,7 +73,7 @@
     <div class="foot-grid">
       <div>
         <h3>{{ site.institution_name }}</h3>
-        <p>{{ site.address | replace("\r", "") | e | replace("\n", "<br>"|safe) }}</p>
+        <address>{{ site.address | replace("\r", "") | e | replace("\n", "<br>"|safe) }}</address>
       </div>
       <div>
         <h3>Pages</h3>
@@ -84,6 +87,8 @@
           <li><a href="tel:{{ site.phone_dial }}">📞 {{ site.phone_display }}</a></li>
           <li><a href="{{ wa() }}" target="_blank" rel="noopener">💬 WhatsApp</a></li>
           <li><a href="https://www.instagram.com/{{ site.instagram_handle }}/" target="_blank" rel="noopener">📷 Instagram</a></li>
+          {% if site.google_business_url %}<li><a href="{{ site.google_business_url }}" target="_blank" rel="noopener">📍 See us on Google</a></li>{% endif %}
+          {% if site.google_review_url %}<li><a href="{{ site.google_review_url }}" target="_blank" rel="noopener">⭐ Review us on Google</a></li>{% endif %}
           <li>🕘 {{ site.visiting_days }}, {{ site.visiting_hours }}</li>
         </ul>
       </div>

@@ -1,7 +1,7 @@
 import getpass
 
 import click
-from flask import Flask, render_template
+from flask import Flask, render_template, request, url_for
 
 from .config import INSTANCE_DIR, Config
 from .extensions import csrf, db, login_manager
@@ -10,6 +10,9 @@ from .extensions import csrf, db, login_manager
 def create_app(config_class=None):
     app = Flask(__name__, instance_path=str(INSTANCE_DIR))
     app.config.from_object(config_class or Config)
+    if app.config.get("BEHIND_PROXY"):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("SECRET_KEY is missing. Put it in the .env file (see .env.example).")
 
@@ -31,14 +34,22 @@ def create_app(config_class=None):
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
-    from .utils import get_settings, wa_link, wa_phone
+    from .utils import business_schema, get_settings, maps_place_url, wa_link, wa_phone
 
     @app.context_processor
     def inject_site():
         site = get_settings()
+
+        def upload_url(path):
+            return url_for("static", filename="uploads/" + path, _external=True) if path else None
+
         return {
             "site": site,
             "wa": lambda text=None: wa_link(wa_phone(site["whatsapp_number"]), text if text is not None else site["whatsapp_greeting"]),
+            "maps_place_url": maps_place_url(site),
+            "business_schema": lambda: business_schema(
+                site, url_for("public.index", _external=True),
+                logo_url=upload_url(site.get("logo_image")), photo_url=upload_url(site.get("hero_image"))),
         }
 
     from .utils import to_ist, wa_phone
@@ -50,6 +61,8 @@ def create_app(config_class=None):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if request.path.startswith("/admin"):
+            resp.headers["X-Robots-Tag"] = "noindex, nofollow"  # keep the admin panel out of Google
         return resp
 
     @app.errorhandler(404)

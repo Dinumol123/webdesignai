@@ -85,7 +85,7 @@ def test_contact_page_map_and_directions(client):
     body = client.get("/contact").data.decode()
     assert body.count(MAP_EMBED) == 2              # big map + footer map
     assert body.count(DIRECTIONS) >= 3             # card button, map bar, footer
-    assert "Open larger map" in body
+    assert "Open in Google Maps" in body
 
 
 def test_map_follows_settings(client):
@@ -318,7 +318,7 @@ def test_fake_image_rejected(admin_client):
 
 
 def test_settings_update(admin_client):
-    r = admin_client.post("/admin/settings", data={"section": "text", "visiting_hours": "10:00 AM – 7:00 PM",
+    r = admin_client.post("/admin/settings", data={"section": "text", "opens": "10:00", "closes": "19:00",
                                                    "hero_title": "Learn music with joy"})
     assert r.status_code == 302
     home = admin_client.get("/").data.decode()
@@ -328,3 +328,133 @@ def test_settings_update(admin_client):
 def test_settings_html_is_escaped(admin_client):
     admin_client.post("/admin/settings", data={"section": "text", "hero_title": "<script>alert(1)</script>"})
     assert b"<script>alert(1)</script>" not in admin_client.get("/").data
+
+
+# ---------------------------------------------------------------- Google / local SEO
+
+def _business_data(body):
+    import json
+    import re
+    m = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', body, re.S)
+    assert m, "business data block missing"
+    return json.loads(m.group(1))
+
+
+def test_google_business_data_matches_owner_details(client):
+    data = _business_data(client.get("/").data.decode())
+    assert data["@type"] == ["MusicSchool", "LocalBusiness"]
+    assert data["name"] == "Mewije Music Academy"
+    assert data["telephone"] == "+919074181913"
+    addr = data["address"]
+    assert addr["streetAddress"] == ("Chelappaden Memorial Building, Shornur Road, "
+                                     "Near Companypadi Stop, P.O. Viyyur")
+    assert (addr["addressLocality"], addr["postalCode"], addr["addressRegion"], addr["addressCountry"]) == \
+        ("Thrissur", "680010", "Kerala", "IN")
+    assert data["geo"] == {"@type": "GeoCoordinates", "latitude": 10.552312, "longitude": 76.214304}
+    hours = data["openingHoursSpecification"][0]
+    assert hours["dayOfWeek"] == ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    assert (hours["opens"], hours["closes"]) == ("09:30", "18:30")
+    assert "Sunday" not in str(data)                      # never assume "closed on Sunday" either way
+    assert data["hasMap"].endswith("query=10.552312,76.214304")
+    assert data["sameAs"] == ["https://www.instagram.com/mewije_musicacademy/"]
+    assert data["url"] == "http://localhost/"
+    for name in ("Joseph", "Merlin", "Santhosh"):
+        assert name not in str(data)
+
+
+def test_same_details_on_website_and_for_google(client):
+    """Name, address, phone and hours must match everywhere (most important local-search rule)."""
+    for url in ["/", "/contact", "/courses"]:
+        body = client.get(url).data.decode()
+        assert ("Chelappaden Memorial Building, Shornur Road,<br>Near Companypadi Stop, P.O. Viyyur,"
+                "<br>Thrissur – 680010, Kerala") in body, url
+        assert "Monday – Saturday, 9:30 AM – 6:30 PM" in body, url
+        assert "+91 90741 81913" in body, url
+
+
+def test_changing_hours_in_settings_updates_website_and_google(admin_client):
+    r = admin_client.post("/admin/settings", data={
+        "section": "text", "open_days__shown": "1", "open_days": ["Mo", "We", "Fr"],
+        "opens": "10:00", "closes": "17:00", "address_pin": "680010"})
+    assert r.status_code == 302
+    body = admin_client.get("/contact").data.decode()
+    assert "Monday, Wednesday, Friday" in body and "10:00 AM – 5:00 PM" in body
+    hours = _business_data(body)["openingHoursSpecification"][0]
+    assert hours == {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Wednesday", "Friday"],
+                     "opens": "10:00", "closes": "17:00"}
+
+
+def test_bad_settings_are_not_saved(admin_client):
+    from app.utils import get_settings
+    bad = [("address_pin", "68001"), ("opens", "9.30"), ("map_lat", "north"),
+           ("google_business_url", "https://example.com/fake"), ("institution_name", "")]
+    for key, value in bad:
+        r = admin_client.post("/admin/settings", data={"section": "text", key: value,
+                                                       "hero_title": "Should not save"})
+        assert r.status_code == 200, key
+        assert "Nothing was saved yet" in r.data.decode(), key
+    r = admin_client.post("/admin/settings", data={"section": "text", "open_days__shown": "1"})
+    assert "Please tick at least one open day." in r.data.decode()
+    s = get_settings()
+    assert s["address_pin"] == "680010" and s["opens"] == "09:30" and s["hero_title"] != "Should not save"
+
+
+def test_google_profile_links_appear_once_added(admin_client):
+    profile = "https://maps.app.goo.gl/AbCdEf123"
+    review = "https://g.page/r/AbCdEf123/review"
+    r = admin_client.post("/admin/settings", data={"section": "text", "google_business_url": profile,
+                                                   "google_review_url": review})
+    assert r.status_code == 302
+    body = admin_client.get("/contact").data.decode()
+    assert "See us on Google" in body and "Review us on Google" in body
+    assert f'href="{profile}"' in body and f'href="{review}"' in body
+    data = _business_data(body)
+    assert data["hasMap"] == profile and profile in data["sameAs"]
+
+
+def test_google_links_hidden_until_added(client):
+    body = client.get("/contact").data.decode()
+    assert "See us on Google" not in body and "Review us on Google" not in body
+
+
+def test_sitemap_and_robots(client):
+    r = client.get("/sitemap.xml")
+    assert r.status_code == 200 and r.mimetype == "application/xml"
+    xml = r.data.decode()
+    for path in ["/", "/courses", "/contact", "/achievements", "/events", "/gallery"]:
+        assert f"<loc>http://localhost{path}</loc>" in xml, path
+    assert "admin" not in xml and "thank-you" not in xml
+    r = client.get("/robots.txt")
+    assert r.status_code == 200 and r.mimetype == "text/plain"
+    text = r.data.decode()
+    assert "Disallow: /admin" in text and "Sitemap: http://localhost/sitemap.xml" in text
+
+
+def test_search_engine_tags(client):
+    home = client.get("/courses?utm=x").data.decode()
+    assert '<link rel="canonical" href="http://localhost/courses">' in home
+    assert '<meta name="robots" content="index, follow">' in home
+    assert '<meta property="og:locale" content="en_IN">' in home
+    thanks = client.get("/thank-you").data.decode()
+    assert '<meta name="robots" content="noindex, follow">' in thanks
+    login = client.get("/admin/login")
+    assert login.headers["X-Robots-Tag"] == "noindex, nofollow"
+    assert b'<meta name="robots" content="noindex, nofollow">' in login.data
+    assert "X-Robots-Tag" not in client.get("/").headers
+
+
+def test_live_server_links_use_https_behind_proxy(tmp_path):
+    from app import create_app
+    from app.config import TestConfig
+
+    class Cfg(TestConfig):
+        UPLOAD_FOLDER = tmp_path / "uploads"
+        BEHIND_PROXY = True
+
+    proxied = create_app(Cfg)
+    with proxied.app_context():
+        db.create_all()
+        r = proxied.test_client().get("/robots.txt", headers={
+            "X-Forwarded-Proto": "https", "X-Forwarded-Host": "www.example.com"})
+        assert "Sitemap: https://www.example.com/sitemap.xml" in r.data.decode()
+        db.drop_all()

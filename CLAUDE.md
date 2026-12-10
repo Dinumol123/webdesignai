@@ -36,10 +36,11 @@ Read `docs/PRD.md` for the full product requirements. This file covers how to wo
 - `app/config.py` loads `.env` **at import time** (before `Config` reads `SECRET_KEY`). `DATABASE_URL` empty → SQLite; MySQL in production via `mysql+pymysql://…`.
 - Blueprints: `app/public/routes.py` (Home, Courses, Achievements, Events, Gallery, Contact + enquiry, Thank-you) and `app/admin/routes.py` (mounted at `/admin`, `before_request` forces login except for `admin.login`).
 - `app/models.py`: Admin, LoginAttempt, Setting (key/value), Course, Achievement, Event, GalleryItem, Enquiry. Times are stored in **UTC** and shown in **IST** via the Jinja filter `ist`. The `wa_phone` filter adds country code 91 to Indian numbers.
-- `app/utils.py`: `DEFAULT_SETTINGS` + `SETTING_FIELDS` (the admin settings screen is driven by this list), `get_settings`, `wa_link`, `save_image` (validate → auto-rotate → resize to 1600 px → strip EXIF → random name under `static/uploads/<sub>/`), `delete_image`.
+- `app/utils.py`: `DEFAULT_SETTINGS` + `SETTING_FIELDS` (the admin settings screen is driven by this list; field kinds `line`, `text`, `days`, `time`), `validate_setting`, `get_settings` (calls `add_derived`: the display `address`, `visiting_days` and `visiting_hours` are **built from the address parts and opening-hours fields**, never stored, so the website and Google data always match), `business_schema` (schema.org MusicSchool/LocalBusiness data), `maps_place_url`, `wa_link`, `save_image` (validate → auto-rotate → resize to 1600 px → strip EXIF → random name under `static/uploads/<sub>/`), `delete_image`.
 - `app/forms.py`: all WTForms. `DeleteForm` is an empty form used for CSRF on delete, logout and the settings text form.
 - Templates: `templates/public/base.html` (header, footer, SVG icon sprite, JSON-LD) + `_macros.html`; `templates/admin/base.html` + `_form.html` (import macros **`with context`** so `delete_form` is available).
-- Every page gets `site` (the settings dict) and `wa(text)` from a context processor.
+- Every page gets `site` (the settings dict), `wa(text)`, `maps_place_url` and `business_schema()` from a context processor.
+- Local SEO: `/sitemap.xml` and `/robots.txt` (public blueprint) use the request's domain; `BEHIND_PROXY=true` in `.env` enables ProxyFix on the live host so links are `https://`. Admin pages send `X-Robots-Tag: noindex`. Owner's Google Business Profile guide: `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`.
 - Static: `static/css/style.css` (public), `static/css/admin.css`, `static/js/main.js` (mobile menu, gallery filter, lightbox).
 - `website/` is the **superseded** static V1.0. Do not edit it; it is kept for reference only.
 
@@ -80,4 +81,4 @@ Read `docs/PRD.md` for the full product requirements. This file covers how to wo
 - When the website goes live, set `environments.production.url` in `docs/hub/data.json` so the skill checks the live site.
 
 ## Pending (see PRD §17)
-Logo, photos, achievement details (exam-pass count, High Achiever Award details, "since 2006" meaning), guitar exam board, Instagram account type, Gmail + Google Business Profile, domain + Python/MySQL hosting, email alerts.
+Logo, photos, achievement details (exam-pass count, High Achiever Award details, "since 2006" meaning), guitar exam board, Instagram account type, Google Business Profile (owner creates + verifies, then pastes links in Settings), Sunday open/closed, domain + Python/MySQL hosting, email alerts.

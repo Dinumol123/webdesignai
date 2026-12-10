@@ -50,7 +50,9 @@
 | Remove a "to be confirmed" label | **🏆 Achievements** → **Edit** | Empty the "Still to confirm" box → **Save** |
 | Add an event | **📅 Events** → **+ Add Event** | Fill in the name, date, venue and photo → **Save**. It moves to "Past Events" by itself after the date. |
 | Add photos | **🖼️ Photos** | Choose a photo, add a caption, tick the permission box → **Upload Photo** |
-| Change phone, hours or Home page text | **⚙️ Website Settings** | Change the text → **Save Settings** |
+| Change phone or Home page text | **⚙️ Website Settings** | Change the text → **Save Settings** |
+| Change opening days or hours | **⚙️ Website Settings** → Address, opening hours and map | Tick the open days, choose the opening and closing time → **Save Settings**. Change them on Google too. |
+| Connect your Google Business Profile | **⚙️ Website Settings** → Google Business Profile | Paste your profile link and review link → **Save Settings** (see `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`, Step 6) |
 | Add the logo or main photo | **⚙️ Website Settings** → Photos | Choose the file → **Save Photos** |
 
 ### Enquiry status meaning

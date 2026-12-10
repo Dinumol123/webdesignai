@@ -4,7 +4,7 @@
 {% block title %}Website Settings{% endblock %}
 {% block content %}
 <h1>Website Settings</h1>
-<p class="sub">Contact details and main text shown across the website.</p>
+<p class="sub">Contact details and main text shown across the website. Your address, phone and opening hours are also given to Google, so keep them the same as on your Google Business Profile.</p>
 
 <form class="card" method="post" enctype="multipart/form-data" novalidate>
   <h2>Photos: logo and main photo</h2>
@@ -31,10 +31,23 @@
     <h2>{{ group }}</h2>
     <div class="form-grid">
       {% for key, label, kind in fields %}
-      <div class="field{% if kind == 'text' %} full{% endif %}">
+      <div class="field{% if kind in ('text', 'days') %} full{% endif %}{% if errors[key] %} has-error{% endif %}">
+        {% if kind == 'days' %}
+        <span class="label">{{ label }}</span>
+        <input type="hidden" name="{{ key }}__shown" value="1">
+        <div class="day-picks">
+          {% set chosen = (values[key] or '').split(',') %}
+          {% for code, name in days %}
+          <label class="day-pick"><input type="checkbox" name="{{ key }}" value="{{ code }}"{% if code in chosen %} checked{% endif %}> {{ name[:3] }}</label>
+          {% endfor %}
+        </div>
+        {% else %}
         <label for="s-{{ key }}">{{ label }}</label>
         {% if kind == 'text' %}<textarea id="s-{{ key }}" name="{{ key }}">{{ values[key] }}</textarea>
+        {% elif kind == 'time' %}<input type="time" id="s-{{ key }}" name="{{ key }}" value="{{ values[key] }}">
         {% else %}<input type="text" id="s-{{ key }}" name="{{ key }}" value="{{ values[key] }}">{% endif %}
+        {% endif %}
+        {% if errors[key] %}<div class="err">{{ errors[key] }}</div>{% endif %}
       </div>
       {% endfor %}
     </div>

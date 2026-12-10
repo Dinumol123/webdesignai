@@ -1,6 +1,6 @@
 from datetime import date
 
-from flask import Blueprint, flash, redirect, render_template, session, url_for
+from flask import Blueprint, Response, flash, redirect, render_template, session, url_for
 from sqlalchemy import nulls_last
 
 from ..extensions import db
@@ -92,3 +92,26 @@ def contact():
 def thank_you():
     course = session.pop("last_enquiry_course", None)
     return render_template("public/thank_you.html", course=course)
+
+
+# Pages listed for Google. The thank-you page and the admin panel are left out.
+SITEMAP_PAGES = [("public.index", "1.0"), ("public.courses", "0.9"), ("public.contact", "0.9"),
+                 ("public.achievements", "0.7"), ("public.events", "0.6"), ("public.gallery", "0.6")]
+
+
+@bp.route("/sitemap.xml")
+def sitemap():
+    urls = "".join(
+        f"<url><loc>{url_for(ep, _external=True)}</loc><priority>{prio}</priority></url>"
+        for ep, prio in SITEMAP_PAGES)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    return Response(xml, mimetype="application/xml")
+
+
+@bp.route("/robots.txt")
+def robots():
+    body = ("User-agent: *\n"
+            "Disallow: /admin\n"
+            f"Sitemap: {url_for('public.sitemap', _external=True)}\n")
+    return Response(body, mimetype="text/plain")

@@ -11,8 +11,8 @@ from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm
                      GalleryUploadForm, LoginForm, SiteImagesForm)
 from ..models import (ENQUIRY_STATUSES, Achievement, Admin, Course, Enquiry, Event, GalleryItem,
                       LoginAttempt, utcnow)
-from ..utils import (IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
-                     save_image, save_setting, slugify)
+from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
+                     save_image, save_setting, slugify, validate_setting)
 
 bp = Blueprint("admin", __name__)
 
@@ -406,16 +406,31 @@ def gallery_delete(id):
 @bp.route("/settings", methods=["GET", "POST"])
 def settings():
     images_form = SiteImagesForm(prefix="img")
-    valid_keys = [k for _, fields in SETTING_FIELDS for k, _, _ in fields]
+    kinds = {k: kind for _, fields in SETTING_FIELDS for k, _, kind in fields}
+    errors, submitted = {}, {}
     if request.method == "POST" and request.form.get("section") == "text":
-        if DeleteForm().validate_on_submit():  # CSRF check
-            for key in valid_keys:
-                if key in request.form:
-                    save_setting(key, request.form[key].strip()[:2000])
+        if not DeleteForm().validate_on_submit():  # CSRF check
+            abort(400)
+        for key, kind in kinds.items():
+            if kind == "days":
+                if key + "__shown" not in request.form:
+                    continue  # the day boxes were not part of this form
+                value = ",".join(request.form.getlist(key))
+            elif key in request.form:
+                value = request.form[key].strip()[:2000]
+            else:
+                continue
+            submitted[key] = value
+            message = validate_setting(key, value)
+            if message:
+                errors[key] = message
+        if not errors:
+            for key, value in submitted.items():
+                save_setting(key, value)
             db.session.commit()
             flash("Website settings saved.", "success")
             return redirect(url_for("admin.settings"))
-        abort(400)
+        flash("Nothing was saved yet. Please fix the boxes marked in red.", "error")
     if request.method == "POST" and request.form.get("section") == "images":
         if images_form.validate_on_submit():
             current = get_settings()
@@ -438,5 +453,7 @@ def settings():
             if ok:
                 flash("Photos updated.", "success")
                 return redirect(url_for("admin.settings"))
-    return render_template("admin/settings.html", groups=SETTING_FIELDS, values=get_settings(),
-                           images_form=images_form)
+    values = get_settings()
+    values.update(submitted)  # keep what was typed if something needs fixing
+    return render_template("admin/settings.html", groups=SETTING_FIELDS, values=values,
+                           images_form=images_form, errors=errors, days=DAYS)

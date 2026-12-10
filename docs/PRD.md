@@ -391,7 +391,8 @@ Sidebar menu (on mobile, a ☰ Menu top bar): 🏠 Dashboard · 📩 Enquiries (
 | ID | Requirement |
 |---|---|
 | FR-S01 | Photos: upload, replace or remove the **logo** and the **main Home photo**. |
-| FR-S02 | Text settings grouped as Institute, Contact details and Home page text (see §11); one Save for all. |
+| FR-S02 | Text settings grouped as Institute, Contact details, Address/opening hours/map, Google Business Profile and Home page text (see §11); one Save for all. Open days are tick boxes; opening and closing times are time pickers. |
+| FR-S04 | Settings are checked before saving (6-digit PIN, valid times, at least one open day, numeric map location, Google links must be real Google links, name/phone/address not empty). If anything is wrong, **nothing** is saved and the box is marked in red with a plain message. |
 | FR-S03 | Values are stored as plain text and **always escaped** on the website (no HTML can be injected). |
 
 ### 8.10 Photo upload rules (all upload points)
@@ -469,10 +470,13 @@ All tables have an integer primary key unless noted. Timestamps are stored in **
 | Contact | phone_display | +91 90741 81913 |
 | | phone_dial | +919074181913 |
 | | whatsapp_number | 919074181913 |
-| | address | Chelappaden Memorial Building, Shornur Road, / Near Companypadi Stop, P.O. Viyyur, / Thrissur – 680010, Kerala |
-| | visiting_days / visiting_hours | Monday – Saturday / 9:30 AM – 6:30 PM |
 | | instagram_handle | mewije_musicacademy |
+| Address, hours, map (also given to Google) | address_line1 / address_line2 | Chelappaden Memorial Building, Shornur Road / Near Companypadi Stop, P.O. Viyyur |
+| | address_city / address_pin / address_state | Thrissur / 680010 / Kerala |
+| | open_days (ticks) / opens / closes | Mon–Sat / 09:30 / 18:30 |
 | | map_lat / map_lng | 10.552312 / 76.214304 |
+| Google Business Profile | google_business_url / google_review_url | empty until the owner's profile is verified |
+| *Derived (not edited)* | address, visiting_days, visiting_hours | Built from the parts above, so the website and Google always show identical details (e.g. "Monday – Saturday", "9:30 AM – 6:30 PM") |
 | Home text | hero_eyebrow, hero_title, hero_text, visit_note, online_title, online_text, courses_intro, price_note, whatsapp_greeting | As approved in the 5 Dec 2026 design |
 | Images | logo_image, hero_image | empty (placeholders shown) |
 
@@ -484,7 +488,8 @@ All tables have an integer primary key unless noted. Timestamps are stored in **
 |---|---|---|
 | **WhatsApp** | Free click-to-chat links (`https://wa.me/{number}?text=…`), URL-encoded, no personal data in public links | WhatsApp Business app auto-reply (owner's phone; free). Paid Business API only if approved. |
 | **Phone** | `tel:` links | – |
-| **Google Maps** | Embedded map + "Get Directions" link from the saved coordinates | Link the website to the Google Business Profile |
+| **Google Maps** | Embedded map + "Get Directions" link from the saved coordinates | – |
+| **Google Business Profile** | Created and verified **by the owner** (guide: `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`). The owner pastes the profile link and review link into Settings → the website shows "See us on Google" / "Review us on Google" and adds the profile to its structured data (`sameAs`, `hasMap`). No Google API or key is used. | Google Search Console after go-live (submit `sitemap.xml`) |
 | **Instagram** | Profile links + placeholder tiles | Live feed via a widget service (needs a Business/Creator account) or selected embedded posts |
 | **Email** | Not used | SMTP alert to the owner's Gmail on each new enquiry. Saving the enquiry must still work if email fails. |
 | **Razorpay** | Not used | Only with Option B, after the payment rules are confirmed; test mode first; server-side signature verification; never store card data |
@@ -502,7 +507,7 @@ All tables have an integer primary key unless noted. Timestamps are stored in **
 | **Security** | Hashed passwords (Werkzeug); CSRF on all forms; HttpOnly + SameSite=Lax cookies, Secure cookies on HTTPS (`SESSION_COOKIE_SECURE=true`); 8-hour session lifetime; login lockout; safe redirects; security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`); upload validation; auto-escaped output; secrets only in `.env` (never in Git). |
 | **Privacy** | Collect only the approved enquiry fields; consent checkbox; enquiries visible only to the admin; photo location data removed; child-photo permission rule (BR-04). |
 | **Reliability** | Valid enquiries are saved before anything else happens; friendly error pages; future email failures must not block saving. |
-| **SEO** | Unique page titles and descriptions; semantic headings; descriptive URLs; LocalBusiness/MusicSchool structured data; Open Graph tags; `sitemap.xml` + `robots.txt` once the domain is known. |
+| **SEO (local)** | Unique page titles and descriptions mentioning Viyyur/Thrissur; semantic headings; descriptive URLs; **MusicSchool + LocalBusiness structured data** on every page (name, full postal address in parts, phone, geo coordinates, opening hours, map link, area served, Instagram/Google profile, logo/photo when uploaded); identical name/address/phone/hours on every page (footer uses `<address>`); canonical URL, Open Graph (incl. `en_IN`, site name, image) and geo meta tags; `/sitemap.xml` (6 public pages) and `/robots.txt` (blocks `/admin`, points to the sitemap), both using the real domain automatically; thank-you page `noindex`; admin panel `noindex` (meta + `X-Robots-Tag`). Never a "closed on Sunday" or other assumed fact in the data. |
 | **Compatibility** | Current Chrome, Edge, Safari and Firefox, including mobile. |
 | **Maintainability** | Flask blueprints (public/admin); reusable Jinja layouts and macros; one stylesheet per area; automated tests. |
 | **Backup** | Monthly backup of the database and `static/uploads` (see §15). |
@@ -559,10 +564,10 @@ webdesignai/
 
 ### 15.2 Go-live steps
 1. The owner buys the domain and hosting; the developer receives access through a secure channel (never in chat).
-2. Create the MySQL database. Set `.env` on the server: a new `SECRET_KEY`, `DATABASE_URL`, `SESSION_COOKIE_SECURE=true`.
+2. Create the MySQL database. Set `.env` on the server: a new `SECRET_KEY`, `DATABASE_URL`, `SESSION_COOKIE_SECURE=true`, and `BEHIND_PROXY=true` if the host uses a proxy (so canonical links, the sitemap and Google data use `https://` and the real domain).
 3. Install `requirements.txt`; run `flask --app run setup`; the owner runs `create-admin` on the server.
-4. Configure WSGI (`run:app`); serve `/static` efficiently; force HTTPS. If behind a proxy, enable `ProxyFix` so the login lockout sees real IPs.
-5. Add `sitemap.xml` and `robots.txt` with the real domain.
+4. Configure WSGI (`run:app`); serve `/static` efficiently; force HTTPS. If behind a proxy, `BEHIND_PROXY=true` enables `ProxyFix` so the login lockout sees real IPs. Confirm `/admin/first-time-setup` returns 404 on the live site.
+5. Check `https://<domain>/sitemap.xml` and `/robots.txt` show the real domain; test the home page in Google's Rich Results Test; add the site to Google Search Console and submit the sitemap.
 6. Remove all TBC labels or confirm them; add the logo and photos.
 7. Link the website in the Google Business Profile and the Instagram bio.
 8. Final test on a real phone (see §16).
@@ -613,7 +618,8 @@ webdesignai/
 | 6 | Guitar exam board | ⏳ TBC |
 | 7 | Instagram account type (Business/Creator) for a live feed | ⏳ TBC |
 | 8 | Gmail account for the institute | ⏳ Planned |
-| 9 | Google Business Profile | ⏳ Planned (owner guided step by step) |
+| 9 | Google Business Profile | ⏳ Owner to create and verify (guide: `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`), then paste the profile + review links into Settings. Website side ready. |
+| 9a | Sunday: open or closed? (needed for Google hours) | ⏳ TBC (not assumed) |
 | 10 | Domain + hosting | ⏳ When ready to go live |
 | 11 | Parental photo permission line added to the paper admission form | 💡 Suggested |
 | 12 | Map location | ✅ 10.552312, 76.214304 |
@@ -703,6 +709,7 @@ webdesignai/
 | 9 Dec 2026 | **Version control (Git):** two branches, `Development` (all work) and `production` (live site). A checkpoint commit before each phase. **Never commit or push straight to production; production is only updated by merging Development** (enforced by `.githooks` + Claude deny rules; later GitHub branch protection + Pull Requests) |
 | 9 Dec 2026 | WhatsApp enquiry message: "I want to know more about your course." (course buttons name the course; online-fees and enquiry thank-you buttons keep their own message) |
 | 9 Dec 2026 | Google Map on the Contact page and in every page's footer, with marker, zoom and Get Directions, at the owner's saved location. The pasted embed code was not used because it pins a different business ("MIT Linux Training Institute") |
+| 10 Dec 2026 | **Local SEO + Google Business Profile link-up:** address and opening hours stored in parts (one source for website and Google); full business structured data; sitemap/robots; profile and review links via Settings. The owner creates and verifies the profile; no Google API is used |
 
 ---
 

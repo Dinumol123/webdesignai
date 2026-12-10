@@ -306,3 +306,4 @@ footer a:hover { color: var(--accent); }
   .map-links { justify-content: center; }
   .foot-map .btn { width: 100%; justify-content: center; }
 }
+footer address { font-style: normal; }

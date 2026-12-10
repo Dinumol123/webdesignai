@@ -39,6 +39,8 @@ class Config:
     SESSION_COOKIE_SECURE = _bool("SESSION_COOKIE_SECURE", False)  # True on the live HTTPS site
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
+    # On hosting behind a proxy (most Python hosts): true, so links Google sees use https://
+    BEHIND_PROXY = _bool("BEHIND_PROXY", False)
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 8  # 8 hours
 
     # Login protection
