@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-10",
-  "summary": "Website and admin panel built and tested (43 checks passing). Local search is set up on the website side. Next: create and verify your Google Business Profile using the guide, and tell Claude whether you are open on Sunday.",
+  "summary": "Website and admin panel built and tested (48 checks passing). New: draft Privacy Policy (DPDP Act 2023) and Terms pages. Next: read the legal pages and answer the open questions; create your Google Business Profile.",
   "environments": {
     "development": {
       "server": "running",
@@ -15,14 +15,16 @@
     }
   },
   "tests": {
-    "passed": 43,
+    "passed": 48,
     "failed": 0,
     "run": "2026-12-10"
   },
   "version_control": {
     "tool": "git",
-    "note": "9 most recent commits.",
+    "note": "10 most recent commits.",
     "recent": [
+      "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)",
+      "2026-12-10 Update project hub: local SEO and Google Business Profile",
       "2026-12-10 Local SEO and Google Business Profile link-up",
       "2026-12-09 Update project hub: Google Map",
       "2026-12-09 Google Map on Contact page and footer",
@@ -30,8 +32,7 @@
       "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'",
       "2026-12-09 Update project hub: Git set up",
       "2026-12-09 Fix production merge check to recognise Development",
-      "2026-12-09 Keep Unix line endings for protection hooks",
-      "2026-12-09 Checkpoint: project baseline before next phase"
+      "2026-12-09 Keep Unix line endings for protection hooks"
     ]
   },
   "stats": {
@@ -47,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-10",
+      "text": "Draft Privacy Policy (India DPDP Act 2023) and Terms & Conditions added, linked in the footer and the enquiry form"
+    },
     {
       "date": "2026-12-10",
       "text": "Local search setup: name, address, phone, hours and map given to Google; sitemap ready; Google profile guide written for you"
@@ -625,7 +630,7 @@
       "s": "plan",
       "p": 10,
       "who": "You + Claude",
-      "d": "Razorpay needs these pages on the live website before activation."
+      "d": "Needed by Razorpay. Privacy Policy and Terms are already drafted; a Refund and Cancellation Policy still needs your fee and refund rules."
     },
     {
       "id": "pay-checkout",
@@ -730,6 +735,30 @@
       "p": 6,
       "who": "You",
       "d": "Google asks for hours for every day. The website only lists Monday to Saturday and does not assume anything about Sunday."
+    },
+    {
+      "id": "legal-pages",
+      "t": "Privacy Policy and Terms pages",
+      "s": "test",
+      "p": 7,
+      "who": "You",
+      "d": "Draft pages following India's data protection law (DPDP Act 2023). Please read them, answer the TBC questions, and have a lawyer check them before going live."
+    },
+    {
+      "id": "legal-third",
+      "t": "Third legal page (to confirm)",
+      "s": "wait",
+      "p": 7,
+      "who": "You",
+      "d": "You asked for 3 legal files. Tell Claude which third one you need (for example Refund and Cancellation Policy)."
+    },
+    {
+      "id": "legal-review",
+      "t": "Lawyer review of legal pages",
+      "s": "plan",
+      "p": 8,
+      "who": "You",
+      "d": "Before going live, ask an Indian advocate to review the Privacy Policy and Terms."
     }
   ],
   "inputs": [
@@ -804,6 +833,12 @@
       "why": "Opening hours on Google",
       "status": "Waiting on you",
       "card": "sunday-hours"
+    },
+    {
+      "item": "Legal pages: retention period, refund rules, courts, email for privacy requests",
+      "why": "Finish the Privacy Policy and Terms",
+      "status": "Waiting on you",
+      "card": "legal-pages"
     }
   ]
 }
