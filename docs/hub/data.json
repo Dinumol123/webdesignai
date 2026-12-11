@@ -15,7 +15,7 @@
     }
   },
   "tests": {
-    "passed": 72,
+    "passed": 73,
     "failed": 0,
     "run": "2026-12-11"
   },
@@ -23,6 +23,8 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Refund policy: owner's refund and cancellation rules",
+      "2026-12-11 Update project hub: data deletion and refund policy",
       "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
       "2026-12-11 Update project hub: Razorpay test mode",
       "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
@@ -30,9 +32,7 @@
       "2026-12-10 Update project hub: legal pages",
       "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)",
       "2026-12-10 Update project hub: local SEO and Google Business Profile",
-      "2026-12-10 Local SEO and Google Business Profile link-up",
-      "2026-12-09 Update project hub: Google Map",
-      "2026-12-09 Google Map on Contact page and footer"
+      "2026-12-10 Local SEO and Google Business Profile link-up"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Your refund rules added to the Refund and Cancellation Policy"
+    },
     {
       "date": "2026-12-11",
       "text": "Request data deletion page (you approve in Data Requests) and draft Refund and Cancellation Policy added; footer links all legal pages"
@@ -758,7 +762,7 @@
       "s": "test",
       "p": 7,
       "who": "You",
-      "d": "Third legal page is drafted and linked in the footer. Your refund, break and missed-class rules are marked TBC: please decide them."
+      "d": "Your refund rules are now on the page: admission fee not refundable, no refund for a month in progress, make-up classes, tell us before stopping, substitute class if we cancel. A few small points are still TBC."
     },
     {
       "id": "legal-review",
@@ -865,7 +869,7 @@
       "card": "legal-pages"
     },
     {
-      "item": "Refund rules: admission fee, monthly fees, breaks, missed classes, notice",
+      "item": "Refund details still open: breaks/pauses, advance fees, cash refund method, refund fee",
       "why": "Finish the Refund and Cancellation Policy (needed for real payments)",
       "status": "Waiting on you",
       "card": "legal-third"
