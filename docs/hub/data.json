@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Website and admin panel built and tested (92 checks passing). New: a fee record book with receipts and a \"not paid yet\" list (you type the amounts). Next: try recording a fee, and send the remaining fees (group, advanced, online in India) so amounts can be filled in automatically.",
+  "summary": "Website and admin panel built and tested (92 checks passing), including a student register and fee record book. Fee table is now complete. Next: say \"yes\" to the four worked fee examples so the website can suggest amounts.",
   "environments": {
     "development": {
       "server": "running",
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Fee table completed: online classes inside India ₹500 per class; beginner and advanced pay the same"
+    },
     {
       "date": "2026-12-11",
       "text": "Your fee answers recorded: individual beginner ₹1,200; two instruments = two admission fees; overseas paid in rupees per class taken"
@@ -618,7 +622,7 @@
       "s": "wait",
       "p": 9,
       "who": "You",
-      "d": "Waiting for the rest of your fee table: group fees, advanced fees, online students in India, late fees or discounts."
+      "d": "All fee amounts received. Waiting for your \"yes\" to four worked examples, then the website can suggest amounts."
     },
     {
       "id": "receipts",
@@ -634,7 +638,7 @@
       "s": "plan",
       "p": 10,
       "who": "You",
-      "d": "Answered 11 Dec: individual beginner ₹1,200, two admission fees for two instruments, overseas in rupees per class taken. Still needed: group and advanced fees, online students in India."
+      "d": "Fee table complete: Group ₹700/₹700/₹500/₹600, Individual ₹1,200, online India ₹500 per class, overseas ₹1,000 per class. Waiting for your \"yes\" to the worked examples."
     },
     {
       "id": "pay-items",
