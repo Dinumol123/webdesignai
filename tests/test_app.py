@@ -812,3 +812,11 @@ def test_refund_policy_has_owner_answers(client):
     assert "<strong>make-up class</strong>" in body and "<strong>substitute class</strong>" in body
     assert "<strong>tell us before</strong> the student stops attending" in body
     assert "days' notice" not in body and "days notice" not in body      # no invented notice period
+
+
+def test_refund_policy_second_round_answers(client):
+    body = client.get("/refund-policy").data.decode()
+    assert "fees already paid for future months are <strong>not refunded</strong>" in body
+    assert "the monthly fee is <strong>still payable</strong> during a break" in body
+    assert "We do <strong>not charge any fee</strong> for processing a refund." in body
+    assert "Method – TBC." in body          # cash refund method: owner chose to decide later
