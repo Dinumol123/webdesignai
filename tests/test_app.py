@@ -820,3 +820,124 @@ def test_refund_policy_second_round_answers(client):
     assert "the monthly fee is <strong>still payable</strong> during a break" in body
     assert "We do <strong>not charge any fee</strong> for processing a refund." in body
     assert "Method – TBC." in body          # cash refund method: owner chose to decide later
+
+
+# ---------------------------------------------------------------- Phase 9A: student register (admin only, no fees)
+
+def _student_data(**over):
+    d = {"name": "Anu Test", "date_of_birth": "2016-05-20", "parent_name": "Test Parent", "phone": "98470 12345",
+         "email": "", "location": "", "joined_on": date.today().isoformat(), "status": "Active", "left_on": "",
+         "notes": "", "course": course_id("Keyboard & Piano"), "mode": "At the institute", "class_type": "Group",
+         "level": "Beginner"}
+    d.update(over)
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def test_students_need_login(client):
+    assert client.get("/admin/students").status_code == 302
+    assert client.get("/admin/students/new").status_code == 302
+
+
+def test_add_student_with_first_course(admin_client):
+    from app.models import Enrolment, Student
+    r = admin_client.post("/admin/students/new", data=_student_data())
+    assert r.status_code == 302
+    s = Student.query.one()
+    assert s.name == "Anu Test" and s.status == "Active" and s.photo_permission is False
+    en = Enrolment.query.one()
+    assert en.course_name == "Keyboard & Piano" and en.class_type == "Group" and en.level == "Beginner"
+    assert en.start_date == s.joined_on and en.is_active
+    lst = admin_client.get("/admin/students").data.decode()
+    assert "Anu Test" in lst and "Keyboard &amp; Piano" in lst
+    assert "Active students" in admin_client.get("/admin/").data.decode()
+
+
+def test_student_form_validation(admin_client):
+    from app.models import Student
+    future = (date.today() + timedelta(days=3)).isoformat()
+    r = admin_client.post("/admin/students/new", data=_student_data(name="", phone="abc", joined_on=future, course=""))
+    body = r.data.decode()
+    assert r.status_code == 200 and Student.query.count() == 0
+    assert "Please enter the student" in body and "valid phone number" in body
+    assert "cannot be in the future" in body and "Please choose a course" in body
+    r = admin_client.post("/admin/students/new", data=_student_data(status="Left"))
+    assert "Please enter the date the student left" in r.data.decode() and Student.query.count() == 0
+
+
+def test_add_student_from_enquiry_marks_admitted(admin_client):
+    from app.models import Student
+    admin_client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Guitar")))
+    e = Enquiry.query.one()
+    assert "Add as student" in admin_client.get(f"/admin/enquiries/{e.id}").data.decode()
+    form = admin_client.get(f"/admin/students/new?enquiry={e.id}").data.decode()
+    assert 'value="Test Student"' in form and 'value="98470 12345"' in form
+    admin_client.post(f"/admin/students/new?enquiry={e.id}",
+                      data=_student_data(name="Test Student", course=course_id("Guitar")))
+    s = Student.query.one()
+    assert s.enquiry_id == e.id and db.session.get(Enquiry, e.id).status == "Admitted"
+    assert "Open student record" in admin_client.get(f"/admin/enquiries/{e.id}").data.decode()
+    again = admin_client.post(f"/admin/students/new?enquiry={e.id}", data=_student_data(name="Test Student"))
+    assert again.status_code == 302 and Student.query.count() == 1          # no duplicate
+    # deleting the enquiry keeps the student
+    admin_client.post(f"/admin/enquiries/{e.id}/delete")
+    assert db.session.get(Student, s.id).enquiry_id is None
+
+
+def test_second_course_finish_course_and_leaving(admin_client):
+    from app.models import Enrolment, Student
+    start = (date.today() - timedelta(days=60)).isoformat()
+    admin_client.post("/admin/students/new", data=_student_data(joined_on=start))
+    s = Student.query.one()
+    admin_client.post(f"/admin/students/{s.id}/courses",
+                      data={"en-course": course_id("Violin"), "en-start_date": date.today().isoformat(),
+                            "en-mode": "Online", "en-class_type": "Individual", "en-level": "Advanced"})
+    assert len(db.session.get(Student, s.id).active_enrolments) == 2
+    kb = Enrolment.query.filter_by(course_name="Keyboard & Piano").one()
+    admin_client.post(f"/admin/students/{s.id}/courses/{kb.id}/end",
+                      data={"end-end_date": (date.today() - timedelta(days=1)).isoformat()})
+    assert not db.session.get(Enrolment, kb.id).is_active
+    # mark as Left: running courses end on the leaving date
+    d = _student_data(joined_on=start, status="Left", left_on=date.today().isoformat())
+    admin_client.post(f"/admin/students/{s.id}/edit", data=d)
+    s = db.session.get(Student, s.id)
+    assert s.status == "Left" and s.active_enrolments == []
+    assert "Anu Test" not in admin_client.get("/admin/students").data.decode()        # default list = Active
+    assert "Anu Test" in admin_client.get("/admin/students?status=Left").data.decode()
+
+
+def test_delete_course_keeps_student_enrolment(admin_client):
+    from app.models import Enrolment
+    admin_client.post("/admin/students/new", data=_student_data())
+    c = Course.query.filter_by(title="Keyboard & Piano").first()
+    admin_client.post(f"/admin/courses/{c.id}/delete")
+    en = Enrolment.query.one()
+    assert en.course_id is None and en.course_name == "Keyboard & Piano"
+
+
+def test_delete_student_removes_enrolments(admin_client):
+    from app.models import Enrolment, Student
+    admin_client.post("/admin/students/new", data=_student_data())
+    s = Student.query.one()
+    admin_client.post(f"/admin/students/{s.id}/delete")
+    assert Student.query.count() == 0 and Enrolment.query.count() == 0
+
+
+def test_student_names_never_public(admin_client, client):
+    admin_client.post("/admin/students/new", data=_student_data(name="Zebulon Uniquename"))
+    admin_client.post("/admin/logout")
+    for url in ["/", "/courses", "/achievements", "/events", "/gallery", "/contact", "/sitemap.xml"]:
+        assert "Uniquename" not in client.get(url).data.decode(), url
+
+
+def test_data_request_shows_students_but_does_not_delete_them(admin_client, client):
+    from app.models import DataRequest, Student
+    admin_client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Guitar")))
+    e = Enquiry.query.one()
+    admin_client.post(f"/admin/students/new?enquiry={e.id}", data=_student_data(phone="+91 98470 12345"))
+    client.post("/delete-my-data", data=DR_VALID)
+    dr = DataRequest.query.one()
+    page = admin_client.get(f"/admin/data-requests/{dr.id}").data.decode()
+    assert "Student records (1)" in page and "Anu Test" in page
+    admin_client.post(f"/admin/data-requests/{dr.id}/complete", data={"c-verified": "y"})
+    s = Student.query.one()
+    assert Enquiry.query.count() == 0 and s.enquiry_id is None

@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% set section = 'students' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="head-row">
+  <div>
+    <h1>Students</h1>
+    <p class="sub">Your private list of students and the courses they take. Only you can see this. Student names are never shown on the website.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('admin.student_new') }}">＋ Add Student</a></div>
+</div>
+
+<form class="card filters" method="get">
+  <div class="form-grid">
+    <div class="field"><label for="q">Search</label><input id="q" name="q" value="{{ f.q }}" placeholder="Name, parent or phone"></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="all" {{ 'selected' if f.status not in statuses }}>All</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if f.status == s }}>{{ s }} ({{ counts.get(s, 0) }})</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="course">Course</label>
+      <select id="course" name="course">
+        <option value="">All courses</option>
+        {% for c in course_names %}<option {{ 'selected' if f.course == c }}>{{ c }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="form-foot"><button class="btn btn-primary btn-sm" type="submit">Show</button> <a class="btn btn-light btn-sm" href="{{ url_for('admin.students') }}">Clear</a></div>
+</form>
+
+{% if items %}
+<p class="muted" style="margin-bottom:10px;">{{ items|length }} student{{ '' if items|length == 1 else 's' }}</p>
+<div class="table-wrap"><table>
+  <tr><th>Student</th><th>Courses now</th><th>Phone</th><th>Joined</th><th>Status</th></tr>
+  {% for s in items %}
+  <tr>
+    <td><a href="{{ url_for('admin.student_detail', id=s.id) }}"><strong>{{ s.name }}</strong></a>{% set age = s.age_on(today) %}{% if age is not none %} <span class="muted">({{ age }})</span>{% endif %}
+      {% if s.parent_name %}<div class="muted">Parent: {{ s.parent_name }}</div>{% endif %}</td>
+    <td>{% for e in s.active_enrolments %}<div>{{ e.course_name }} <span class="muted">· {{ e.class_type }} · {{ e.level }}{{ ' · Online' if e.mode == 'Online' }}</span></div>{% else %}<span class="muted">–</span>{% endfor %}</td>
+    <td>{{ s.phone }}</td>
+    <td>{{ s.joined_on.strftime('%d %b %Y') }}</td>
+    <td><span class="status status-st-{{ s.status }}">{{ s.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card empty">No students found. Click <strong>Add Student</strong>, or open an enquiry and click <strong>Add as student</strong>.</div>
+{% endif %}
+{% endblock %}

@@ -128,3 +128,9 @@ tr:hover td { background: #fcfbfe; }
 .status-dr-New { background: #fff0e0; color: #b04a00; }
 .status-dr-Completed { background: #e5f6ea; color: #1d6b35; }
 .status-dr-Rejected { background: #eee; color: #555; }
+
+/* Phase 9A: students */
+.status-st-Active { background: #e5f6ea; color: #1d6b35; }
+.status-st-Left { background: #eee; color: #555; }
+details > summary { list-style: none; display: inline-block; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }

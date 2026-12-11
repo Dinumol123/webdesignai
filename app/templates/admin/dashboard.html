@@ -10,6 +10,7 @@
   <a class="stat" href="{{ url_for('admin.enquiries') }}"><div class="n">{{ stats.this_month }}</div><div class="l">Enquiries this month</div></a>
   <a class="stat" href="{{ url_for('admin.enquiries') }}"><div class="n">{{ stats.total }}</div><div class="l">Total enquiries</div></a>
   <a class="stat" href="{{ url_for('admin.enquiries', status='Admitted') }}"><div class="n">{{ stats.admitted }}</div><div class="l">Admitted from enquiries</div></a>
+  <a class="stat" href="{{ url_for('admin.students') }}"><div class="n">{{ stats.students }}</div><div class="l">Active students</div></a>
   <a class="stat" href="{{ url_for('admin.courses') }}"><div class="n">{{ stats.courses }}</div><div class="l">Courses on the website</div></a>
   <a class="stat" href="{{ url_for('admin.events') }}"><div class="n">{{ stats.upcoming }}</div><div class="l">Upcoming events</div></a>
   <a class="stat" href="{{ url_for('admin.gallery') }}"><div class="n">{{ stats.photos }}</div><div class="l">Photos in the gallery</div></a>

@@ -10,6 +10,8 @@
     <p class="muted">Received {{ (e.created_at|ist).strftime('%d %b %Y, %I:%M %p') }}</p>
   </div>
   <div class="actions">
+    {% if student %}<a class="btn btn-light" href="{{ url_for('admin.student_detail', id=student.id) }}">🎓 Open student record</a>
+    {% else %}<a class="btn btn-light" href="{{ url_for('admin.student_new', enquiry=e.id) }}">🎓 Add as student</a>{% endif %}
     <a class="btn btn-primary" href="tel:{{ e.phone }}">📞 Call</a>
     {% set wa_msg = "Hello" ~ (" " ~ e.parent_name if e.parent_name else "") ~ ", thank you for your enquiry about " ~ e.course_name ~ " classes at " ~ site.institution_name ~ "." %}
     <a class="btn btn-wa" href="https://wa.me/{{ e.phone | wa_phone }}?text={{ wa_msg | urlencode }}" target="_blank" rel="noopener">💬 WhatsApp</a>

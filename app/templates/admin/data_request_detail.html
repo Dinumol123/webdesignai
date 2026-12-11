@@ -28,6 +28,10 @@
     <h3 style="margin-top:12px">Enquiries ({{ enquiries|length }})</h3>
     {% if enquiries %}<ul>{% for e in enquiries %}<li>{{ (e.created_at|ist).strftime('%d %b %Y') }} – {{ e.student_name }} ({{ e.course_name }})</li>{% endfor %}</ul>
     {% else %}<p class="muted">None.</p>{% endif %}
+    <h3 style="margin-top:12px">Student records ({{ students|length }})</h3>
+    {% if students %}<ul>{% for st in students %}<li><a href="{{ url_for('admin.student_detail', id=st.id) }}">{{ st.name }}</a> – {{ st.status }}</li>{% endfor %}</ul>
+    <p class="muted">Student records are <strong>not</strong> deleted by the button below. If the parent wants them removed too, open the student and delete it there (keep anything the law requires you to keep, such as fee receipts).</p>
+    {% else %}<p class="muted">None.</p>{% endif %}
     <h3 style="margin-top:12px">Payment links ({{ pays|length }})</h3>
     {% if pays %}<ul>{% for p in pays %}<li>{{ (p.created_at|ist).strftime('%d %b %Y') }} – {{ p.purpose }}, ₹{{ "{:,.2f}".format(p.amount_rupees) }} – <strong>{{ p.status }}</strong>{% if p.status == 'Paid' %} <span class="muted">(kept: needed for accounts)</span>{% endif %}</li>{% endfor %}</ul>
     {% else %}<p class="muted">None.</p>{% endif %}

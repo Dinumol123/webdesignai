@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, delete_button with context %}
+{% set section = 'students' %}
+{% block title %}Student – {{ s.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.students') }}">← All students</a></p>
+<div class="head-row">
+  <div>
+    <h1>{{ s.name }} <span class="status status-st-{{ s.status }}" style="vertical-align:middle">{{ s.status }}</span></h1>
+    <p class="muted">Joined {{ s.joined_on.strftime('%d %b %Y') }}{% if s.left_on %} · Left {{ s.left_on.strftime('%d %b %Y') }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-light" href="{{ url_for('admin.student_edit', id=s.id) }}">✏️ Edit</a>
+    <a class="btn btn-primary" href="tel:{{ s.phone }}">📞 Call</a>
+    <a class="btn btn-wa" href="https://wa.me/{{ s.phone | wa_phone }}" target="_blank" rel="noopener">💬 WhatsApp</a>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="detail">
+      <dt>Date of birth</dt><dd>{% if s.date_of_birth %}{{ s.date_of_birth.strftime('%d %b %Y') }} (age {{ s.age_on(today) }}){% else %}–{% endif %}</dd>
+      <dt>Parent's name</dt><dd>{{ s.parent_name or '–' }}</dd>
+      <dt>Phone / WhatsApp</dt><dd><a href="tel:{{ s.phone }}">{{ s.phone }}</a></dd>
+      <dt>Email</dt><dd>{% if s.email %}<a href="mailto:{{ s.email }}">{{ s.email }}</a>{% else %}–{% endif %}</dd>
+      <dt>Country / city</dt><dd>{{ s.location or '–' }}</dd>
+      <dt>Photo permission</dt><dd>{% if s.photo_permission %}✅ Written permission on file{% else %}❌ No – do not use their photos{% endif %}</dd>
+      <dt>From enquiry</dt><dd>{% if s.enquiry_id %}<a href="{{ url_for('admin.enquiry_detail', id=s.enquiry_id) }}">Open enquiry</a>{% else %}–{% endif %}</dd>
+      <dt>Notes</dt><dd>{{ s.notes or '–' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Courses</h2>
+    {% if s.enrolments %}
+    <div class="table-wrap"><table>
+      <tr><th>Course</th><th>From</th><th>To</th><th></th></tr>
+      {% for e in s.enrolments|reverse %}
+      <tr>
+        <td><strong>{{ e.course_name }}</strong><div class="muted">{{ e.class_type }} · {{ e.level }} · {{ e.mode }}</div></td>
+        <td>{{ e.start_date.strftime('%d %b %Y') }}</td>
+        <td>{% if e.end_date %}{{ e.end_date.strftime('%d %b %Y') }}{% else %}<span class="status status-st-Active">Now</span>{% endif %}</td>
+        <td>
+          {% if e.is_active %}
+          <details><summary class="btn btn-light btn-sm">Finish</summary>
+            <form method="post" action="{{ url_for('admin.student_end_course', id=s.id, eid=e.id) }}" novalidate style="margin-top:8px">
+              {{ end_form.hidden_tag() }}
+              {{ end_form.end_date(value=today.isoformat()) }}
+              <button class="btn btn-primary btn-sm" type="submit">Save</button>
+            </form></details>
+          {% endif %}
+          {{ delete_button(url_for('admin.student_delete_course', id=s.id, eid=e.id), 'this course from the student (only for mistakes)') }}
+        </td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="muted">No courses yet.</p>{% endif %}
+
+    {% if s.status == 'Active' %}
+    <h3 style="margin-top:18px">Add another course</h3>
+    <form method="post" action="{{ url_for('admin.student_add_course', id=s.id) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">
+        {{ field(form.course) }}
+        {{ field(form.start_date) }}
+        {{ field(form.mode) }}
+        {{ field(form.class_type) }}
+        {{ field(form.level) }}
+      </div>
+      <div class="form-foot"><button class="btn btn-primary" type="submit">Add Course</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <p class="muted" style="margin-bottom:8px;">When a student stops coming, click <strong>Edit</strong> and set the status to <strong>Left</strong> so you keep their history. Delete only mistakes, or when a parent asks for the data to be deleted.</p>
+  {{ delete_button(url_for('admin.student_delete', id=s.id), s.name ~ ' and all their course history') }}
+</div>
+{% endblock %}

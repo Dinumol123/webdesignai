@@ -5,7 +5,7 @@ from wtforms import (BooleanField, DateField, DecimalField, IntegerField, Passwo
 from wtforms.validators import (DataRequired, Email, EqualTo, InputRequired, Length, NumberRange, Optional,
                                 Regexp)
 
-from .models import ENQUIRY_STATUSES
+from .models import CLASS_MODES, CLASS_TYPES, ENQUIRY_STATUSES, LEVELS, STUDENT_STATUSES
 
 PHOTO = FileField("Photo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP photos.")])
 
@@ -36,6 +36,64 @@ class EnquiryForm(FlaskForm):
 
 
 # ------------------------------------------------------------------ admin
+
+# ------------------------------------------------------------------ Phase 9A: students (admin only)
+
+def _not_future(form, field):
+    from datetime import date
+    from wtforms.validators import ValidationError
+    if field.data and field.data > date.today():
+        raise ValidationError("This date cannot be in the future.")
+
+
+class EnrolmentForm(FlaskForm):
+    course = SelectField("Course", validators=[DataRequired("Please choose a course.")])
+    mode = SelectField("Where", choices=[(m, m) for m in CLASS_MODES])
+    class_type = SelectField("Class type", choices=[(c, c) for c in CLASS_TYPES])
+    level = SelectField("Level", choices=[(lv, lv) for lv in LEVELS])
+    start_date = DateField("Start date", validators=[DataRequired("Please choose the start date.")])
+
+
+class StudentForm(FlaskForm):
+    name = StringField("Student's name", validators=[DataRequired("Please enter the student's name."), Length(max=120)])
+    date_of_birth = DateField("Date of birth (optional)", validators=[Optional(), _not_future])
+    parent_name = StringField("Parent's / guardian's name", validators=[Optional(), Length(max=120)])
+    phone = StringField("Phone / WhatsApp", validators=[
+        DataRequired("Please enter a phone number."),
+        Regexp(r"^\+?[0-9\s\-]{8,20}$", message="Please enter a valid phone number (digits only, you may start with +)."),
+    ])
+    email = StringField("Email (optional)", validators=[Optional(), Email("Please enter a valid email address."), Length(max=160)])
+    location = StringField("Country / city (for online students)", validators=[Optional(), Length(max=160)])
+    joined_on = DateField("Joined on", validators=[DataRequired("Please choose the joining date."), _not_future])
+    status = SelectField("Status", choices=[(s, s) for s in STUDENT_STATUSES])
+    left_on = DateField("Left on (if the student has left)", validators=[Optional()])
+    photo_permission = BooleanField("Written parental permission for photos is on file")
+    notes = TextAreaField("Your notes (private)", validators=[Optional(), Length(max=4000)])
+
+    def validate(self, extra_validators=None):
+        # Checked here, not in validate_left_on: Optional() skips field validators when the box is empty.
+        ok = super().validate(extra_validators)
+        left = self.left_on.data
+        if self.status.data == "Left" and not left and not self.left_on.errors:
+            self.left_on.errors = list(self.left_on.errors) + ["Please enter the date the student left."]
+            ok = False
+        if left and self.joined_on.data and left < self.joined_on.data:
+            self.left_on.errors = list(self.left_on.errors) + ["The leaving date cannot be before the joining date."]
+            ok = False
+        return ok
+
+
+class NewStudentForm(StudentForm):
+    """New student + their first course in one go."""
+    course = SelectField("First course", validators=[DataRequired("Please choose a course.")])
+    mode = SelectField("Where", choices=[(m, m) for m in CLASS_MODES])
+    class_type = SelectField("Class type", choices=[(c, c) for c in CLASS_TYPES])
+    level = SelectField("Level", choices=[(lv, lv) for lv in LEVELS])
+
+
+class EndEnrolmentForm(FlaskForm):
+    end_date = DateField("Last class date", validators=[DataRequired("Please choose the date.")])
+
 
 class DataRequestForm(FlaskForm):
     """Public 'Request data deletion' form (DPDP Act right to erasure)."""

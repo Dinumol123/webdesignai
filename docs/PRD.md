@@ -119,7 +119,7 @@ Records are kept on paper or by the owner. Only the owner handles enquiries; the
 | G6 | Promote online classes to students outside Thrissur and India |
 
 ### 3.2 Non-goals (this release)
-- Student records, fee tracking, receipts or attendance ("Option B", deferred)
+- Fee tracking, receipts or attendance ("Option B", deferred). The student register (Phase 9A, §18.2) was added on 11 Dec 2026.
 - Online payments (Razorpay)
 - Multiple admin users or teacher logins
 - Malayalam language
@@ -653,11 +653,27 @@ webdesignai/
 | Soon | **Email alert** on new enquiry | Needs Gmail + app password set in `.env` on the server |
 | Soon | **Live Instagram feed** | Business/Creator account |
 | Soon | WhatsApp Business app auto-reply | Free, set up on the owner's phone |
-| Later | **Option B – Students & Fees**: student register, enrolments per course, monthly fee due, payments (cash/UPI/bank), receipts, pending-fee list, fee reminders | Rules FEE-01…09 (§6.5); full fee table and open questions must be confirmed with worked examples before coding |
+| **Phase 9A – done 11 Dec 2026** | **Student register** (admin only): students, courses per student, Active/Left. No fees. See §18.2 | Owner said "go ahead with phase 9" |
+| Phase 9B – waiting | **Fees**: monthly fee due, payments (cash/UPI/bank), receipts, pending-fee list, fee reminders | Rules FEE-01…10 (§6.5); full fee table and open questions must be confirmed with worked examples before coding (owner rule 6) |
 | Later | Reports: monthly enquiries, admissions by course, fee collection | Depends on Option B |
 | **Phase 10** | **Online payments (Razorpay)**: see §18.1 | Added to the plan 8 Dec 2026; not started |
 | Optional | Attendance, progress and exam records; parent view | Not discussed; needs a discovery interview |
 | Optional | Malayalam version | Owner chose English only |
+
+### 18.2 Phase 9A – Student register — **built 11 Dec 2026**
+Admin-only list of students. Nothing about students is shown on the public website.
+
+| ID | Requirement |
+|---|---|
+| FR-ST01 | Admin "🎓 Students" section: list with search (name, parent, phone), status filter (Active / Left / All, default Active) and course filter |
+| FR-ST02 | Student fields: name, date of birth (optional, shows age), parent/guardian, phone, email, country/city, joined on, status, left on, written photo permission on file (yes/no), private notes. Dates cannot be in the future; "Left" needs a leaving date not before the joining date |
+| FR-ST03 | A student can take several courses ("enrolments"): course, at the institute / online, Group / Individual, Beginner / Advanced, start date, end date. Courses can be finished or added; removing one is for mistakes only |
+| FR-ST04 | Marking a student "Left" ends their running courses on the leaving date |
+| FR-ST05 | "Add as student" on an enquiry fills the form from the enquiry, links them, and marks the enquiry Admitted |
+| FR-ST06 | Deleting a course keeps enrolments (course name kept); deleting an enquiry keeps the student; deleting a student deletes their course history |
+| FR-ST07 | Data deletion requests list matching student records (by phone) for the owner to decide; the automatic deletion does not remove student records |
+| FR-ST08 | No fee amounts, dues or calculations (Phase 9B) |
+| FR-ST09 | Dashboard shows the number of active students; Privacy Policy describes student records (retention after leaving: TBC) |
 
 ### 18.1 Phase 10 – Online payments (Razorpay) — **started 11 Dec 2026, TEST MODE ONLY**
 **Prerequisites for LIVE payments (not done):** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); Refund & Cancellation policy; owner's explicit approval to switch to live keys. Ideally Option B (student and fee tracking) so payments link to students and dues.
@@ -748,6 +764,7 @@ webdesignai/
 | 10 Dec 2026 | **Legal pages (drafts):** Privacy Policy aligned with the DPDP Act 2023 and Terms & Conditions under Indian law, linked in the footer and from the enquiry consent box (which now includes the parent/guardian declaration). Pending owner approval and advocate review; TBC items listed in §17 |
 | 11 Dec 2026 | **Razorpay in TEST MODE only** (owner request): owner-created payment links with an owner-typed amount, server-side order, signature verification, Paid/Failed/Cancelled records. Live mode impossible without a code change and the owner's approval; fee rules still not calculated |
 | 11 Dec 2026 | **Data deletion + third legal document** (owner said "go ahead" with the recommended options): "Request data deletion" page with owner approval in the admin panel (no user accounts); **Refund & Cancellation Policy** as the third document (refund rules TBC); all linked in the footer |
+| 11 Dec 2026 | **Phase 9 split** (owner: "go ahead with phase 9"): **9A student register built now** (admin only, no fees); **9B fees waits** for the full fee table with worked examples (owner rule 6) |
 | 11 Dec 2026 | **Refund rules:** admission fee not refundable; no refund for a month in progress; missed classes → make-up class; tell us before stopping; cancelled by us → substitute class; fee still payable during breaks; advance fees not refunded; no refund processing fee (FEE-10) |
 
 ---

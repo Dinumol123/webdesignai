@@ -175,3 +175,64 @@ class DataRequest(TimestampMixin, db.Model):
     status = db.Column(db.String(20), default="New", nullable=False, index=True)
     outcome = db.Column(db.String(500), default="")   # what was deleted / why rejected
     completed_at = db.Column(db.DateTime, nullable=True)
+
+
+# ---------------------------------------------------------------- Phase 9A: student register
+# Admin-only. Student names are NEVER shown on the public website (owner's rule).
+# No fee amounts or fee calculations here: fees wait until the owner confirms the full rules.
+
+STUDENT_STATUSES = ["Active", "Left"]
+CLASS_TYPES = ["Group", "Individual"]
+LEVELS = ["Beginner", "Advanced"]
+CLASS_MODES = ["At the institute", "Online"]
+
+
+class Student(TimestampMixin, db.Model):
+    __tablename__ = "students"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False, index=True)
+    date_of_birth = db.Column(db.Date, nullable=True)
+    parent_name = db.Column(db.String(120), default="")
+    phone = db.Column(db.String(30), nullable=False, index=True)
+    email = db.Column(db.String(160), default="")
+    location = db.Column(db.String(160), default="")          # country / city for online students
+    joined_on = db.Column(db.Date, nullable=False)
+    status = db.Column(db.String(20), default="Active", nullable=False, index=True)
+    left_on = db.Column(db.Date, nullable=True)
+    photo_permission = db.Column(db.Boolean, default=False, nullable=False)  # written parental permission on file
+    notes = db.Column(db.Text, default="")
+    enquiry_id = db.Column(db.Integer, db.ForeignKey("enquiries.id", ondelete="SET NULL"), nullable=True)
+
+    enrolments = db.relationship("Enrolment", back_populates="student", cascade="all, delete-orphan",
+                                 order_by="Enrolment.start_date")
+
+    def age_on(self, day):
+        if not self.date_of_birth:
+            return None
+        b = self.date_of_birth
+        return day.year - b.year - ((day.month, day.day) < (b.month, b.day))
+
+    @property
+    def active_enrolments(self):
+        return [e for e in self.enrolments if e.is_active]
+
+
+class Enrolment(TimestampMixin, db.Model):
+    """One course a student takes (a student can take several)."""
+    __tablename__ = "enrolments"
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey("students.id", ondelete="CASCADE"), nullable=False, index=True)
+    course_id = db.Column(db.Integer, db.ForeignKey("courses.id", ondelete="SET NULL"), nullable=True)
+    course_name = db.Column(db.String(120), nullable=False)   # kept if the course is deleted
+    mode = db.Column(db.String(30), nullable=False)
+    class_type = db.Column(db.String(20), nullable=False)
+    level = db.Column(db.String(20), nullable=False)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=True)
+
+    student = db.relationship("Student", back_populates="enrolments")
+    course = db.relationship("Course")
+
+    @property
+    def is_active(self):
+        return self.end_date is None

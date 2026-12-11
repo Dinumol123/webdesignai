@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'students' %}
+{% block title %}{{ 'Add Student' if is_new else 'Edit ' ~ item.name }}{% endblock %}
+{% block content %}
+<p>{% if item %}<a href="{{ url_for('admin.student_detail', id=item.id) }}">← Back to {{ item.name }}</a>{% else %}<a href="{{ url_for('admin.students') }}">← All students</a>{% endif %}</p>
+<h1>{{ 'Add Student' if is_new else 'Edit: ' ~ item.name }}</h1>
+{% if enquiry %}<p class="sub">Filled in from the enquiry of {{ (enquiry.created_at|ist).strftime('%d %b %Y') }}. Check the details, then click Save. The enquiry will be marked <strong>Admitted</strong>.</p>
+{% else %}<p class="sub">Only you can see this information.</p>{% endif %}
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <h2>Student</h2>
+  <div class="form-grid">
+    {{ field(form.name) }}
+    {{ field(form.date_of_birth, help="Optional. Used only to show the age in your list.") }}
+    {{ field(form.parent_name, help="Optional.") }}
+    {{ field(form.phone) }}
+    {{ field(form.email) }}
+    {{ field(form.location, help="Optional. e.g. 'Dubai, UAE'.") }}
+    {{ field(form.joined_on) }}
+    {{ field(form.status) }}
+    {{ field(form.left_on, help="Fill this in only when the status is Left. Their running courses will be marked finished on this date.") }}
+    {{ field(form.photo_permission, cls="full", help="Tick only if you have the parent's permission in writing. Without it, do not put this student's photos on the website.") }}
+    {{ field(form.notes, cls="full", help="Only you can see these notes. Do not write medical or other sensitive details here.") }}
+  </div>
+  {% if is_new %}
+  <h2 style="margin-top:20px">First course</h2>
+  <p class="muted">You can add more courses later on the student's page.</p>
+  <div class="form-grid">
+    {{ field(form.course) }}
+    {{ field(form.mode) }}
+    {{ field(form.class_type) }}
+    {{ field(form.level) }}
+  </div>
+  {% endif %}
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Save</button></div>
+</form>
+{% endblock %}

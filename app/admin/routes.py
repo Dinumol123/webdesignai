@@ -3,16 +3,18 @@ from datetime import date, datetime, timedelta
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template, request,
                    session, url_for)
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import func, or_
+from sqlalchemy import and_, func, or_
 
 from ..extensions import db
 from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm,
                      EnquiryUpdateForm, EventForm, FirstSetupForm, GalleryEditForm,
                      DataRequestCompleteForm, DataRequestRejectForm, GalleryUploadForm, LoginForm,
-                     PaymentNotesForm, PaymentRequestForm, SiteImagesForm)
+                     PaymentNotesForm, PaymentRequestForm, SiteImagesForm,
+                     EndEnrolmentForm, EnrolmentForm, NewStudentForm, StudentForm)
 from .. import payments
-from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, PAYMENT_STATUSES, Achievement, Admin,
-                      Course, DataRequest, Enquiry, Event, GalleryItem, LoginAttempt, PaymentRequest, utcnow)
+from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, PAYMENT_STATUSES, STUDENT_STATUSES, Achievement,
+                      Admin, Course, DataRequest, Enquiry, Enrolment, Event, GalleryItem, LoginAttempt,
+                      PaymentRequest, Student, utcnow)
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
 
@@ -146,6 +148,7 @@ def dashboard():
         "upcoming": Event.query.filter(Event.is_published.is_(True), Event.event_date >= today).count(),
         "photos": GalleryItem.query.filter_by(is_published=True).count(),
         "pending": Achievement.query.filter(Achievement.pending_note != "").count(),
+        "students": Student.query.filter_by(status="Active").count(),
     }
     latest = Enquiry.query.order_by(Enquiry.created_at.desc()).limit(5).all()
     return render_template("admin/dashboard.html", stats=stats, latest=latest)
@@ -196,13 +199,15 @@ def enquiry_detail(id):
         return redirect(url_for("admin.enquiry_detail", id=e.id))
     earlier = (Enquiry.query.filter(Enquiry.phone == e.phone, Enquiry.id != e.id)
                .order_by(Enquiry.created_at.desc()).all())
-    return render_template("admin/enquiry_detail.html", e=e, form=form, earlier=earlier)
+    student = Student.query.filter_by(enquiry_id=e.id).first()
+    return render_template("admin/enquiry_detail.html", e=e, form=form, earlier=earlier, student=student)
 
 
 @bp.route("/enquiries/<int:id>/delete", methods=["POST"])
 def enquiry_delete(id):
     e = db.get_or_404(Enquiry, id)
     if DeleteForm().validate_on_submit():
+        Student.query.filter_by(enquiry_id=e.id).update({"enquiry_id": None})  # the student record stays
         db.session.delete(e)
         db.session.commit()
         flash("Enquiry deleted.", "success")
@@ -276,9 +281,10 @@ def course_delete(id):
     if DeleteForm().validate_on_submit():
         delete_image(course.image_filename)
         Enquiry.query.filter_by(course_id=course.id).update({"course_id": None})
+        Enrolment.query.filter_by(course_id=course.id).update({"course_id": None})  # course name text is kept
         db.session.delete(course)
         db.session.commit()
-        flash("Course deleted. Old enquiries for it are kept.", "success")
+        flash("Course deleted. Old enquiries and student enrolments for it are kept.", "success")
     return redirect(url_for("admin.courses"))
 
 
@@ -584,6 +590,12 @@ def _matches(phone):
     return enquiries, pays
 
 
+def _matching_students(phone):
+    from ..utils import wa_phone
+    key = wa_phone(phone)
+    return [s for s in Student.query.order_by(Student.name).all() if wa_phone(s.phone) == key]
+
+
 @bp.route("/data-requests")
 def data_requests():
     items = DataRequest.query.order_by(DataRequest.created_at.desc()).all()
@@ -595,6 +607,7 @@ def data_request_detail(id):
     dr = db.get_or_404(DataRequest, id)
     enquiries, pays = _matches(dr.phone)
     return render_template("admin/data_request_detail.html", dr=dr, enquiries=enquiries, pays=pays,
+                           students=_matching_students(dr.phone),
                            complete_form=DataRequestCompleteForm(prefix="c"),
                            reject_form=DataRequestRejectForm(prefix="r"))
 
@@ -612,6 +625,8 @@ def data_request_complete(id):
     enquiries, pays = _matches(dr.phone)
     kept = [p for p in pays if p.status == "Paid"]          # payment records kept for tax/accounting law
     removed_pays = [p for p in pays if p.status != "Paid"]
+    for e in enquiries:
+        Student.query.filter_by(enquiry_id=e.id).update({"enquiry_id": None})
     for obj in enquiries + removed_pays:
         db.session.delete(obj)
     dr.status = "Completed"
@@ -638,3 +653,177 @@ def data_request_reject(id):
     elif dr.status == "New":
         flash("Please give a short reason.", "error")
     return redirect(url_for("admin.data_request_detail", id=dr.id))
+
+
+# ------------------------------------------------------------------ Phase 9A: student register
+# Admin only. No fee amounts or fee calculations (owner's rule 6: fee rules not yet confirmed).
+
+def _course_choices():
+    return [("", "Please choose")] + [(str(c.id), c.title) for c in Course.query.order_by(Course.sort_order, Course.title).all()]
+
+
+def _new_enrolment(form, student):
+    course = db.session.get(Course, int(form.course.data))
+    return Enrolment(student=student, course_id=course.id, course_name=course.title, mode=form.mode.data,
+                     class_type=form.class_type.data, level=form.level.data,
+                     start_date=form.start_date.data if hasattr(form, "start_date") else student.joined_on)
+
+
+def _fill_student(form, s):
+    s.name = form.name.data.strip()
+    s.date_of_birth = form.date_of_birth.data
+    s.parent_name = (form.parent_name.data or "").strip()
+    s.phone = form.phone.data.strip()
+    s.email = (form.email.data or "").strip()
+    s.location = (form.location.data or "").strip()
+    s.joined_on = form.joined_on.data
+    s.status = form.status.data
+    s.left_on = form.left_on.data if form.status.data == "Left" else None
+    s.photo_permission = bool(form.photo_permission.data)
+    s.notes = form.notes.data or ""
+
+
+@bp.route("/students")
+def students():
+    q = Student.query
+    status = request.args.get("status", "Active")
+    course = request.args.get("course", "")
+    search = request.args.get("q", "").strip()
+    if status in STUDENT_STATUSES:
+        q = q.filter(Student.status == status)
+    if course:
+        q = q.filter(Student.enrolments.any(and_(Enrolment.course_name == course, Enrolment.end_date.is_(None))))
+    if search:
+        like = f"%{search}%"
+        q = q.filter(or_(Student.name.ilike(like), Student.parent_name.ilike(like), Student.phone.ilike(like)))
+    items = q.order_by(Student.name).all()
+    course_names = [r[0] for r in db.session.query(Enrolment.course_name).distinct().order_by(Enrolment.course_name)]
+    counts = dict(db.session.query(Student.status, func.count()).group_by(Student.status).all())
+    return render_template("admin/students.html", items=items, statuses=STUDENT_STATUSES, counts=counts,
+                           course_names=course_names, f={"status": status, "course": course, "q": search},
+                           today=date.today())
+
+
+@bp.route("/students/new", methods=["GET", "POST"])
+def student_new():
+    form = NewStudentForm()
+    form.course.choices = _course_choices()
+    enquiry = None
+    from_id = request.args.get("enquiry", type=int)
+    if from_id:
+        enquiry = db.session.get(Enquiry, from_id)
+        existing = Student.query.filter_by(enquiry_id=from_id).first() if enquiry else None
+        if existing:
+            flash("This enquiry has already been added as a student.", "warning")
+            return redirect(url_for("admin.student_detail", id=existing.id))
+    if request.method == "GET":
+        form.joined_on.data = date.today()
+        if enquiry:
+            form.name.data = enquiry.student_name
+            form.parent_name.data = enquiry.parent_name
+            form.phone.data = enquiry.phone
+            form.email.data = enquiry.email
+            form.location.data = enquiry.location
+            if enquiry.mode in ("At the institute", "Online"):
+                form.mode.data = enquiry.mode
+            if enquiry.course_id:
+                form.course.data = str(enquiry.course_id)
+    if form.validate_on_submit():
+        s = Student()
+        _fill_student(form, s)
+        if enquiry:
+            s.enquiry_id = enquiry.id
+            enquiry.status = "Admitted"
+        db.session.add(s)
+        db.session.add(_new_enrolment(form, s))
+        db.session.commit()
+        flash("Student added." + (" The enquiry is now marked Admitted." if enquiry else ""), "success")
+        return redirect(url_for("admin.student_detail", id=s.id))
+    return render_template("admin/student_form.html", form=form, is_new=True, enquiry=enquiry, item=None)
+
+
+@bp.route("/students/<int:id>/edit", methods=["GET", "POST"])
+def student_edit(id):
+    s = db.get_or_404(Student, id)
+    form = StudentForm(obj=s)
+    if form.validate_on_submit():
+        was_left = s.status == "Left"
+        _fill_student(form, s)
+        if s.status == "Left" and not was_left:
+            for e in s.active_enrolments:      # a student who left has no running courses
+                e.end_date = max(s.left_on, e.start_date)
+        db.session.commit()
+        flash("Student saved.", "success")
+        return redirect(url_for("admin.student_detail", id=s.id))
+    return render_template("admin/student_form.html", form=form, is_new=False, enquiry=None, item=s)
+
+
+@bp.route("/students/<int:id>", methods=["GET"])
+def student_detail(id):
+    s = db.get_or_404(Student, id)
+    form = EnrolmentForm(prefix="en")
+    form.course.choices = _course_choices()
+    form.start_date.data = date.today()
+    return render_template("admin/student_detail.html", s=s, form=form, end_form=EndEnrolmentForm(prefix="end"),
+                           today=date.today())
+
+
+@bp.route("/students/<int:id>/courses", methods=["POST"])
+def student_add_course(id):
+    s = db.get_or_404(Student, id)
+    form = EnrolmentForm(prefix="en")
+    form.course.choices = _course_choices()
+    if s.status == "Left":
+        flash("This student is marked as Left. Change their status to Active first.", "error")
+    elif form.validate_on_submit():
+        if form.start_date.data < s.joined_on:
+            flash("The course start date cannot be before the student's joining date.", "error")
+        else:
+            db.session.add(_new_enrolment(form, s))
+            db.session.commit()
+            flash("Course added.", "success")
+    else:
+        flash("Please choose a course and a start date.", "error")
+    return redirect(url_for("admin.student_detail", id=s.id))
+
+
+@bp.route("/students/<int:id>/courses/<int:eid>/end", methods=["POST"])
+def student_end_course(id, eid):
+    s = db.get_or_404(Student, id)
+    en = db.get_or_404(Enrolment, eid)
+    if en.student_id != s.id:
+        abort(404)
+    form = EndEnrolmentForm(prefix="end")
+    if form.validate_on_submit() and en.is_active:
+        if form.end_date.data < en.start_date:
+            flash("The last class date cannot be before the course start date.", "error")
+        else:
+            en.end_date = form.end_date.data
+            db.session.commit()
+            flash(f"{en.course_name} marked as finished.", "success")
+    else:
+        flash("Please choose the date of the last class.", "error")
+    return redirect(url_for("admin.student_detail", id=s.id))
+
+
+@bp.route("/students/<int:id>/courses/<int:eid>/delete", methods=["POST"])
+def student_delete_course(id, eid):
+    s = db.get_or_404(Student, id)
+    en = db.get_or_404(Enrolment, eid)
+    if en.student_id != s.id:
+        abort(404)
+    if DeleteForm().validate_on_submit():
+        db.session.delete(en)
+        db.session.commit()
+        flash("Course removed from this student (use this only for mistakes).", "success")
+    return redirect(url_for("admin.student_detail", id=s.id))
+
+
+@bp.route("/students/<int:id>/delete", methods=["POST"])
+def student_delete(id):
+    s = db.get_or_404(Student, id)
+    if DeleteForm().validate_on_submit():
+        db.session.delete(s)
+        db.session.commit()
+        flash("Student deleted.", "success")
+    return redirect(url_for("admin.students"))
