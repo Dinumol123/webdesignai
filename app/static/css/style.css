@@ -357,3 +357,10 @@ footer address { font-style: normal; }
 .legal h3 { color: var(--primary-dark); font-size: 19px; margin: 22px 0 10px; }
 .steps-list { padding-left: 22px; margin-bottom: 14px; } .steps-list li { margin-bottom: 8px; line-height: 1.7; }
 .enquiry-card.center { text-align: center; }
+
+/* Pay Fees page */
+.fee-items { list-style: none; padding: 0; margin: 0; }
+.fee-items li { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid #eee; }
+.fee-items li:first-child { border-top: 0; }
+.fee-note { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.fee-choose + .fee-choose { margin-top: 18px; }

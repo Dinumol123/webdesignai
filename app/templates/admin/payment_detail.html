@@ -36,6 +36,11 @@
       <dt>Phone</dt><dd><a href="tel:{{ pr.phone }}">{{ pr.phone }}</a></dd>
       <dt>Email</dt><dd>{{ pr.email or '–' }}</dd>
       <dt>For</dt><dd>{{ pr.purpose }}</dd>
+      {% if checkout %}
+      <dt>Started on</dt><dd>The website's Pay Fees page, by the parent</dd>
+      <dt>Student</dt><dd>{% if checkout.student %}<a href="{{ url_for('admin.student_detail', id=checkout.student.id) }}">{{ checkout.student.name }}</a>{% else %}–{% endif %}</dd>
+      <dt>Fee receipt</dt><dd>{% if checkout.fee_payment %}<a href="{{ url_for('admin.fee_receipt', id=checkout.fee_payment.id) }}">{{ checkout.fee_payment.receipt_no }}</a> (made automatically){% else %}Made automatically when paid{% endif %}</dd>
+      {% endif %}
       <dt>Amount</dt><dd>₹{{ "{:,.2f}".format(pr.amount_rupees) }}</dd>
       <dt>Status</dt><dd>{{ pr.status }}{% if pr.attempts %} ({{ pr.attempts }} failed attempt{{ 's' if pr.attempts != 1 }}){% endif %}</dd>
       {% if pr.last_error and pr.status != 'Paid' %}<dt>Last problem</dt><dd>{{ pr.last_error }}</dd>{% endif %}

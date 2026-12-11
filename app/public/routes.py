@@ -4,9 +4,10 @@ from flask import Blueprint, Response, abort, flash, jsonify, redirect, render_t
 from sqlalchemy import nulls_last
 
 from ..extensions import db
-from ..forms import GALLERY_CATEGORIES, DataRequestForm, EnquiryForm
-from .. import payments
-from ..models import Achievement, Course, DataRequest, Enquiry, Event, GalleryItem, PaymentRequest, utcnow
+from ..forms import GALLERY_CATEGORIES, DataRequestForm, EnquiryForm, PayFeesLookupForm
+from .. import online_fees, payments
+from ..models import (Achievement, Course, DataRequest, Enquiry, Event, FeeCheckout, GalleryItem, PayLookupAttempt,
+                      PaymentRequest, Student, utcnow)
 
 bp = Blueprint("public", __name__)
 
@@ -159,6 +160,7 @@ def pay_verify(token):
         pr.paid_at = utcnow()
         pr.last_error = ""
         db.session.commit()
+        online_fees.record_fee(pr)          # website fee payments get their receipt straight away
         return jsonify(ok=True, redirect=result_url)
     pr.status = "Failed"
     pr.attempts += 1
@@ -184,7 +186,8 @@ def pay_failed(token):
 @bp.route("/pay/<token>/result")
 def pay_result(token):
     pr = _payment(token)
-    return render_template("public/pay_result.html", pr=pr)
+    co = FeeCheckout.query.filter_by(payment_request_id=pr.id).first()
+    return render_template("public/pay_result.html", pr=pr, receipt=co.fee_payment if co else None)
 
 
 def get_site_name():
@@ -233,7 +236,7 @@ def refund():
 # Pages listed for Google. The thank-you page and the admin panel are left out.
 SITEMAP_PAGES = [("public.index", "1.0"), ("public.courses", "0.9"), ("public.contact", "0.9"),
                  ("public.achievements", "0.7"), ("public.events", "0.6"), ("public.gallery", "0.6"),
-                 ("public.privacy", "0.3"), ("public.terms", "0.3"), ("public.refund", "0.3")]
+                 ("public.pay_fees", "0.5"), ("public.privacy", "0.3"), ("public.terms", "0.3"), ("public.refund", "0.3")]
 
 
 @bp.route("/sitemap.xml")
@@ -253,3 +256,88 @@ def robots():
             "Disallow: /pay/\n"
             f"Sitemap: {url_for('public.sitemap', _external=True)}\n")
     return Response(body, mimetype="text/plain")
+
+
+# ------------------------------------------------------------ Pay Fees (parents pay on the website; Razorpay TEST mode)
+# The parent proves who they are with two things we already hold: the student's name and the phone number on record.
+# Amounts always come from our fee rates, never from the browser. Wrong guesses are limited per IP address.
+
+PAYFEES_SESSION_MINUTES = 30
+
+
+def _lookup_blocked(ip):
+    from datetime import timedelta
+    PayLookupAttempt.query.filter(PayLookupAttempt.attempted_at < utcnow() - timedelta(days=1)).delete()  # keep 1 day only
+    db.session.commit()
+    since = utcnow() - timedelta(minutes=online_fees.LOOKUP_MINUTES)
+    return PayLookupAttempt.query.filter(PayLookupAttempt.ip == ip,
+                                         PayLookupAttempt.attempted_at >= since).count() >= online_fees.MAX_LOOKUPS
+
+
+def _session_students():
+    from datetime import datetime, timedelta
+    data = session.get("payfees") or {}
+    try:
+        started = datetime.fromisoformat(data.get("at", ""))
+    except ValueError:
+        return []
+    if utcnow() - started > timedelta(minutes=PAYFEES_SESSION_MINUTES):
+        session.pop("payfees", None)
+        return []
+    ids = [i for i in data.get("ids", []) if isinstance(i, int)]
+    return [s for s in Student.query.filter(Student.id.in_(ids)).order_by(Student.name).all() if s.status == "Active"]
+
+
+@bp.route("/pay-fees", methods=["GET", "POST"])
+def pay_fees():
+    form = PayFeesLookupForm()
+    ip = request.remote_addr or "unknown"
+    not_found = False
+    if form.validate_on_submit():
+        if form.website.data:                       # spam trap: pretend nothing was found
+            not_found = True
+        elif _lookup_blocked(ip):
+            flash("Too many tries. Please wait half an hour, or contact us on WhatsApp.", "error")
+        else:
+            found = online_fees.find_students(form.student_name.data, form.phone.data)
+            if found:
+                session["payfees"] = {"ids": [s.id for s in found], "at": utcnow().isoformat()}
+                return redirect(url_for("public.pay_fees_choose"))
+            db.session.add(PayLookupAttempt(ip=ip))
+            db.session.commit()
+            not_found = True
+    return render_template("public/pay_fees.html", form=form, not_found=not_found,
+                           enabled=payments.payments_enabled())
+
+
+@bp.route("/pay-fees/choose")
+def pay_fees_choose():
+    students = _session_students()
+    if not students:
+        flash("Please enter the student's name and phone number again.", "warning")
+        return redirect(url_for("public.pay_fees"))
+    rows = [(s, online_fees.payable_items(s)) for s in students]
+    return render_template("public/pay_fees_choose.html", rows=rows, enabled=payments.payments_enabled())
+
+
+@bp.route("/pay-fees/start", methods=["POST"])
+def pay_fees_start():
+    from ..forms import DeleteForm      # empty form: checks the security token like every other form
+    if not DeleteForm().validate_on_submit():
+        abort(400)
+    students = {s.id: s for s in _session_students()}
+    sid = request.form.get("student", type=int)
+    if sid not in students:
+        flash("Please enter the student's name and phone number again.", "warning")
+        return redirect(url_for("public.pay_fees"))
+    if not payments.payments_enabled():
+        flash("Online payment is not available right now. Please contact us.", "error")
+        return redirect(url_for("public.pay_fees_choose"))
+    wanted = (request.form.get("enrolment", type=int), request.form.get("kind", ""), request.form.get("month", ""))
+    for item in online_fees.payable_items(students[sid]):     # recomputed here: nothing is taken from the browser
+        key = (item["enrolment"].id, item["kind"], item["month"].isoformat() if item["month"] else "")
+        if key == wanted:
+            pr = online_fees.checkout(students[sid], item)
+            return redirect(url_for("public.pay", token=pr.token))
+    flash("That fee has already been paid or has changed. Please choose again.", "warning")
+    return redirect(url_for("public.pay_fees_choose"))

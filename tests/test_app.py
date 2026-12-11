@@ -1266,3 +1266,131 @@ def test_online_course_cannot_be_saved_as_monthly_fee(admin_client):
     assert "online classes are paid 4 at a time" in r.data.decode() and FeePayment.query.count() == 0
     admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, month="", amount="2000"))
     assert db.session.get(type(en), en.id).online_balance()[0] == 4
+
+
+
+# ---------------------------------------------------------------- Pay Fees on the website (Razorpay TEST mode)
+
+def _find(client, name="Example Kid", phone="98470 12345", **over):
+    data = {"student_name": name, "phone": phone, "website": ""}
+    data.update(over)
+    return client.post("/pay-fees", data=data)
+
+
+def _start(client, s, item_enrolment, kind, month=""):
+    return client.post("/pay-fees/start", data={"csrf_token": "", "student": s.id, "enrolment": item_enrolment.id,
+                                                "kind": kind, "month": month})
+
+
+def test_pay_fees_page_in_menu_and_sitemap(client):
+    home = client.get("/").data.decode()
+    assert 'href="/pay-fees"' in home and "Pay Fees" in home
+    page = client.get("/pay-fees").data.decode()
+    assert "TEST MODE" in page and "Find my fees" in page
+    assert "/pay-fees" in client.get("/sitemap.xml").data.decode()
+
+
+def test_parent_pays_monthly_fee_on_website(admin_client, client, fake_razorpay):
+    from app.models import FeePayment, PaymentRequest
+    joined = _past(3)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    admin_client.post("/admin/logout")
+    r = _find(client, name="  example   KID ", phone="+91 98470 12345")      # spacing, case and +91 do not matter
+    assert r.status_code == 302 and r.headers["Location"].endswith("/pay-fees/choose")
+    choose = client.get("/pay-fees/choose").data.decode()
+    month = date.today().replace(day=1)
+    assert "Example Kid" in choose and f"Guitar: {month.strftime('%B %Y')} fee" in choose and "Pay ₹700" in choose
+    r = _start(client, s, en, "Monthly fee", month.isoformat())
+    pr = PaymentRequest.query.one()
+    assert r.headers["Location"].endswith(f"/pay/{pr.token}") and pr.amount_paise == 70000
+    assert "Example Kid" not in pr.purpose                                    # child's name not sent to Razorpay
+    client.post(f"/pay/{pr.token}/order")
+    client.post(f"/pay/{pr.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_W1",
+                                                 "razorpay_signature": _sign("order_TEST1", "pay_W1")})
+    fp = FeePayment.query.one()
+    assert fp.kind == "Monthly fee" and fp.month == month and fp.amount_paise == 70000
+    assert fp.method == "Razorpay (test)" and fp.reference == "pay_W1" and fp.student_id == s.id
+    assert fp.receipt_no in client.get(f"/pay/{pr.token}/result").data.decode()
+    # this month is now paid: next offer is next month (paid in advance)
+    nxt = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+    assert f"Guitar: {nxt.strftime('%B %Y')} fee" in client.get("/pay-fees/choose").data.decode()
+    # verifying again does not make a second receipt
+    client.post(f"/pay/{pr.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_W1",
+                                                 "razorpay_signature": _sign("order_TEST1", "pay_W1")})
+    assert FeePayment.query.count() == 1
+
+
+def test_parent_pays_4_online_classes(admin_client, client, fake_razorpay):
+    from app.models import Enrolment, PaymentRequest
+    s, en = _join(admin_client, "Violin", "Individual", "Online (outside India)", _past(1))
+    admin_client.post("/admin/logout")
+    _find(client)
+    choose = client.get("/pay-fees/choose").data.decode()
+    assert "Violin: next 4 online classes" in choose and "Pay ₹4,000" in choose and "No paid classes left" in choose
+    _start(client, s, en, "Online classes (4)")
+    pr = PaymentRequest.query.one()
+    client.post(f"/pay/{pr.token}/order")
+    client.post(f"/pay/{pr.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_W2",
+                                                 "razorpay_signature": _sign("order_TEST1", "pay_W2")})
+    assert db.session.get(Enrolment, en.id).online_balance() == (4, 0, 4)
+    assert "4 paid classes left" in client.get("/pay-fees/choose").data.decode()
+
+
+def test_pay_fees_amount_never_from_browser(admin_client, client, fake_razorpay):
+    from app.models import PaymentRequest
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", _past(3))
+    other, oen = _join(admin_client, "Guitar", "Group", "At the institute", _past(3), name="Other Kid")
+    admin_client.post("/admin/logout")
+    _find(client)
+    month = date.today().replace(day=1).isoformat()
+    client.post("/pay-fees/start", data={"student": s.id, "enrolment": en.id, "kind": "Monthly fee",
+                                         "month": month, "amount": "1"})      # extra amount field is ignored
+    assert PaymentRequest.query.one().amount_paise == 70000
+    r = _start(client, other, oen, "Monthly fee", month)                     # not the student that was found
+    assert r.headers["Location"].endswith("/pay-fees") and PaymentRequest.query.count() == 1
+    r = _start(client, s, en, "Admission fee")                                # admission is not offered online
+    assert PaymentRequest.query.count() == 1
+
+
+def test_pay_fees_wrong_details_and_limits(admin_client, client, app):
+    from app.models import PaymentRequest
+    _join(admin_client, "Guitar", "Group", "At the institute", _past(3))
+    admin_client.post("/admin/logout")
+    assert "could not find a student" in _find(client, phone="90000 00000").data.decode()
+    assert "could not find a student" in _find(client, name="Someone Else").data.decode()
+    assert "could not find a student" in _find(client, name="Exam").data.decode()     # part of a name is not enough
+    assert client.get("/pay-fees/choose").status_code == 302                  # nothing found: no access
+    assert "could not find" in _find(client, website="http://spam").data.decode()   # spam trap
+    first_name_only = app.test_client()
+    assert _find(first_name_only, name="example").status_code == 302          # first name alone is enough
+    from app import online_fees
+    for _ in range(online_fees.MAX_LOOKUPS):
+        _find(client, name="Wrong Name")
+    assert "Too many tries" in _find(client).data.decode()                    # even correct details are paused
+    assert PaymentRequest.query.count() == 0
+
+
+def test_left_students_cannot_pay_online(admin_client, client):
+    joined = _past(3)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    d = _student_data(name="Example Kid", course=course_id("Guitar"), joined_on=joined.isoformat(), status="Left",
+                      left_on=joined.isoformat())
+    admin_client.post(f"/admin/students/{s.id}/edit", data=d)
+    admin_client.post("/admin/logout")
+    assert "could not find a student" in _find(client).data.decode()
+
+
+def test_admin_sees_website_payment_and_receipt(admin_client, client, fake_razorpay):
+    from app.models import FeePayment, PaymentRequest
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", _past(3))
+    _find(client)
+    _start(client, s, en, "Monthly fee", date.today().replace(day=1).isoformat())
+    pr = PaymentRequest.query.one()
+    client.post(f"/pay/{pr.token}/order")
+    client.post(f"/pay/{pr.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_W3",
+                                                 "razorpay_signature": _sign("order_TEST1", "pay_W3")})
+    fp = FeePayment.query.one()
+    page = admin_client.get(f"/admin/payments/{pr.id}").data.decode()
+    assert "Pay Fees page" in page and fp.receipt_no in page
+    assert "TEST MODE" in admin_client.get(f"/admin/fees/{fp.id}").data.decode()
+    assert "₹0" in admin_client.get("/admin/").data.decode().split("Fees recorded this month")[0][-200:]   # test money not counted

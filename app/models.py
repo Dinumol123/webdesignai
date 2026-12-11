@@ -260,6 +260,7 @@ ONLINE_PACK_CLASSES = 4   # owner, 11 Dec 2026: online students pay in advance f
 ONLINE_PACK_KIND = "Online classes (4)"
 FEE_KINDS = ["Monthly fee", ONLINE_PACK_KIND, "Admission fee", "Other"]
 FEE_METHODS = ["Cash", "UPI", "Bank transfer", "Other"]
+ONLINE_METHOD_TEST = "Razorpay (test)"     # paid by the parent on the website, Razorpay TEST mode
 
 
 class FeePayment(TimestampMixin, db.Model):
@@ -312,3 +313,33 @@ class ClassHeld(TimestampMixin, db.Model):
     held_on = db.Column(db.Date, nullable=False)
 
     enrolment = db.relationship("Enrolment", back_populates="classes_held")
+
+
+
+# ---------------------------------------------------------------- Pay Fees on the website (Razorpay TEST mode)
+
+class FeeCheckout(TimestampMixin, db.Model):
+    """Links a website payment (PaymentRequest) to the student fee it pays for.
+    When the payment is verified as Paid, a FeePayment receipt is created once."""
+    __tablename__ = "fee_checkouts"
+    id = db.Column(db.Integer, primary_key=True)
+    payment_request_id = db.Column(db.Integer, db.ForeignKey("payment_requests.id", ondelete="CASCADE"),
+                                   unique=True, nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey("students.id", ondelete="SET NULL"), nullable=True, index=True)
+    enrolment_id = db.Column(db.Integer, db.ForeignKey("enrolments.id", ondelete="SET NULL"), nullable=True, index=True)
+    kind = db.Column(db.String(20), nullable=False)
+    month = db.Column(db.Date, nullable=True)
+    fee_payment_id = db.Column(db.Integer, db.ForeignKey("fee_payments.id", ondelete="SET NULL"), nullable=True)
+
+    payment_request = db.relationship("PaymentRequest")
+    student = db.relationship("Student")
+    enrolment = db.relationship("Enrolment")
+    fee_payment = db.relationship("FeePayment")
+
+
+class PayLookupAttempt(db.Model):
+    """Failed "find my fees" lookups per IP, to stop people guessing names and numbers."""
+    __tablename__ = "pay_lookup_attempts"
+    id = db.Column(db.Integer, primary_key=True)
+    ip = db.Column(db.String(64), index=True, nullable=False)
+    attempted_at = db.Column(db.DateTime, default=utcnow, index=True, nullable=False)

@@ -11,6 +11,7 @@
         <h1 class="pay-title">Payment successful</h1>
         <p>Thank you! We have received ₹{{ "{:,.2f}".format(pr.amount_rupees) }} for <strong>{{ pr.purpose }}</strong>.</p>
         <p class="pay-ref">Payment reference: <code>{{ pr.razorpay_payment_id }}</code></p>
+        {% if receipt %}<p>Your receipt number is <strong>{{ receipt.receipt_no }}</strong>. We have recorded this payment.</p>{% endif %}
         <p class="pay-note">Please keep this reference. You can show it to us if you have any questions.</p>
       {% elif pr.status == 'Failed' %}
         <div class="pay-icon err">!</div>

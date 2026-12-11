@@ -62,6 +62,7 @@
 | Change a fee (e.g. new Guitar group fee) | **🧾 Fees** → **Fee rates** | Change the number → **Save fee rates**. Old receipts do not change. The website's "Starting price" is changed separately under **🎹 Courses**. |
 | An online student pays for 4 classes | **🎓 Students** → name → **＋ Record payment** | It opens on **Online classes (4)** with ₹2,000 (India) or ₹4,000 (outside India) suggested → **Use** → **Save and make receipt** |
 | An online class is finished | Student's page → **✓ Class done today**, or **🧾 Fees** → **Online classes** (choose the date) → **✓ Class done** | After 4 classes the student appears in **Not paid yet**. Tapped by mistake? **Undo last class**. |
+| A parent pays on the website (Pay Fees) | Nothing to do | The receipt appears in **🧾 Fees** by itself (method "Razorpay (test)") and in **💳 Payments**. In TEST MODE no real money moves: cancel those receipts after testing. Parents need the student's name and the phone number you saved for them. |
 | See who has not paid this month | **🧾 Fees** → **Not paid yet** | Click **Record payment** when they pay, or **💬 Remind** to send a polite WhatsApp reminder |
 | I typed a receipt wrongly | Open the receipt → **Cancel this receipt** (give a reason) | Then record the payment again correctly. Receipts are never deleted. |
 | Add the logo or main photo | **⚙️ Website Settings** → Photos | Choose the file → **Save Photos** |

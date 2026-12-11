@@ -141,6 +141,17 @@ class FeeCancelForm(FlaskForm):
         DataRequired("Please give a short reason."), Length(max=300)])
 
 
+class PayFeesLookupForm(FlaskForm):
+    """Public 'Pay Fees' page: find the student's fees with details we already have."""
+    student_name = StringField("Student's name", validators=[
+        DataRequired("Please enter the student's name."), Length(max=120)])
+    phone = StringField("Phone number you gave us", validators=[
+        DataRequired("Please enter the phone number you gave us."),
+        Regexp(r"^\+?[0-9\s\-]{8,20}$", message="Please enter a valid phone number (digits only, you may start with +)."),
+    ])
+    website = StringField("Leave this empty")  # spam trap, hidden from people
+
+
 class DataRequestForm(FlaskForm):
     """Public 'Request data deletion' form (DPDP Act right to erasure)."""
     phone = StringField("Phone / WhatsApp number you used", validators=[

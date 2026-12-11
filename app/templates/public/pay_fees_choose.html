@@ -1,0 +1,45 @@
+{% extends "public/base.html" %}
+{% block title %}Choose a fee to pay | {{ site.institution_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Choose a fee to pay</h1>
+    <p>Pay one fee at a time. You will see the amount again before you pay.</p>
+  </div>
+</div>
+<section class="alt">
+  <div class="wrap legal">
+    <div class="test-banner" role="note"><strong>TEST MODE</strong> – no real money is taken. Use Razorpay test cards or test UPI only.</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% for s, items in rows %}
+    <div class="enquiry-card fee-choose">
+      <h2 style="margin-top:0">{{ s.name }}</h2>
+      {% if items %}
+      <ul class="fee-items">
+        {% for it in items %}
+        <li>
+          <div><strong>{{ it.label }}</strong>{% if it.note %}<div class="fee-note">{{ it.note }}</div>{% endif %}</div>
+          <form method="post" action="{{ url_for('public.pay_fees_start') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="student" value="{{ s.id }}">
+            <input type="hidden" name="enrolment" value="{{ it.enrolment.id }}">
+            <input type="hidden" name="kind" value="{{ it.kind }}">
+            <input type="hidden" name="month" value="{{ it.month.isoformat() if it.month else '' }}">
+            <button class="btn btn-primary" type="submit"{% if not enabled %} disabled{% endif %}>Pay ₹{{ "{:,.0f}".format(it.amount) if it.amount == it.amount|int else "{:,.2f}".format(it.amount) }}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Nothing to pay online right now. Thank you! If you think this is wrong, please <a href="{{ wa('Hello, I have a question about my fees.') }}" target="_blank" rel="noopener">contact us</a>.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if not enabled %}<div class="pay-msg warn">Online payment is not available right now. Please contact us on <a href="{{ wa() }}" target="_blank" rel="noopener">WhatsApp</a> or call <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a>.</div>{% endif %}
+    <p class="legal-meta">Amount different from what you expected? Please <a href="{{ wa('Hello, I have a question about my fees.') }}" target="_blank" rel="noopener">contact us</a> before paying.</p>
+  </div>
+</section>
+{% endblock %}

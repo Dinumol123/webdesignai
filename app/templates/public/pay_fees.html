@@ -1,0 +1,46 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import form_field %}
+{% block title %}Pay Fees Online | {{ site.institution_name }}{% endblock %}
+{% block description %}Pay your {{ site.institution_name }} fees online by UPI, card or net banking.{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Pay Fees Online</h1>
+    <p>Pay your monthly fee, or the next 4 online classes, by UPI, card or net banking.</p>
+  </div>
+</div>
+
+<section class="alt" id="pay">
+  <div class="wrap legal">
+    <div class="test-banner" role="note"><strong>TEST MODE</strong> – online payment is being tested. No real money is taken. Please pay your fees as usual for now.</div>
+    <h2>How it works</h2>
+    <ol class="steps-list">
+      <li>Type the <strong>student's name</strong> and the <strong>phone number you gave us</strong> when the student joined.</li>
+      <li>Choose the fee you want to pay. The amount is shown before you pay.</li>
+      <li>Pay securely through <strong>Razorpay</strong>. You get a payment reference straight away, and we record the payment.</li>
+    </ol>
+
+    <div class="enquiry-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% if not_found %}
+      <div class="flash warning" role="alert">We could not find a student with that name and phone number. Please check the spelling and use the number you gave us when the student joined, or <a href="{{ wa('Hello, I would like to pay my fees online but the Pay Fees page could not find my details.') }}" target="_blank" rel="noopener">contact us on WhatsApp</a>.</div>
+      {% endif %}
+      <form method="post" action="{{ url_for('public.pay_fees') }}#pay" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="hp" aria-hidden="true">{{ form.website.label() }}{{ form.website(tabindex="-1", autocomplete="off") }}</div>
+        <div class="form-grid">
+          {{ form_field(form.student_name, True) }}
+          {{ form_field(form.phone, True, "tel") }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Find my fees</button>
+          <span style="color:var(--muted);font-size:14px;">We use these details only to find the fees to pay.</span>
+        </div>
+      </form>
+    </div>
+    <p class="legal-meta">New student? Fees are paid at the institute when you join. Online class fees: <a href="{{ wa('Hello, I would like to know about online classes and fees.') }}" target="_blank" rel="noopener">contact us</a>. See our <a href="{{ url_for('public.refund') }}">Refund &amp; Cancellation Policy</a>.</p>
+  </div>
+</section>
+{% endblock %}

@@ -12,6 +12,7 @@
   {% endif %}
 </div>
 
+{% if p.method == 'Razorpay (test)' %}<div class="flash test no-print">🧪 Paid on the website in <strong>Razorpay TEST MODE</strong>: no real money was received. Cancel this receipt when you finish testing.</div>{% endif %}
 <div class="card receipt{% if p.cancelled %} is-cancelled{% endif %}">
   {% if p.cancelled %}<div class="receipt-stamp">CANCELLED</div>{% endif %}
   <div class="receipt-head">

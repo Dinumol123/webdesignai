@@ -16,7 +16,7 @@ from .. import payments
 from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, ONLINE_PACK_CLASSES,
                       ONLINE_PACK_KIND, PAYMENT_STATUSES, ClassHeld,
                       STUDENT_STATUSES, Achievement, Admin, Course, DataRequest, Enquiry, Enrolment, Event,
-                      FeePayment, FeeRate, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
+                      FeeCheckout, FeePayment, FeeRate, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
 from .. import fees as fee_rules
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
@@ -153,7 +153,8 @@ def dashboard():
         "pending": Achievement.query.filter(Achievement.pending_note != "").count(),
         "students": Student.query.filter_by(status="Active").count(),
         "fees_month": (db.session.query(func.coalesce(func.sum(FeePayment.amount_paise), 0))
-                       .filter(FeePayment.cancelled.is_(False), FeePayment.paid_on >= today.replace(day=1),
+                       .filter(FeePayment.cancelled.is_(False), FeePayment.method != "Razorpay (test)",
+                        FeePayment.paid_on >= today.replace(day=1),
                                FeePayment.paid_on <= today).scalar()) / 100,
     }
     latest = Enquiry.query.order_by(Enquiry.created_at.desc()).limit(5).all()
@@ -519,7 +520,8 @@ def payment_detail(id):
         return redirect(url_for("admin.payment_detail", id=pr.id))
     link = url_for("public.pay", token=pr.token, _external=True)
     return render_template("admin/payment_detail.html", pr=pr, form=form, link=link,
-                           problem=payments.setup_problem())
+                           problem=payments.setup_problem(),
+                           checkout=FeeCheckout.query.filter_by(payment_request_id=pr.id).first())
 
 
 @bp.route("/payments/<int:id>/cancel", methods=["POST"])
@@ -557,7 +559,10 @@ def payment_check(id):
             pr.last_error = ""
         pr.payment_method = (p.get("method") or "")[:30]
         db.session.commit()
-        flash("Razorpay confirms this payment was received.", "success")
+        from .. import online_fees
+        fp = online_fees.record_fee(pr)
+        flash("Razorpay confirms this payment was received."
+              + (f" Fee receipt {fp.receipt_no} is in Fees." if fp else ""), "success")
     elif authorized:
         flash("Razorpay shows the payment as authorised but not yet captured. Capture it in the Razorpay test dashboard.", "warning")
     elif items:
@@ -579,6 +584,7 @@ def payment_delete(id):
         flash("Paid payments are kept for your records and cannot be deleted.", "error")
         return redirect(url_for("admin.payment_detail", id=pr.id))
     if DeleteForm().validate_on_submit():
+        FeeCheckout.query.filter_by(payment_request_id=pr.id).delete()
         db.session.delete(pr)
         db.session.commit()
         flash("Payment request deleted.", "success")
@@ -635,6 +641,8 @@ def data_request_complete(id):
     removed_pays = [p for p in pays if p.status != "Paid"]
     for e in enquiries:
         Student.query.filter_by(enquiry_id=e.id).update({"enquiry_id": None})
+    for p in removed_pays:
+        FeeCheckout.query.filter_by(payment_request_id=p.id).delete()
     for obj in enquiries + removed_pays:
         db.session.delete(obj)
     dr.status = "Completed"
@@ -823,6 +831,7 @@ def student_delete_course(id, eid):
         abort(404)
     if DeleteForm().validate_on_submit():
         FeePayment.query.filter_by(enrolment_id=en.id).update({"enrolment_id": None})   # fee records are kept
+        FeeCheckout.query.filter_by(enrolment_id=en.id).update({"enrolment_id": None})
         db.session.delete(en)
         db.session.commit()
         flash("Course removed from this student (use this only for mistakes).", "success")
@@ -838,6 +847,9 @@ def student_delete(id):
         if en_ids:
             FeePayment.query.filter(FeePayment.enrolment_id.in_(en_ids)).update({"enrolment_id": None}, synchronize_session=False)
         FeePayment.query.filter_by(student_id=s.id).update({"student_id": None})
+        FeeCheckout.query.filter_by(student_id=s.id).update({"student_id": None})
+        if en_ids:
+            FeeCheckout.query.filter(FeeCheckout.enrolment_id.in_(en_ids)).update({"enrolment_id": None}, synchronize_session=False)
         db.session.delete(s)
         db.session.commit()
         flash("Student deleted. Their fee receipts are kept for your accounts.", "success")
