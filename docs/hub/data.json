@@ -1,38 +1,38 @@
 {
-  "updated": "2026-12-10",
-  "summary": "Website and admin panel built and tested (48 checks passing). New: draft Privacy Policy (DPDP Act 2023) and Terms pages. Next: read the legal pages and answer the open questions; create your Google Business Profile.",
+  "updated": "2026-12-11",
+  "summary": "Website and admin panel built and tested (65 checks passing). Razorpay payments now work in TEST MODE (no real money). Next: try a test payment from the admin panel; create your Google Business Profile; answer the legal-page questions.",
   "environments": {
     "development": {
       "server": "running",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
-      "checked": "2026-12-10"
+      "checked": "2026-12-11"
     },
     "production": {
       "status": "not live",
       "url": "",
-      "checked": "2026-12-10"
+      "checked": "2026-12-11"
     }
   },
   "tests": {
-    "passed": 48,
+    "passed": 65,
     "failed": 0,
-    "run": "2026-12-10"
+    "run": "2026-12-11"
   },
   "version_control": {
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
+      "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)",
+      "2026-12-10 Update project hub: legal pages",
       "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)",
       "2026-12-10 Update project hub: local SEO and Google Business Profile",
       "2026-12-10 Local SEO and Google Business Profile link-up",
       "2026-12-09 Update project hub: Google Map",
       "2026-12-09 Google Map on Contact page and footer",
       "2026-12-09 Update project hub: WhatsApp enquiry buttons",
-      "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'",
-      "2026-12-09 Update project hub: Git set up",
-      "2026-12-09 Fix production merge check to recognise Development",
-      "2026-12-09 Keep Unix line endings for protection hooks"
+      "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Razorpay online payments added in TEST MODE only: payment links, Pay page, security check, Paid/Failed records"
+    },
     {
       "date": "2026-12-10",
       "text": "Draft Privacy Policy (India DPDP Act 2023) and Terms & Conditions added, linked in the footer and the enquiry form"
@@ -622,7 +626,7 @@
       "s": "plan",
       "p": 10,
       "who": "You",
-      "d": "Business PAN, bank account and identity check (KYC). Keys go to Claude safely, never in chat."
+      "d": "Your Razorpay TEST account and test keys are set up. Business KYC (PAN, bank account) is only needed later for real payments."
     },
     {
       "id": "pay-policies",
@@ -630,31 +634,31 @@
       "s": "plan",
       "p": 10,
       "who": "You + Claude",
-      "d": "Needed by Razorpay. Privacy Policy and Terms are already drafted; a Refund and Cancellation Policy still needs your fee and refund rules."
+      "d": "Privacy Policy and Terms now cover online payments. A Refund and Cancellation Policy still needs your rules before real payments."
     },
     {
       "id": "pay-checkout",
-      "t": "Pay Now page and button",
-      "s": "plan",
+      "t": "Payment links and Pay page",
+      "s": "test",
       "p": 10,
       "who": "Claude",
-      "d": "Amount worked out by the website, never typed by the parent; UPI, cards, net banking."
+      "d": "In the admin panel you create a payment request (you type the amount), send the link on WhatsApp, and the parent pays in Razorpay's window. TEST MODE only."
     },
     {
       "id": "pay-verify",
       "t": "Payment check on the server",
-      "s": "plan",
+      "s": "test",
       "p": 10,
       "who": "Claude",
-      "d": "Confirms with Razorpay that money really arrived before marking it paid."
+      "d": "The website checks Razorpay's security signature before marking a payment Paid. Fake or mismatched payments are marked Failed."
     },
     {
       "id": "pay-records",
       "t": "Payment records in admin panel",
-      "s": "plan",
+      "s": "test",
       "p": 10,
       "who": "Claude",
-      "d": "Who paid, how much, when, reference number, failed payments."
+      "d": "Payments screen: Pending, Paid, Failed, Cancelled, total received, Check with Razorpay, cancel and delete (paid ones are kept)."
     },
     {
       "id": "pay-receipts",
@@ -667,10 +671,10 @@
     {
       "id": "pay-test",
       "t": "Test with fake money",
-      "s": "plan",
+      "s": "test",
       "p": 10,
       "who": "You + Claude",
-      "d": "Razorpay test mode: every case tried without real money."
+      "d": "Please try a test payment: one success (test card or success@razorpay) and one failure (failure@razorpay). No real money."
     },
     {
       "id": "pay-live",
@@ -759,6 +763,14 @@
       "p": 8,
       "who": "You",
       "d": "Before going live, ask an Indian advocate to review the Privacy Policy and Terms."
+    },
+    {
+      "id": "pay-test-keys",
+      "t": "Razorpay test keys connected",
+      "s": "done",
+      "p": 10,
+      "who": "Claude",
+      "d": "Your test keys are in the private settings file (never saved to Git). Razorpay accepted them and created a Rs 1 practice order."
     }
   ],
   "inputs": [
