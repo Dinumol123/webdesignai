@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Phase 9 is complete: students, fee record book, suggested fees, and online classes paid 4 at a time with \"Class done\" counting (106 checks passing). Next: try it with a practice student; decide whether unused online classes are refunded.",
+  "summary": "Phase 9 built and partly tried by you: student register and \"Class done\" work fine (106 checks passing). Next: try recording a payment (yellow suggestion box), then plan going live.",
   "environments": {
     "development": {
       "server": "running",
@@ -23,6 +23,7 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Update project hub: online classes paid 4 at a time",
       "2026-12-11 Online classes: paid in advance for 4 classes, with \"Class done\" counting",
       "2026-12-11 Notes: owner's new rule, online fees paid in advance for 4 classes (awaiting confirmation)",
       "2026-12-11 Update project hub: Phase 9 complete",
@@ -31,8 +32,7 @@
       "2026-12-11 Notes: owner's answer on fee levels (awaiting confirmation)",
       "2026-12-11 Update project hub: fee record book and fee answers",
       "2026-12-11 Phase 9B part 1: fee record book (owner types amounts)",
-      "2026-12-11 Update project hub: Phase 9A student register",
-      "2026-12-11 Phase 9A: student register (admin only, no fees)"
+      "2026-12-11 Update project hub: Phase 9A student register"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "You tried the student register and \"Class done\": works fine"
+    },
     {
       "date": "2026-12-11",
       "text": "Online classes: paid before class, 4 at a time; tap \"Class done\" after each class; reminders after 4 classes"
@@ -619,10 +623,10 @@
     {
       "id": "student-register",
       "t": "Student register (Phase 9A)",
-      "s": "test",
+      "s": "done",
       "p": 9,
       "who": "You",
-      "d": "Built: list your students and their courses in the admin panel (🎓 Students). Please try adding one."
+      "d": "You tried it on 11 Dec 2026: works fine."
     },
     {
       "id": "option-b",
@@ -638,7 +642,7 @@
       "s": "test",
       "p": 9,
       "who": "You",
-      "d": "Built: online students pay for 4 classes before class; tap \"Class done\" after each class; after 4 they show in Not paid yet. Please try it."
+      "d": "\"Class done\" tried by you on 11 Dec 2026. Still to try: recording a 4-class payment (₹2,000 / ₹4,000)."
     },
     {
       "id": "receipts",
