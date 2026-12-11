@@ -803,3 +803,12 @@ def test_refund_policy_page_and_footer_links(client):
     assert 'href="/refund-policy"' in client.get("/terms").data.decode()
     assert 'href="/delete-my-data"' in client.get("/privacy-policy").data.decode()
     assert "<loc>http://localhost/refund-policy</loc>" in client.get("/sitemap.xml").data.decode()
+
+
+def test_refund_policy_has_owner_answers(client):
+    body = client.get("/refund-policy").data.decode()
+    assert "admission fee is <strong>not refundable</strong>" in body
+    assert "<strong>fee for that month is not refunded</strong>" in body
+    assert "<strong>make-up class</strong>" in body and "<strong>substitute class</strong>" in body
+    assert "<strong>tell us before</strong> the student stops attending" in body
+    assert "days' notice" not in body and "days notice" not in body      # no invented notice period
