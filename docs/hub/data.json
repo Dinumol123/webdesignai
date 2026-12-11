@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Website and admin panel built and tested (92 checks passing), including a student register and fee record book. Fee table is now complete. Next: say \"yes\" to the four worked fee examples so the website can suggest amounts.",
+  "summary": "Phase 9 is complete: student register, fee record book with receipts, and suggested fee amounts from your fee table (102 checks passing). Next: try it with a practice student, then plan going live (domain and hosting).",
   "environments": {
     "development": {
       "server": "running",
@@ -15,24 +15,24 @@
     }
   },
   "tests": {
-    "passed": 92,
+    "passed": 102,
     "failed": 0,
-    "failing": []
+    "run": "2026-12-11"
   },
   "version_control": {
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Phase 9B part 2: suggested fee amounts from the owner's fee rates",
+      "2026-12-11 Fees: online classes inside India Rs 500 per class; fee table complete",
+      "2026-12-11 Notes: owner's answer on fee levels (awaiting confirmation)",
+      "2026-12-11 Update project hub: fee record book and fee answers",
       "2026-12-11 Phase 9B part 1: fee record book (owner types amounts)",
       "2026-12-11 Update project hub: Phase 9A student register",
       "2026-12-11 Phase 9A: student register (admin only, no fees)",
       "2026-12-11 Update project hub: refund rules round 2",
       "2026-12-11 Refund policy: breaks, advance fees and processing fee",
-      "2026-12-11 Update project hub: refund rules",
-      "2026-12-11 Refund policy: owner's refund and cancellation rules",
-      "2026-12-11 Update project hub: data deletion and refund policy",
-      "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
-      "2026-12-11 Update project hub: Razorpay test mode"
+      "2026-12-11 Update project hub: refund rules"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Phase 9 complete: Record payment now suggests the usual fee; fee rates editable under Fees → Fee rates"
+    },
     {
       "date": "2026-12-11",
       "text": "Fee table completed: online classes inside India ₹500 per class; beginner and advanced pay the same"
@@ -185,7 +189,7 @@
     {
       "id": 9,
       "name": "Future: students and fees",
-      "d": "Student register and fee record book built; automatic fee amounts wait for the rest of the fee table"
+      "d": "Complete: student register, fee record book and suggested fee amounts (please try them)"
     },
     {
       "id": 10,
@@ -618,11 +622,11 @@
     },
     {
       "id": "option-b",
-      "t": "Automatic fee amounts (9B part 2)",
-      "s": "wait",
+      "t": "Suggested fee amounts",
+      "s": "test",
       "p": 9,
       "who": "You",
-      "d": "All fee amounts received. Waiting for your \"yes\" to four worked examples, then the website can suggest amounts."
+      "d": "Built: Record payment suggests the usual fee from your fee rates (🧾 Fees → Fee rates). Please try it."
     },
     {
       "id": "receipts",
@@ -635,10 +639,10 @@
     {
       "id": "pay-fee-rules",
       "t": "Confirm fee rules for payments",
-      "s": "plan",
+      "s": "done",
       "p": 10,
       "who": "You",
-      "d": "Fee table complete: Group ₹700/₹700/₹500/₹600, Individual ₹1,200, online India ₹500 per class, overseas ₹1,000 per class. Waiting for your \"yes\" to the worked examples."
+      "d": "Fee table and five worked examples confirmed on 11 Dec 2026."
     },
     {
       "id": "pay-items",
