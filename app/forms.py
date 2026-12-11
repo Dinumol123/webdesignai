@@ -1,8 +1,8 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField
-from wtforms import (BooleanField, DateField, IntegerField, PasswordField, SelectField,
-                     StringField, TextAreaField)
-from wtforms.validators import (DataRequired, Email, EqualTo, Length, NumberRange, Optional,
+from wtforms import (BooleanField, DateField, DecimalField, IntegerField, PasswordField,
+                     SelectField, StringField, TextAreaField)
+from wtforms.validators import (DataRequired, Email, EqualTo, InputRequired, Length, NumberRange, Optional,
                                 Regexp)
 
 from .models import ENQUIRY_STATUSES
@@ -123,6 +123,25 @@ class SiteImagesForm(FlaskForm):
     remove_logo = BooleanField("Remove logo (show the round 'M' instead)")
     hero = FileField("Main photo on the Home page", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP.")])
     remove_hero = BooleanField("Remove main photo")
+
+
+class PaymentRequestForm(FlaskForm):
+    payer_name = StringField("Payer's name", validators=[DataRequired("Please enter the payer's name."), Length(max=120)])
+    phone = StringField("Payer's phone / WhatsApp", validators=[
+        DataRequired("Please enter a phone number."),
+        Regexp(r"^\+?[0-9\s\-]{8,20}$", message="Please enter a valid phone number (digits only, you may start with +)."),
+    ])
+    email = StringField("Payer's email (optional)", validators=[Optional(), Email("Please enter a valid email address."), Length(max=160)])
+    purpose = StringField("What is this payment for?", validators=[DataRequired("Please say what the payment is for."), Length(max=160)])
+    amount = DecimalField("Amount (₹)", places=2, validators=[
+        InputRequired("Please enter the amount."),
+        NumberRange(min=1, max=100000, message="Enter an amount from ₹1 to ₹1,00,000."),
+    ])
+    admin_notes = TextAreaField("Your notes (private)", validators=[Optional(), Length(max=2000)])
+
+
+class PaymentNotesForm(FlaskForm):
+    admin_notes = TextAreaField("Your notes (private)", validators=[Optional(), Length(max=2000)])
 
 
 class DeleteForm(FlaskForm):

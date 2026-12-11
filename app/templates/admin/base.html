@@ -22,6 +22,7 @@
       {% set links = [('dashboard','admin.dashboard','🏠 Dashboard'),('enquiries','admin.enquiries','📩 Enquiries'),
                       ('courses','admin.courses','🎹 Courses'),('achievements','admin.achievements','🏆 Achievements'),
                       ('events','admin.events','📅 Events'),('photos','admin.gallery','🖼️ Photos'),
+                      ('payments','admin.payment_list','💳 Payments'),
                       ('settings','admin.settings','⚙️ Website Settings')] %}
       {% for key, ep, label in links %}
       <a href="{{ url_for(ep) }}" class="{{ 'active' if section == key }}">{{ label }}{% if key == 'enquiries' and new_enquiries %}<span class="badge" title="New enquiries">{{ new_enquiries }}</span>{% endif %}</a>

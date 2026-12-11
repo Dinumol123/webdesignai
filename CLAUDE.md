@@ -17,6 +17,7 @@ Read `docs/PRD.md` for the full product requirements. This file covers how to wo
 4. **Never invent facts** (fees, awards, counts, years, timings, "closed on Sunday", etc.). Unknowns stay as TBC placeholders.
 5. Official name: **Mewije Music Academy**. Colours: Purple & Gold (`#4b2a7b`, `#331c57`, `#d4a531`). English only.
 6. Fee rules in PRD §6.5 are **recorded only**. Do not implement fee calculations until the owner confirms the full rules with worked examples.
+7. **Razorpay stays in TEST MODE.** Never add, request or configure live keys (`rzp_live_`), never remove the test-key check in `app/payments.py`, and never enable real payments, unless the owner explicitly approves going live (after go-live, confirmed fee rules and a Refund & Cancellation policy). Never print or commit the key secret.
 
 ## Commands (Windows PowerShell, from the project root)
 ```powershell
@@ -41,6 +42,7 @@ Read `docs/PRD.md` for the full product requirements. This file covers how to wo
 - Templates: `templates/public/base.html` (header, footer, SVG icon sprite, JSON-LD) + `_macros.html`; `templates/admin/base.html` + `_form.html` (import macros **`with context`** so `delete_form` is available).
 - Every page gets `site` (the settings dict), `wa(text)`, `maps_place_url` and `business_schema()` from a context processor.
 - Local SEO: `/sitemap.xml` and `/robots.txt` (public blueprint) use the request's domain; `BEHIND_PROXY=true` in `.env` enables ProxyFix on the live host so links are `https://`. Admin pages send `X-Robots-Tag: noindex`. Owner's Google Business Profile guide: `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`.
+- **Payments (Razorpay, TEST MODE ONLY):** `app/payments.py` (stdlib only: create order, list order payments, HMAC signature check; `payments_enabled()` is true only for `rzp_test_` keys), model `PaymentRequest` (`payment_requests` table), public routes `/pay/<token>` (+ `/order`, `/verify`, `/failed`, `/result`), admin `/admin/payments`, `static/js/pay.js`. Keys `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in `.env`; `TestConfig` uses fake keys and tests monkeypatch the API (tests never call Razorpay). PRD §18.1 FR-PAY.
 - Static: `static/css/style.css` (public), `static/css/admin.css`, `static/js/main.js` (mobile menu, gallery filter, lightbox).
 - `website/` is the **superseded** static V1.0. Do not edit it; it is kept for reference only.
 

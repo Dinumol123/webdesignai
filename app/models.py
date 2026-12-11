@@ -125,3 +125,37 @@ class Enquiry(TimestampMixin, db.Model):
     admin_notes = db.Column(db.Text, default="")
 
     course = db.relationship("Course")
+
+
+PAYMENT_STATUSES = ["Pending", "Paid", "Failed", "Cancelled"]
+
+
+class PaymentRequest(TimestampMixin, db.Model):
+    """A payment link the owner creates for one payer (Razorpay TEST mode).
+    The owner types the amount; the website never calculates fees."""
+    __tablename__ = "payment_requests"
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(64), unique=True, nullable=False, index=True)  # secret part of the link
+    payer_name = db.Column(db.String(120), nullable=False)
+    phone = db.Column(db.String(30), nullable=False)
+    email = db.Column(db.String(160), default="")
+    purpose = db.Column(db.String(160), nullable=False)     # e.g. "Keyboard – January fee"
+    amount_paise = db.Column(db.Integer, nullable=False)    # ₹1 = 100 paise
+    status = db.Column(db.String(20), default="Pending", nullable=False, index=True)
+    test_mode = db.Column(db.Boolean, default=True, nullable=False)
+    razorpay_order_id = db.Column(db.String(64), default="", index=True)
+    razorpay_payment_id = db.Column(db.String(64), default="")
+    razorpay_signature = db.Column(db.String(128), default="")
+    payment_method = db.Column(db.String(30), default="")   # card / upi / netbanking ... (from Razorpay)
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+    last_error = db.Column(db.String(300), default="")
+    paid_at = db.Column(db.DateTime, nullable=True)
+    admin_notes = db.Column(db.Text, default="")
+
+    @property
+    def amount_rupees(self):
+        return self.amount_paise / 100
+
+    @property
+    def can_pay(self):
+        return self.status in ("Pending", "Failed")

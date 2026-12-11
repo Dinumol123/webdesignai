@@ -53,6 +53,7 @@
 | Change phone or Home page text | **⚙️ Website Settings** | Change the text → **Save Settings** |
 | Change opening days or hours | **⚙️ Website Settings** → Address, opening hours and map | Tick the open days, choose the opening and closing time → **Save Settings**. Change them on Google too. |
 | Connect your Google Business Profile | **⚙️ Website Settings** → Google Business Profile | Paste your profile link and review link → **Save Settings** (see `docs/GOOGLE_BUSINESS_PROFILE_GUIDE.md`, Step 6) |
+| Ask a parent to pay online (TEST MODE) | **💳 Payments** → New Payment Request | Type the payer, what it is for and the amount → **Create Payment Link** → **Send on WhatsApp**. The status changes to Paid or Failed by itself. If a parent says they paid but it still shows Pending, click **Check with Razorpay**. |
 | Add the logo or main photo | **⚙️ Website Settings** → Photos | Choose the file → **Save Photos** |
 
 ### Enquiry status meaning

@@ -8,9 +8,11 @@ from sqlalchemy import func, or_
 from ..extensions import db
 from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm,
                      EnquiryUpdateForm, EventForm, FirstSetupForm, GalleryEditForm,
-                     GalleryUploadForm, LoginForm, SiteImagesForm)
-from ..models import (ENQUIRY_STATUSES, Achievement, Admin, Course, Enquiry, Event, GalleryItem,
-                      LoginAttempt, utcnow)
+                     GalleryUploadForm, LoginForm, PaymentNotesForm, PaymentRequestForm,
+                     SiteImagesForm)
+from .. import payments
+from ..models import (ENQUIRY_STATUSES, PAYMENT_STATUSES, Achievement, Admin, Course, Enquiry, Event,
+                      GalleryItem, LoginAttempt, PaymentRequest, utcnow)
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
 
@@ -457,3 +459,113 @@ def settings():
     values.update(submitted)  # keep what was typed if something needs fixing
     return render_template("admin/settings.html", groups=SETTING_FIELDS, values=values,
                            images_form=images_form, errors=errors, days=DAYS)
+
+
+# ------------------------------------------------------------------ payments (Razorpay TEST mode)
+
+@bp.route("/payments")
+def payment_list():
+    status = request.args.get("status", "")
+    q = PaymentRequest.query
+    if status in PAYMENT_STATUSES:
+        q = q.filter_by(status=status)
+    items = q.order_by(PaymentRequest.created_at.desc()).all()
+    paid_total = db.session.query(func.coalesce(func.sum(PaymentRequest.amount_paise), 0)).filter_by(status="Paid").scalar()
+    return render_template("admin/payments.html", items=items, status=status, statuses=PAYMENT_STATUSES,
+                           paid_total=paid_total / 100, problem=payments.setup_problem())
+
+
+@bp.route("/payments/new", methods=["GET", "POST"])
+def payment_new():
+    form = PaymentRequestForm()
+    if form.validate_on_submit():
+        import secrets
+        pr = PaymentRequest(
+            token=secrets.token_urlsafe(18),
+            payer_name=form.payer_name.data.strip(), phone=form.phone.data.strip(),
+            email=(form.email.data or "").strip(), purpose=form.purpose.data.strip(),
+            amount_paise=int(round(form.amount.data * 100)), admin_notes=form.admin_notes.data or "",
+            test_mode=True,
+        )
+        db.session.add(pr)
+        db.session.commit()
+        flash("Payment request created. Send the link to the payer.", "success")
+        return redirect(url_for("admin.payment_detail", id=pr.id))
+    return render_template("admin/payment_form.html", form=form, problem=payments.setup_problem())
+
+
+@bp.route("/payments/<int:id>", methods=["GET", "POST"])
+def payment_detail(id):
+    pr = db.get_or_404(PaymentRequest, id)
+    form = PaymentNotesForm(obj=pr)
+    if form.validate_on_submit():
+        pr.admin_notes = form.admin_notes.data or ""
+        db.session.commit()
+        flash("Notes saved.", "success")
+        return redirect(url_for("admin.payment_detail", id=pr.id))
+    link = url_for("public.pay", token=pr.token, _external=True)
+    return render_template("admin/payment_detail.html", pr=pr, form=form, link=link,
+                           problem=payments.setup_problem())
+
+
+@bp.route("/payments/<int:id>/cancel", methods=["POST"])
+def payment_cancel(id):
+    pr = db.get_or_404(PaymentRequest, id)
+    if DeleteForm().validate_on_submit() and pr.status in ("Pending", "Failed"):
+        pr.status = "Cancelled"
+        db.session.commit()
+        flash("Payment link cancelled. The payer can no longer pay with it.", "success")
+    return redirect(url_for("admin.payment_detail", id=pr.id))
+
+
+@bp.route("/payments/<int:id>/check", methods=["POST"])
+def payment_check(id):
+    """Ask Razorpay directly - useful if the payer closed the page before it finished."""
+    pr = db.get_or_404(PaymentRequest, id)
+    if not DeleteForm().validate_on_submit():
+        abort(400)
+    if not pr.razorpay_order_id:
+        flash("The payer has not started paying yet, so there is nothing to check.", "warning")
+        return redirect(url_for("admin.payment_detail", id=pr.id))
+    try:
+        items = payments.order_payments(pr.razorpay_order_id)
+    except payments.PaymentError as err:
+        flash(str(err), "error")
+        return redirect(url_for("admin.payment_detail", id=pr.id))
+    captured = [p for p in items if p.get("status") == "captured" and p.get("amount") == pr.amount_paise]
+    authorized = [p for p in items if p.get("status") == "authorized"]
+    if captured:
+        p = captured[0]
+        if pr.status != "Paid":
+            pr.status = "Paid"
+            pr.razorpay_payment_id = p.get("id", "")[:64]
+            pr.paid_at = utcnow()
+            pr.last_error = ""
+        pr.payment_method = (p.get("method") or "")[:30]
+        db.session.commit()
+        flash("Razorpay confirms this payment was received.", "success")
+    elif authorized:
+        flash("Razorpay shows the payment as authorised but not yet captured. Capture it in the Razorpay test dashboard.", "warning")
+    elif items:
+        last = items[0]
+        if pr.status == "Pending":
+            pr.status = "Failed"
+            pr.last_error = (last.get("error_description") or "The payment did not go through.")[:300]
+            db.session.commit()
+        flash(f"Razorpay has {len(items)} attempt(s) for this link, none successful.", "warning")
+    else:
+        flash("Razorpay has no payment for this link yet.", "warning")
+    return redirect(url_for("admin.payment_detail", id=pr.id))
+
+
+@bp.route("/payments/<int:id>/delete", methods=["POST"])
+def payment_delete(id):
+    pr = db.get_or_404(PaymentRequest, id)
+    if pr.status == "Paid":
+        flash("Paid payments are kept for your records and cannot be deleted.", "error")
+        return redirect(url_for("admin.payment_detail", id=pr.id))
+    if DeleteForm().validate_on_submit():
+        db.session.delete(pr)
+        db.session.commit()
+        flash("Payment request deleted.", "success")
+    return redirect(url_for("admin.payment_list"))

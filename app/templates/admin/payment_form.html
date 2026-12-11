@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'payments' %}
+{% block title %}New Payment Request{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.payment_list') }}">← All payments</a></p>
+<h1>New Payment Request <span class="status status-Test" style="vertical-align:middle">TEST MODE</span></h1>
+<p class="sub">Fill this in, then send the payment link to the payer on WhatsApp.</p>
+{% include "admin/_payments_problem.html" %}
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.payer_name, help="Usually the parent's name.") }}
+    {{ field(form.phone, help="The link will be sent to this WhatsApp number.") }}
+    {{ field(form.email, help="Optional. Razorpay can send a receipt to it.") }}
+    {{ field(form.amount, help="Type the exact amount. e.g. 700") }}
+    {{ field(form.purpose, cls="full", help="Shown to the payer. e.g. 'Keyboard – January 2027 fee'. Do not write the child's name here.") }}
+    {{ field(form.admin_notes, cls="full", help="Only you can see these notes.") }}
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Create Payment Link</button></div>
+</form>
+{% endblock %}

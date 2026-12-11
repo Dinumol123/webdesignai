@@ -512,3 +512,200 @@ def test_enquiry_not_saved_without_consent_tick(client, app):
 def test_legal_pages_in_sitemap(client):
     xml = client.get("/sitemap.xml").data.decode()
     assert "<loc>http://localhost/privacy-policy</loc>" in xml and "<loc>http://localhost/terms</loc>" in xml
+
+
+# ---------------------------------------------------------------- Razorpay (TEST mode only)
+
+import hashlib  # noqa: E402
+import hmac  # noqa: E402
+
+import pytest  # noqa: E402
+
+from app import payments  # noqa: E402
+from app.models import PaymentRequest  # noqa: E402
+
+FAKE_SECRET = "fake_test_secret"   # TestConfig's fake key secret (never the real one)
+
+
+def _sign(order_id, payment_id, secret=FAKE_SECRET):
+    return hmac.new(secret.encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
+
+
+def _make_request(admin_client, **over):
+    data = {"payer_name": "Test Parent", "phone": "98470 12345", "email": "", "purpose": "Keyboard – test fee",
+            "amount": "700", "admin_notes": ""}
+    data.update(over)
+    r = admin_client.post("/admin/payments/new", data=data)
+    assert r.status_code == 302, r.data.decode()[:500]
+    return PaymentRequest.query.order_by(PaymentRequest.id.desc()).first()
+
+
+@pytest.fixture
+def fake_razorpay(monkeypatch):
+    """Pretend to be Razorpay: records calls, never touches the network."""
+    calls = {"orders": 0}
+
+    def create_order(amount_paise, receipt, notes=None):
+        calls["orders"] += 1
+        calls["last"] = (amount_paise, receipt, notes)
+        return {"id": f"order_TEST{calls['orders']}", "amount": amount_paise, "currency": "INR"}
+
+    monkeypatch.setattr(payments, "create_order", create_order)
+    return calls
+
+
+def test_only_test_keys_enable_payments(app):
+    assert payments.payments_enabled() and payments.setup_problem() is None
+    app.config["RAZORPAY_KEY_ID"] = "rzp_live_ABCDEF123456"
+    assert not payments.payments_enabled()
+    assert "LIVE" in payments.setup_problem()
+    with pytest.raises(payments.PaymentError):
+        payments.create_order(70000, "x")              # live key: refused before any network call
+    app.config["RAZORPAY_KEY_ID"] = ""
+    app.config["RAZORPAY_KEY_SECRET"] = ""
+    assert not payments.payments_enabled() and "not set" in payments.setup_problem()
+
+
+def test_signature_check(app):
+    assert payments.signature_is_valid("order_1", "pay_1", _sign("order_1", "pay_1"))
+    assert not payments.signature_is_valid("order_1", "pay_1", _sign("order_1", "pay_2"))
+    assert not payments.signature_is_valid("order_1", "pay_1", _sign("order_1", "pay_1", "other-secret"))
+    assert not payments.signature_is_valid("order_1", "pay_1", "")
+
+
+def test_admin_creates_payment_request(admin_client):
+    pr = _make_request(admin_client, amount="700.50")
+    assert pr.amount_paise == 70050 and pr.status == "Pending" and pr.test_mode and len(pr.token) >= 20
+    page = admin_client.get(f"/admin/payments/{pr.id}").data.decode()
+    assert f"/pay/{pr.token}" in page and "Send on WhatsApp" in page and "TEST" in page
+    assert "Test Parent" in admin_client.get("/admin/payments").data.decode()
+
+
+def test_payment_request_validation(admin_client):
+    r = admin_client.post("/admin/payments/new", data={"payer_name": "", "phone": "abc", "purpose": "", "amount": "0"})
+    body = r.data.decode()
+    assert r.status_code == 200 and "Enter an amount from ₹1" in body and "valid phone number" in body
+    assert PaymentRequest.query.count() == 0
+
+
+def test_payments_admin_needs_login(client):
+    assert client.get("/admin/payments").status_code == 302
+    assert client.get("/admin/payments/new").status_code == 302
+
+
+def test_pay_page_is_test_mode_and_never_shows_secret(admin_client, client, app):
+    pr = _make_request(admin_client)
+    body = client.get(f"/pay/{pr.token}").data.decode()
+    assert "TEST MODE" in body and "₹700.00" in body and 'id="pay-btn"' in body
+    assert "checkout.razorpay.com/v1/checkout.js" in body
+    assert FAKE_SECRET not in body and app.config["RAZORPAY_KEY_SECRET"] not in body
+    assert '<meta name="robots" content="noindex, nofollow">' in body
+    assert client.get("/pay/not-a-real-token").status_code == 404
+
+
+def test_order_created_once_with_amount_from_database(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client, amount="700")
+    r = client.post(f"/pay/{pr.token}/order", json={"amount": 1})   # browser cannot change the amount
+    data = r.get_json()
+    assert r.status_code == 200 and data["order_id"] == "order_TEST1" and data["amount"] == 70000
+    assert data["key"].startswith("rzp_test_") and "secret" not in str(data).lower()
+    assert fake_razorpay["last"][0] == 70000 and fake_razorpay["last"][2] == {"payment_request": str(pr.id)}
+    client.post(f"/pay/{pr.token}/order")
+    assert fake_razorpay["orders"] == 1                       # retry reuses the same order
+
+
+def test_order_with_wrong_amount_is_rejected(admin_client, client, monkeypatch):
+    pr = _make_request(admin_client, amount="700")
+    monkeypatch.setattr(payments, "create_order", lambda *a, **k: {"id": "order_X", "amount": 100})
+    r = client.post(f"/pay/{pr.token}/order")
+    assert r.status_code == 502 and db.session.get(PaymentRequest, pr.id).razorpay_order_id == ""
+
+
+def test_successful_payment_is_verified_and_saved(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client)
+    client.post(f"/pay/{pr.token}/order")
+    r = client.post(f"/pay/{pr.token}/verify", json={
+        "razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_TEST1",
+        "razorpay_signature": _sign("order_TEST1", "pay_TEST1")})
+    assert r.status_code == 200 and r.get_json()["ok"] is True
+    pr = db.session.get(PaymentRequest, pr.id)
+    assert pr.status == "Paid" and pr.razorpay_payment_id == "pay_TEST1" and pr.paid_at is not None
+    result = client.get(f"/pay/{pr.token}/result").data.decode()
+    assert "Payment successful" in result and "pay_TEST1" in result
+    assert "already been received" in client.get(f"/pay/{pr.token}").data.decode()
+    assert client.post(f"/pay/{pr.token}/order").status_code == 409      # cannot pay twice
+    client.post(f"/pay/{pr.token}/failed", json={"description": "late failure"})
+    assert db.session.get(PaymentRequest, pr.id).status == "Paid"        # never downgraded
+
+
+def test_forged_or_mismatched_payment_is_not_marked_paid(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client)
+    client.post(f"/pay/{pr.token}/order")
+    r = client.post(f"/pay/{pr.token}/verify", json={
+        "razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_FAKE", "razorpay_signature": "0" * 64})
+    assert r.status_code == 400
+    pr = db.session.get(PaymentRequest, pr.id)
+    assert pr.status == "Failed" and pr.razorpay_payment_id == "" and "could not be verified" in pr.last_error
+    # a genuine signature for a DIFFERENT order must not count either
+    r = client.post(f"/pay/{pr.token}/verify", json={
+        "razorpay_order_id": "order_OTHER", "razorpay_payment_id": "pay_2",
+        "razorpay_signature": _sign("order_OTHER", "pay_2")})
+    assert r.status_code == 400 and db.session.get(PaymentRequest, pr.id).status == "Failed"
+
+
+def test_failed_payment_is_recorded_and_can_be_retried(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client)
+    client.post(f"/pay/{pr.token}/order")
+    r = client.post(f"/pay/{pr.token}/failed", json={
+        "code": "BAD_REQUEST_ERROR", "description": "<script>alert(1)</script> Payment declined"})
+    assert r.get_json()["redirect"] == f"/pay/{pr.token}/result"
+    pr = db.session.get(PaymentRequest, pr.id)
+    assert pr.status == "Failed" and pr.attempts == 1 and "BAD_REQUEST_ERROR" in pr.last_error
+    result = client.get(f"/pay/{pr.token}/result").data.decode()
+    assert "Payment not completed" in result and "Try again" in result
+    assert "<script>alert(1)</script>" not in result                      # shown safely
+    assert 'id="pay-btn"' in client.get(f"/pay/{pr.token}").data.decode() # retry allowed
+
+
+def test_cancelled_link_cannot_be_paid(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client)
+    admin_client.post(f"/admin/payments/{pr.id}/cancel")
+    assert db.session.get(PaymentRequest, pr.id).status == "Cancelled"
+    assert client.post(f"/pay/{pr.token}/order").status_code == 409
+    assert "cancelled" in client.get(f"/pay/{pr.token}").data.decode()
+
+
+def test_admin_check_with_razorpay_marks_paid(admin_client, client, fake_razorpay, monkeypatch):
+    pr = _make_request(admin_client)
+    client.post(f"/pay/{pr.token}/order")
+    monkeypatch.setattr(payments, "order_payments", lambda oid: [
+        {"id": "pay_LATE1", "status": "captured", "amount": 70000, "method": "upi"}])
+    admin_client.post(f"/admin/payments/{pr.id}/check")
+    pr = db.session.get(PaymentRequest, pr.id)
+    assert pr.status == "Paid" and pr.razorpay_payment_id == "pay_LATE1" and pr.payment_method == "upi"
+
+
+def test_paid_payment_cannot_be_deleted(admin_client, client, fake_razorpay):
+    pr = _make_request(admin_client)
+    client.post(f"/pay/{pr.token}/order")
+    client.post(f"/pay/{pr.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_1",
+                                                 "razorpay_signature": _sign("order_TEST1", "pay_1")})
+    admin_client.post(f"/admin/payments/{pr.id}/delete")
+    assert db.session.get(PaymentRequest, pr.id) is not None
+    pending = _make_request(admin_client)
+    admin_client.post(f"/admin/payments/{pending.id}/delete")
+    assert db.session.get(PaymentRequest, pending.id) is None
+
+
+def test_payment_pages_hidden_from_google(client):
+    text = client.get("/robots.txt").data.decode()
+    assert "Disallow: /pay/" in text
+    assert "/pay/" not in client.get("/sitemap.xml").data.decode()
+
+
+def test_legal_pages_cover_online_payments(client):
+    privacy = client.get("/privacy-policy").data.decode()
+    assert "Razorpay" in privacy and "never see or store your full card number" in privacy
+    assert "razorpay.com/privacy" in privacy
+    terms = client.get("/terms").data.decode()
+    assert "Paying online" in terms and "TEST MODE" in terms and "Payment successful" in terms

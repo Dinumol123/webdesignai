@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% set section = 'payments' %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="head-row">
+  <div>
+    <h1>Payments <span class="status status-Test" style="vertical-align:middle">TEST MODE</span></h1>
+    <p class="sub">Create a payment link for a parent, send it on WhatsApp, and see here when it is paid. You type the amount; the website does not calculate fees.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('admin.payment_new') }}">＋ New Payment Request</a></div>
+</div>
+{% include "admin/_payments_problem.html" %}
+<div class="flash test">🧪 <strong>Test mode only.</strong> No real money moves. Pay with Razorpay test cards or test UPI (see the help box on each payment).</div>
+
+<div class="actions" style="margin-bottom:14px;">
+  <a class="btn btn-sm {{ 'btn-primary' if not status else 'btn-light' }}" href="{{ url_for('admin.payment_list') }}">All</a>
+  {% for s in statuses %}<a class="btn btn-sm {{ 'btn-primary' if status == s else 'btn-light' }}" href="{{ url_for('admin.payment_list', status=s) }}">{{ s }}</a>{% endfor %}
+</div>
+<p class="muted" style="margin-bottom:10px;">Total received (test): <strong>₹{{ "{:,.2f}".format(paid_total) }}</strong></p>
+
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Payer</th><th>For</th><th>Amount</th><th>Status</th></tr>
+  {% for p in items %}
+  <tr>
+    <td>{{ (p.created_at|ist).strftime('%d %b %Y') }}<div class="muted">{{ (p.created_at|ist).strftime('%I:%M %p') }}</div></td>
+    <td><a href="{{ url_for('admin.payment_detail', id=p.id) }}"><strong>{{ p.payer_name }}</strong></a><div class="muted">{{ p.phone }}</div></td>
+    <td>{{ p.purpose }}</td>
+    <td>₹{{ "{:,.2f}".format(p.amount_rupees) }}</td>
+    <td><span class="status status-{{ p.status }}">{{ p.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card empty">No payment requests yet. Click <strong>New Payment Request</strong> to create one.</div>
+{% endif %}
+{% endblock %}

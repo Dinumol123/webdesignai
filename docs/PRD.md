@@ -656,8 +656,25 @@ webdesignai/
 | Optional | Attendance, progress and exam records; parent view | Not discussed; needs a discovery interview |
 | Optional | Malayalam version | Owner chose English only |
 
-### 18.1 Phase 10 – Online payments (Razorpay) — planned, not started
-**Prerequisites:** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); ideally Option B (student and fee tracking) so payments link to students and dues.
+### 18.1 Phase 10 – Online payments (Razorpay) — **started 11 Dec 2026, TEST MODE ONLY**
+**Prerequisites for LIVE payments (not done):** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); Refund & Cancellation policy; owner's explicit approval to switch to live keys. Ideally Option B (student and fee tracking) so payments link to students and dues.
+
+**Built (test mode, 11 Dec 2026, on the owner's request):**
+
+| ID | Requirement |
+|---|---|
+| FR-PAY01 | **Test mode only.** Keys from `.env` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`). Payments are enabled only if the key id starts with `rzp_test_`; a live key or a missing key switches payments off with a plain message in the admin panel. There is no setting that enables live mode. Every payment record has `test_mode = True`. |
+| FR-PAY02 | **Payment requests** (admin → 💳 Payments): the owner enters payer name, phone, optional email, purpose and **the amount (typed by the owner, ₹1–₹1,00,000)**. No fee calculation (FEE rules stay recorded only). A private link `/pay/<random token>` is created, with Copy, Open and **Send on WhatsApp** buttons. |
+| FR-PAY03 | **Order:** when the payer clicks Pay, the server creates one Razorpay order (`INR`, amount **from the database**, receipt `MMA-<id>`, notes contain only the request id, no personal data) and reuses it for retries. The order amount returned by Razorpay must match. |
+| FR-PAY04 | **Checkout:** Razorpay Checkout (`checkout.js`) opens with the order id, public key id, purpose and prefilled name/phone/email. The secret key never reaches the browser. |
+| FR-PAY05 | **Verification:** the server checks HMAC-SHA256(`order_id|payment_id`, secret) with a constant-time compare **and** that the order id matches the stored one. Only then → status **Paid** (payment id, signature, paid time saved). Otherwise → **Failed** ("could not be verified"), never Paid. |
+| FR-PAY06 | **Failure:** Razorpay's `payment.failed` event is reported to the server → status **Failed**, attempts +1, reason saved (shown escaped). The payer can retry. Closing the window changes nothing. |
+| FR-PAY07 | **Result page** `/pay/<token>/result`: success with payment reference, or failure with "Try again". Paid links cannot be paid again; a Paid status is never downgraded. |
+| FR-PAY08 | **Admin:** list with status filter (Pending, Paid, Failed, Cancelled) and total received; detail with notes, **Check with Razorpay** (reads the order's payments from the API; marks Paid only for a captured payment of the right amount), **Cancel link**, and **Delete** (not allowed for Paid). |
+| FR-PAY09 | Payment pages are `noindex` and blocked in `robots.txt`; CSRF on every POST; uses only the Python standard library (no new package). |
+| FR-PAY10 | Privacy Policy and Terms describe online payments and Razorpay; Terms show "TEST MODE" and Refunds as TBC. |
+
+**Not built yet:** webhooks (need the live website address), receipts/invoices, refunds from the admin panel, live mode.
 
 | Step | Who | Requirement |
 |---|---|---|
@@ -668,7 +685,7 @@ webdesignai/
 | Policy pages | Owner + Claude | Terms, Privacy, Refund/Cancellation and Contact pages on the live site (required by Razorpay for activation) |
 | Checkout | Claude | Server creates the Razorpay order with an amount **calculated on the server** (never trusted from the browser); Razorpay Checkout (UPI, cards, net banking) |
 | Verification | Claude | Server verifies the payment signature; webhook signature verified if webhooks are used; failed, cancelled and duplicate callbacks handled safely |
-| Records | Claude | `payments` table (order id, payment id, amount, currency, status, verified_at, link to enquiry/student); admin list with filters |
+| Records | Claude | ✅ test mode: `payment_requests` table (see FR-PAY). Originally planned: `payments` table (order id, payment id, amount, currency, status, verified_at, link to enquiry/student); admin list with filters |
 | Receipts | Claude | Receipt for each verified payment |
 | Test mode | Owner + Claude | All success, failure and cancel cases in Razorpay test mode |
 | Go live | Owner + Claude | Switch to live keys only after tests pass |
@@ -726,6 +743,7 @@ webdesignai/
 | 9 Dec 2026 | Google Map on the Contact page and in every page's footer, with marker, zoom and Get Directions, at the owner's saved location. The pasted embed code was not used because it pins a different business ("MIT Linux Training Institute") |
 | 10 Dec 2026 | **Local SEO + Google Business Profile link-up:** address and opening hours stored in parts (one source for website and Google); full business structured data; sitemap/robots; profile and review links via Settings. The owner creates and verifies the profile; no Google API is used |
 | 10 Dec 2026 | **Legal pages (drafts):** Privacy Policy aligned with the DPDP Act 2023 and Terms & Conditions under Indian law, linked in the footer and from the enquiry consent box (which now includes the parent/guardian declaration). Pending owner approval and advocate review; TBC items listed in §17 |
+| 11 Dec 2026 | **Razorpay in TEST MODE only** (owner request): owner-created payment links with an owner-typed amount, server-side order, signature verification, Paid/Failed/Cancelled records. Live mode impossible without a code change and the owner's approval; fee rules still not calculated |
 
 ---
 

@@ -332,3 +332,26 @@ footer address { font-style: normal; }
   .legal-table { font-size: 14px; }
   .legal-table th, .legal-table td { padding: 8px; }
 }
+
+/* ---------- Payment pages (Razorpay TEST mode) ---------- */
+.pay-card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+.pay-card.center { text-align: center; }
+.test-banner { background: #fff1c2; border: 1px dashed var(--accent); color: #6b4e00; border-radius: 10px; padding: 10px 14px; margin-bottom: 20px; font-size: 14px; text-align: center; }
+.pay-summary { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin-bottom: 22px; }
+.pay-summary dt { color: var(--muted); }
+.pay-summary dd { font-weight: 600; text-align: right; }
+.pay-amount { font-size: 24px; color: var(--primary); }
+.pay-btn { width: 100%; justify-content: center; font-size: 17px; padding: 14px; }
+.pay-btn:disabled { opacity: .7; cursor: wait; }
+.pay-note, .pay-help { color: var(--muted); font-size: 14px; margin-top: 14px; }
+.pay-msg { border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 15px; }
+.pay-msg.ok { background: #e5f6ea; color: #1d6b35; }
+.pay-msg.warn { background: #fff6dd; color: #6b4e00; }
+.pay-msg.err { background: #fde8e8; color: #8a1c1c; }
+.pay-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 6px auto 12px; font-size: 32px; font-weight: 700; color: #fff; }
+.pay-icon.ok { background: #1f9d55; }
+.pay-icon.err { background: #c0392b; }
+.pay-title { color: var(--primary); font-size: 28px; margin-bottom: 10px; }
+.pay-ref code { background: var(--soft); padding: 2px 8px; border-radius: 6px; }
+@media (max-width: 560px) { .pay-card { padding: 20px; } .pay-summary dd { text-align: left; } .pay-summary { grid-template-columns: 1fr; gap: 2px; } .pay-summary dd { margin-bottom: 8px; } }
+.legal h3 { color: var(--primary-dark); font-size: 19px; margin: 22px 0 10px; }

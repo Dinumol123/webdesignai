@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field, delete_button with context %}
+{% set section = 'payments' %}
+{% block title %}Payment – {{ pr.payer_name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.payment_list') }}">← All payments</a></p>
+<div class="head-row">
+  <div>
+    <h1>₹{{ "{:,.2f}".format(pr.amount_rupees) }} <span class="status status-{{ pr.status }}" style="vertical-align:middle">{{ pr.status }}</span> <span class="status status-Test" style="vertical-align:middle">TEST</span></h1>
+    <p class="muted">{{ pr.purpose }} · created {{ (pr.created_at|ist).strftime('%d %b %Y, %I:%M %p') }}</p>
+  </div>
+</div>
+{% include "admin/_payments_problem.html" %}
+
+<div class="two-col">
+  <div class="card">
+    <h2>Payment link</h2>
+    {% if pr.can_pay %}
+    <p class="muted" style="margin-bottom:8px;">Send this link to the payer. Anyone with the link can pay, so only share it with them.</p>
+    <input type="text" id="pay-link" value="{{ link }}" readonly onclick="this.select()" style="width:100%;margin-bottom:10px;">
+    {% set wa_msg = "Hello " ~ pr.payer_name ~ ", here is the payment link from " ~ site.institution_name ~ " for " ~ pr.purpose ~ " (₹" ~ "{:,.2f}".format(pr.amount_rupees) ~ "): " ~ link %}
+    <div class="actions">
+      <a class="btn btn-wa" href="https://wa.me/{{ pr.phone | wa_phone }}?text={{ wa_msg | urlencode }}" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+      <button class="btn btn-light" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('pay-link').value); this.textContent='✓ Copied';">📋 Copy link</button>
+      <a class="btn btn-light" href="{{ link }}" target="_blank" rel="noopener">👀 Open payment page</a>
+    </div>
+    {% elif pr.status == 'Paid' %}
+    <div class="flash success">✅ Paid on {{ (pr.paid_at|ist).strftime('%d %b %Y, %I:%M %p') }}.</div>
+    {% else %}
+    <p>This link is cancelled. The payer can no longer use it.</p>
+    {% endif %}
+
+    <h2 style="margin-top:22px;">Details</h2>
+    <dl class="detail">
+      <dt>Payer</dt><dd>{{ pr.payer_name }}</dd>
+      <dt>Phone</dt><dd><a href="tel:{{ pr.phone }}">{{ pr.phone }}</a></dd>
+      <dt>Email</dt><dd>{{ pr.email or '–' }}</dd>
+      <dt>For</dt><dd>{{ pr.purpose }}</dd>
+      <dt>Amount</dt><dd>₹{{ "{:,.2f}".format(pr.amount_rupees) }}</dd>
+      <dt>Status</dt><dd>{{ pr.status }}{% if pr.attempts %} ({{ pr.attempts }} failed attempt{{ 's' if pr.attempts != 1 }}){% endif %}</dd>
+      {% if pr.last_error and pr.status != 'Paid' %}<dt>Last problem</dt><dd>{{ pr.last_error }}</dd>{% endif %}
+      <dt>Razorpay order</dt><dd><code>{{ pr.razorpay_order_id or '– (payer has not started)' }}</code></dd>
+      <dt>Razorpay payment</dt><dd><code>{{ pr.razorpay_payment_id or '–' }}</code>{% if pr.payment_method %} · {{ pr.payment_method }}{% endif %}</dd>
+    </dl>
+    {% if pr.razorpay_order_id and pr.status != 'Paid' %}
+    <form method="post" action="{{ url_for('admin.payment_check', id=pr.id) }}" style="margin-top:12px;">
+      {{ delete_form.hidden_tag() }}
+      <button class="btn btn-light" type="submit">🔄 Check with Razorpay</button>
+      <p class="muted">Use this if the parent says they paid but the status has not changed.</p>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Your notes</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.admin_notes) }}
+      <div class="form-foot"><button class="btn btn-primary" type="submit">Save</button></div>
+    </form>
+
+    <div class="flash test" style="margin-top:20px;">
+      <strong>🧪 How to test a payment</strong><br>
+      Open the payment page and click Pay. In Razorpay's window use a <strong>test card</strong> from Razorpay's
+      <a href="https://razorpay.com/docs/payments/payments/test-card-details/" target="_blank" rel="noopener">test card list</a>
+      (any future expiry date, any CVV), or test UPI <code>success@razorpay</code> / <code>failure@razorpay</code>.
+    </div>
+
+    {% if pr.can_pay %}
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 14px;">
+    <form method="post" action="{{ url_for('admin.payment_cancel', id=pr.id) }}" onsubmit="return confirm('Cancel this payment link? The payer will not be able to pay with it.');">
+      {{ delete_form.hidden_tag() }}
+      <button class="btn btn-light" type="submit">🚫 Cancel this link</button>
+    </form>
+    {% endif %}
+    {% if pr.status != 'Paid' %}
+    <p class="muted" style="margin:14px 0 8px;">Delete only test or mistaken requests. Paid payments are always kept.</p>
+    {{ delete_button(url_for('admin.payment_delete', id=pr.id), 'this payment request') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

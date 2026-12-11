@@ -41,6 +41,12 @@ class Config:
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     # On hosting behind a proxy (most Python hosts): true, so links Google sees use https://
     BEHIND_PROXY = _bool("BEHIND_PROXY", False)
+
+    # Razorpay - TEST MODE ONLY. Keys come from .env. A live key (rzp_live_...)
+    # is refused by app/payments.py, so real money can never be taken.
+    RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+    RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+    RAZORPAY_API = "https://api.razorpay.com/v1"
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 8  # 8 hours
 
     # Login protection
@@ -55,3 +61,7 @@ class TestConfig(Config):
     SECRET_KEY = "test-secret"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     WTF_CSRF_ENABLED = False
+    # Fake keys: tests never use the real .env keys and never contact Razorpay.
+    RAZORPAY_KEY_ID = "rzp_test_FAKEKEY000001"
+    RAZORPAY_KEY_SECRET = "fake_test_secret"
+    RAZORPAY_API = "https://razorpay.invalid/v1"

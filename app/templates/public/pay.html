@@ -1,0 +1,49 @@
+{% extends "public/base.html" %}
+{% block title %}Pay {{ site.institution_name }}{% endblock %}
+{% block description %}Secure payment to {{ site.institution_name }}.{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Payment</h1>
+    <p>Secure payment to {{ site.institution_name }} through Razorpay.</p>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="pay-card">
+      <div class="test-banner" role="note"><strong>TEST MODE</strong> – no real money is taken. Use Razorpay test cards or test UPI only.</div>
+
+      <dl class="pay-summary">
+        <dt>Paying to</dt><dd>{{ site.institution_name }}</dd>
+        <dt>For</dt><dd>{{ pr.purpose }}</dd>
+        <dt>Amount</dt><dd class="pay-amount">₹{{ "{:,.2f}".format(pr.amount_rupees) }}</dd>
+      </dl>
+
+      {% if pr.status == 'Paid' %}
+        <div class="pay-msg ok">✅ This payment has already been received. Thank you!</div>
+      {% elif pr.status == 'Cancelled' %}
+        <div class="pay-msg warn">This payment link has been cancelled. Please contact us if you need a new one.</div>
+      {% elif not enabled %}
+        <div class="pay-msg warn">Online payment is not available right now. Please contact us on <a href="{{ wa() }}" target="_blank" rel="noopener">WhatsApp</a> or call <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a>.</div>
+      {% else %}
+        {% if pr.status == 'Failed' %}<div class="pay-msg warn">Your last attempt did not go through. You can try again below.</div>{% endif %}
+        <div id="pay-error" class="pay-msg err" role="alert" hidden></div>
+        <button id="pay-btn" class="btn btn-primary pay-btn" type="button"
+          data-order-url="{{ url_for('public.pay_order', token=pr.token) }}"
+          data-verify-url="{{ url_for('public.pay_verify', token=pr.token) }}"
+          data-failed-url="{{ url_for('public.pay_failed', token=pr.token) }}"
+          data-csrf="{{ csrf_token() }}"
+          data-color="#4b2a7b">Pay ₹{{ "{:,.2f}".format(pr.amount_rupees) }}</button>
+        <p class="pay-note">Payments are handled by Razorpay. We never see or store your card or bank details.
+          By paying you agree to our <a href="{{ url_for('public.terms') }}">Terms &amp; Conditions</a> and <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% if enabled and pr.can_pay %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{{ url_for('static', filename='js/pay.js') }}"></script>
+{% endif %}
+{% endblock %}
