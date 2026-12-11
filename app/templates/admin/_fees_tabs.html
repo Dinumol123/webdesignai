@@ -1,0 +1,15 @@
+<div class="head-row">
+  <div>
+    <h1>Fees</h1>
+    <p class="sub">Your fee record book. <strong>You type every amount</strong>; the website does not calculate fees yet. To record a payment, open the student and click <strong>Record payment</strong>.</p>
+  </div>
+</div>
+<div class="actions" style="margin-bottom:14px;">
+  <a class="btn btn-sm {{ 'btn-primary' if tab == 'received' else 'btn-light' }}" href="{{ url_for('admin.fees', month=f.month) }}">Received</a>
+  <a class="btn btn-sm {{ 'btn-primary' if tab == 'pending' else 'btn-light' }}" href="{{ url_for('admin.fees_pending', month=f.month) }}">Not paid yet</a>
+</div>
+<div class="actions month-nav" style="margin-bottom:14px;">
+  <a class="btn btn-light btn-sm" href="{{ url_for(request.endpoint, month=prev) }}">← Previous month</a>
+  <strong>{{ m0.strftime('%B %Y') }}</strong>
+  <a class="btn btn-light btn-sm" href="{{ url_for(request.endpoint, month=next) }}">Next month →</a>
+</div>

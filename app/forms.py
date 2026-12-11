@@ -1,11 +1,12 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField
+from wtforms.fields import MonthField
 from wtforms import (BooleanField, DateField, DecimalField, IntegerField, PasswordField,
                      SelectField, StringField, TextAreaField)
 from wtforms.validators import (DataRequired, Email, EqualTo, InputRequired, Length, NumberRange, Optional,
                                 Regexp)
 
-from .models import CLASS_MODES, CLASS_TYPES, ENQUIRY_STATUSES, LEVELS, STUDENT_STATUSES
+from .models import CLASS_MODES, CLASS_TYPES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, LEVELS, STUDENT_STATUSES
 
 PHOTO = FileField("Photo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP photos.")])
 
@@ -93,6 +94,41 @@ class NewStudentForm(StudentForm):
 
 class EndEnrolmentForm(FlaskForm):
     end_date = DateField("Last class date", validators=[DataRequired("Please choose the date.")])
+
+
+class FeePaymentForm(FlaskForm):
+    """The owner types the amount. Nothing is calculated (fee rules not fully confirmed)."""
+    kind = SelectField("What is it for?", choices=[(k, k) for k in FEE_KINDS])
+    enrolment = SelectField("Course", choices=[], validate_choice=False)
+    month = MonthField("Month", validators=[Optional()])
+    amount = DecimalField("Amount received (₹)", places=2, validators=[
+        InputRequired("Please enter the amount."),
+        NumberRange(min=1, max=100000, message="Enter an amount from ₹1 to ₹1,00,000."),
+    ])
+    method = SelectField("Paid by", choices=[(m, m) for m in FEE_METHODS])
+    paid_on = DateField("Date received", validators=[DataRequired("Please choose the date."), _not_future])
+    reference = StringField("Reference (optional)", validators=[Optional(), Length(max=80)])
+    notes = TextAreaField("Your notes (private)", validators=[Optional(), Length(max=2000)])
+
+    def validate(self, extra_validators=None):
+        ok = super().validate(extra_validators)
+        valid_ids = {v for v, _ in self.enrolment.choices if v}
+        if self.enrolment.data and self.enrolment.data not in valid_ids:
+            self.enrolment.errors = list(self.enrolment.errors) + ["Please choose a course from the list."]
+            ok = False
+        if self.kind.data == "Monthly fee":
+            if not self.enrolment.data:
+                self.enrolment.errors = list(self.enrolment.errors) + ["Please choose which course this monthly fee is for."]
+                ok = False
+            if not self.month.data and not self.month.errors:
+                self.month.errors = list(self.month.errors) + ["Please choose the month this fee is for."]
+                ok = False
+        return ok
+
+
+class FeeCancelForm(FlaskForm):
+    reason = StringField("Why are you cancelling this receipt?", validators=[
+        DataRequired("Please give a short reason."), Length(max=300)])
 
 
 class DataRequestForm(FlaskForm):

@@ -218,11 +218,11 @@ These rules come from the owner and must be used exactly when fee tracking (Opti
 | FEE-02 | **No admission fee** for online or overseas students | Online violin student from Dubai → ₹0 admission |
 | FEE-03 | Admission is charged **separately for dance and for instruments** | Keyboard + Dance → ₹500 + ₹500 = **₹1,000** |
 | FEE-04 | **Joining mid-month:** join on the **1st–15th → full monthly fee**; join on the **16th or later → half the monthly fee** for the first month | Monthly fee ₹1,000, joins 20 Dec → ₹500 for December + ₹500 admission (in person) = **₹1,000** |
-| FEE-05 | Monthly fees vary by **course**, **group vs individual**, and **beginner vs advanced** | Amounts per combination **TBC** |
+| FEE-05 | Monthly fees vary by **course**, **group vs individual**, and **beginner vs advanced**. **Owner, 11 Dec 2026: Individual + Beginner = ₹1,200/month for all courses** (Keyboard & Piano, Guitar, Violin, Dance) | Guitar, individual, beginner → ₹1,200/month. Group (beginner/advanced) and individual advanced amounts **TBC** |
 | FEE-06 | Known amounts: Keyboard ₹1,000/month (type TBC); Keyboard/Guitar/Piano group in person from ₹700; Violin ₹500 (type TBC); Dance ₹600/month (corrected from ₹800 on 5 Dec 2026) | – |
-| FEE-07 | Overseas online: **₹1,000 per hour** (= per class; currency and billing cycle TBC) | 4 classes in a month → likely ₹4,000 (**TBC**) |
+| FEE-07 | Overseas online: **₹1,000 per hour** (= per class). **Owner, 11 Dec 2026: paid in rupees, for the classes taken that month** | 4 classes in a month → **₹4,000** |
 | FEE-08 | **Exam fees (ABRSM/RSL)** are paid separately to the exam board, not to the institute | – |
-| FEE-09 | Open questions: one admission fee or two for two instruments (e.g. Keyboard + Guitar)? Late fees and discounts. | **TBC** |
+| FEE-09 | **Owner, 11 Dec 2026: two instruments = two admission fees** (₹500 per course joined in person). Still open: late fees and discounts; fees for online students in India | Keyboard + Guitar in person → ₹500 + ₹500 = **₹1,000** |
 | FEE-10 | **Refund & cancellation rules (owner, 11 Dec 2026):** admission fee **not refundable**; if a student stops partway through a month, **that month's fee is not refunded**; missed classes → **make-up class**; tell the institute **before** stopping (no notice period set); classes cancelled by the institute → **substitute class**; fee **still payable during breaks/pauses**; fees paid **in advance for future months not refunded** if a student stops; **no refund processing fee**. Refund method for cash payments: TBC (owner: "skip now"). | Shown on `/refund-policy` |
 
 **Draft formula (for Option B, to be confirmed with the owner before coding):**
@@ -230,7 +230,7 @@ These rules come from the owner and must be used exactly when fee tracking (Opti
 first_month_fee = monthly_fee                 if join_day <= 15
                 = monthly_fee / 2             if join_day >= 16
 admission_fee   = 0                           if mode is Online
-                = 500 × (number of distinct categories joined: "Dance", "Instruments")
+                = 500 × (number of courses joined in person)   # FEE-09: two instruments = two fees
 amount_due_first_payment = first_month_fee + admission_fee
 ```
 
@@ -654,7 +654,8 @@ webdesignai/
 | Soon | **Live Instagram feed** | Business/Creator account |
 | Soon | WhatsApp Business app auto-reply | Free, set up on the owner's phone |
 | **Phase 9A – done 11 Dec 2026** | **Student register** (admin only): students, courses per student, Active/Left. No fees. See §18.2 | Owner said "go ahead with phase 9" |
-| Phase 9B – waiting | **Fees**: monthly fee due, payments (cash/UPI/bank), receipts, pending-fee list, fee reminders | Rules FEE-01…10 (§6.5); full fee table and open questions must be confirmed with worked examples before coding (owner rule 6) |
+| **Phase 9B part 1 – done 11 Dec 2026** | **Fee record book**: record fees received (cash/UPI/bank), receipts, "not paid yet this month" list. The owner types every amount. See §18.3 | No fee calculation, so owner rule 6 is respected |
+| Phase 9B part 2 – waiting | **Automatic amounts** (suggested fee due, admission, half month), fee reminders | Needs the rest of the fee table (group and advanced amounts, online students in India, late fees/discounts) confirmed with worked examples (owner rule 6) |
 | Later | Reports: monthly enquiries, admissions by course, fee collection | Depends on Option B |
 | **Phase 10** | **Online payments (Razorpay)**: see §18.1 | Added to the plan 8 Dec 2026; not started |
 | Optional | Attendance, progress and exam records; parent view | Not discussed; needs a discovery interview |
@@ -674,6 +675,20 @@ Admin-only list of students. Nothing about students is shown on the public websi
 | FR-ST07 | Data deletion requests list matching student records (by phone) for the owner to decide; the automatic deletion does not remove student records |
 | FR-ST08 | No fee amounts, dues or calculations (Phase 9B) |
 | FR-ST09 | Dashboard shows the number of active students; Privacy Policy describes student records (retention after leaving: TBC) |
+
+### 18.3 Phase 9B part 1 – Fee record book — **built 11 Dec 2026**
+The owner **types every amount**. Nothing is calculated (owner rule 6). Admin only.
+
+| ID | Requirement |
+|---|---|
+| FR-FE01 | "Record payment" on a student: what it is for (Monthly fee / Admission fee / Other), course (one of the student's courses), month (monthly fee only, required), amount typed by the owner (₹1–₹1,00,000), paid by (Cash / UPI / Bank transfer / Other), date received (not in the future), optional reference and private notes |
+| FR-FE02 | Each payment gets a receipt number `YYYY-0001` (per year of the payment date). The receipt page can be printed / saved as PDF and sent on WhatsApp |
+| FR-FE03 | Recording a second monthly fee for the same course and month asks for confirmation |
+| FR-FE04 | Receipts are never deleted; a mistake is **cancelled** with a reason, stays visible (crossed out) and is left out of totals |
+| FR-FE05 | "🧾 Fees" → **Received**: payments by month with totals per method; **Not paid yet**: courses running in the month with no monthly fee recorded (who, never how much), with Record payment and a polite WhatsApp reminder |
+| FR-FE06 | Deleting a student or a course keeps fee receipts (the name on the receipt is kept); data deletion requests show the number of receipts kept |
+| FR-FE07 | Dashboard shows fees recorded this month; Privacy Policy lists fee records |
+| FR-FE08 | Part 2 (later, after the full fee table with worked examples): suggested amounts using FEE-01…09 |
 
 ### 18.1 Phase 10 – Online payments (Razorpay) — **started 11 Dec 2026, TEST MODE ONLY**
 **Prerequisites for LIVE payments (not done):** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); Refund & Cancellation policy; owner's explicit approval to switch to live keys. Ideally Option B (student and fee tracking) so payments link to students and dues.
@@ -765,6 +780,7 @@ Admin-only list of students. Nothing about students is shown on the public websi
 | 11 Dec 2026 | **Razorpay in TEST MODE only** (owner request): owner-created payment links with an owner-typed amount, server-side order, signature verification, Paid/Failed/Cancelled records. Live mode impossible without a code change and the owner's approval; fee rules still not calculated |
 | 11 Dec 2026 | **Data deletion + third legal document** (owner said "go ahead" with the recommended options): "Request data deletion" page with owner approval in the admin panel (no user accounts); **Refund & Cancellation Policy** as the third document (refund rules TBC); all linked in the footer |
 | 11 Dec 2026 | **Phase 9 split** (owner: "go ahead with phase 9"): **9A student register built now** (admin only, no fees); **9B fees waits** for the full fee table with worked examples (owner rule 6) |
+| 11 Dec 2026 | **Fee answers:** Individual Beginner ₹1,200/month for all courses; two instruments = two admission fees; overseas online = rupees, for classes taken that month. **Phase 9B part 1 (fee record book, owner types every amount) built**; automatic amounts wait for the rest of the fee table |
 | 11 Dec 2026 | **Refund rules:** admission fee not refundable; no refund for a month in progress; missed classes → make-up class; tell us before stopping; cancelled by us → substitute class; fee still payable during breaks; advance fees not refunded; no refund processing fee (FEE-10) |
 
 ---

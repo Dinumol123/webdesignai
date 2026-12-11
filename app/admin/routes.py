@@ -10,11 +10,12 @@ from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm
                      EnquiryUpdateForm, EventForm, FirstSetupForm, GalleryEditForm,
                      DataRequestCompleteForm, DataRequestRejectForm, GalleryUploadForm, LoginForm,
                      PaymentNotesForm, PaymentRequestForm, SiteImagesForm,
-                     EndEnrolmentForm, EnrolmentForm, NewStudentForm, StudentForm)
+                     EndEnrolmentForm, EnrolmentForm, NewStudentForm, StudentForm,
+                     FeeCancelForm, FeePaymentForm)
 from .. import payments
-from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, PAYMENT_STATUSES, STUDENT_STATUSES, Achievement,
-                      Admin, Course, DataRequest, Enquiry, Enrolment, Event, GalleryItem, LoginAttempt,
-                      PaymentRequest, Student, utcnow)
+from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, PAYMENT_STATUSES,
+                      STUDENT_STATUSES, Achievement, Admin, Course, DataRequest, Enquiry, Enrolment, Event,
+                      FeePayment, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
 
@@ -149,6 +150,9 @@ def dashboard():
         "photos": GalleryItem.query.filter_by(is_published=True).count(),
         "pending": Achievement.query.filter(Achievement.pending_note != "").count(),
         "students": Student.query.filter_by(status="Active").count(),
+        "fees_month": (db.session.query(func.coalesce(func.sum(FeePayment.amount_paise), 0))
+                       .filter(FeePayment.cancelled.is_(False), FeePayment.paid_on >= today.replace(day=1),
+                               FeePayment.paid_on <= today).scalar()) / 100,
     }
     latest = Enquiry.query.order_by(Enquiry.created_at.desc()).limit(5).all()
     return render_template("admin/dashboard.html", stats=stats, latest=latest)
@@ -608,6 +612,7 @@ def data_request_detail(id):
     enquiries, pays = _matches(dr.phone)
     return render_template("admin/data_request_detail.html", dr=dr, enquiries=enquiries, pays=pays,
                            students=_matching_students(dr.phone),
+                           fee_count=sum(FeePayment.query.filter_by(student_id=st.id).count() for st in _matching_students(dr.phone)),
                            complete_form=DataRequestCompleteForm(prefix="c"),
                            reject_form=DataRequestRejectForm(prefix="r"))
 
@@ -764,8 +769,9 @@ def student_detail(id):
     form = EnrolmentForm(prefix="en")
     form.course.choices = _course_choices()
     form.start_date.data = date.today()
+    fees = FeePayment.query.filter_by(student_id=s.id).order_by(FeePayment.paid_on.desc(), FeePayment.id.desc()).all()
     return render_template("admin/student_detail.html", s=s, form=form, end_form=EndEnrolmentForm(prefix="end"),
-                           today=date.today())
+                           today=date.today(), fees=fees)
 
 
 @bp.route("/students/<int:id>/courses", methods=["POST"])
@@ -813,6 +819,7 @@ def student_delete_course(id, eid):
     if en.student_id != s.id:
         abort(404)
     if DeleteForm().validate_on_submit():
+        FeePayment.query.filter_by(enrolment_id=en.id).update({"enrolment_id": None})   # fee records are kept
         db.session.delete(en)
         db.session.commit()
         flash("Course removed from this student (use this only for mistakes).", "success")
@@ -823,7 +830,121 @@ def student_delete_course(id, eid):
 def student_delete(id):
     s = db.get_or_404(Student, id)
     if DeleteForm().validate_on_submit():
+        # Fee records are accounting records: keep them (with the name typed on them), unlink the student.
+        en_ids = [e.id for e in s.enrolments]
+        if en_ids:
+            FeePayment.query.filter(FeePayment.enrolment_id.in_(en_ids)).update({"enrolment_id": None}, synchronize_session=False)
+        FeePayment.query.filter_by(student_id=s.id).update({"student_id": None})
         db.session.delete(s)
         db.session.commit()
-        flash("Student deleted.", "success")
+        flash("Student deleted. Their fee receipts are kept for your accounts.", "success")
     return redirect(url_for("admin.students"))
+
+
+# ------------------------------------------------------------------ Phase 9B part 1: fee record book
+# The owner types every amount. Nothing is calculated (owner's rule 6). Receipts are never deleted, only cancelled.
+
+def _month_arg(value):
+    """'2026-12' -> date(2026, 12, 1); anything else -> this month."""
+    try:
+        return datetime.strptime(value or "", "%Y-%m").date().replace(day=1)
+    except ValueError:
+        return date.today().replace(day=1)
+
+
+def _month_end(m0):
+    return (m0.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+
+
+def _enrolment_choices(student):
+    running = [e for e in reversed(student.enrolments) if e.is_active]
+    ended = [e for e in reversed(student.enrolments) if not e.is_active]
+    label = lambda e: f"{e.course_name} ({e.class_type}, {e.level}{', Online' if e.mode == 'Online' else ''})" + ("" if e.is_active else " – finished")
+    return [("", "– Not for one course –")] + [(str(e.id), label(e)) for e in running + ended]
+
+
+@bp.route("/fees")
+def fees():
+    m0 = _month_arg(request.args.get("month"))
+    m1 = _month_end(m0)
+    method = request.args.get("method", "")
+    q = FeePayment.query.filter(FeePayment.paid_on >= m0, FeePayment.paid_on <= m1)
+    if method in FEE_METHODS:
+        q = q.filter(FeePayment.method == method)
+    items = q.order_by(FeePayment.paid_on.desc(), FeePayment.id.desc()).all()
+    valid = [p for p in items if not p.cancelled]
+    totals = {m: sum(p.amount_rupees for p in valid if p.method == m) for m in FEE_METHODS}
+    return render_template("admin/fees.html", items=items, totals=totals, total=sum(totals.values()),
+                           methods=FEE_METHODS, f={"month": m0.strftime("%Y-%m"), "method": method}, m0=m0,
+                           prev=(m0 - timedelta(days=1)).strftime("%Y-%m"), next=(m1 + timedelta(days=1)).strftime("%Y-%m"))
+
+
+@bp.route("/fees/not-paid")
+def fees_pending():
+    """Running courses in the month with no monthly fee recorded. Shows WHO, never HOW MUCH (no fee calculation)."""
+    m0 = _month_arg(request.args.get("month"))
+    m1 = _month_end(m0)
+    running = (Enrolment.query.join(Student)
+               .filter(Enrolment.start_date <= m1, or_(Enrolment.end_date.is_(None), Enrolment.end_date >= m0))
+               .order_by(Student.name, Enrolment.course_name).all())
+    paid_ids = {r[0] for r in db.session.query(FeePayment.enrolment_id).filter(
+        FeePayment.kind == "Monthly fee", FeePayment.month == m0, FeePayment.cancelled.is_(False),
+        FeePayment.enrolment_id.isnot(None))}
+    items = [e for e in running if e.id not in paid_ids]
+    return render_template("admin/fees_pending.html", items=items, running=len(running), m0=m0,
+                           f={"month": m0.strftime("%Y-%m")},
+                           prev=(m0 - timedelta(days=1)).strftime("%Y-%m"), next=(m1 + timedelta(days=1)).strftime("%Y-%m"))
+
+
+@bp.route("/students/<int:id>/fees/new", methods=["GET", "POST"])
+def fee_new(id):
+    s = db.get_or_404(Student, id)
+    form = FeePaymentForm()
+    form.enrolment.choices = _enrolment_choices(s)
+    if request.method == "GET":
+        form.paid_on.data = date.today()
+        form.month.data = _month_arg(request.args.get("month"))
+        en_arg = request.args.get("enrolment", "")
+        if en_arg in {v for v, _ in form.enrolment.choices}:
+            form.enrolment.data = en_arg
+    if form.validate_on_submit():
+        en = db.session.get(Enrolment, int(form.enrolment.data)) if form.enrolment.data else None
+        month = form.month.data.replace(day=1) if (form.kind.data == "Monthly fee" and form.month.data) else None
+        if month and en and FeePayment.query.filter_by(enrolment_id=en.id, kind="Monthly fee", month=month,
+                                                         cancelled=False).first() and not request.form.get("confirm_again"):
+            flash(f"A {en.course_name} fee for {month.strftime('%B %Y')} is already recorded. "
+                  "If this is really a second payment, tick the box below and click Save again.", "warning")
+            return render_template("admin/fee_form.html", s=s, form=form, ask_again=True)
+        p = FeePayment(receipt_no=FeePayment.next_receipt_no(form.paid_on.data.year), student_id=s.id,
+                       student_name=s.name, enrolment_id=en.id if en else None,
+                       course_name=en.course_name if en else "", kind=form.kind.data, month=month,
+                       amount_paise=int(round(form.amount.data * 100)), method=form.method.data,
+                       paid_on=form.paid_on.data, reference=(form.reference.data or "").strip(),
+                       notes=form.notes.data or "")
+        db.session.add(p)
+        db.session.commit()
+        flash(f"Payment saved. Receipt {p.receipt_no}.", "success")
+        return redirect(url_for("admin.fee_receipt", id=p.id))
+    return render_template("admin/fee_form.html", s=s, form=form, ask_again=False)
+
+
+@bp.route("/fees/<int:id>")
+def fee_receipt(id):
+    p = db.get_or_404(FeePayment, id)
+    return render_template("admin/fee_receipt.html", p=p, cancel_form=FeeCancelForm())
+
+
+@bp.route("/fees/<int:id>/cancel", methods=["POST"])
+def fee_cancel(id):
+    p = db.get_or_404(FeePayment, id)
+    form = FeeCancelForm()
+    if p.cancelled:
+        flash("This receipt is already cancelled.", "warning")
+    elif form.validate_on_submit():
+        p.cancelled = True
+        p.cancel_reason = form.reason.data.strip()
+        db.session.commit()
+        flash(f"Receipt {p.receipt_no} cancelled. It stays in your records, marked CANCELLED.", "success")
+    else:
+        flash("Please give a short reason for cancelling.", "error")
+    return redirect(url_for("admin.fee_receipt", id=p.id))

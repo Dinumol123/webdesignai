@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% set section = 'fees' %}{% set tab = 'received' %}
+{% block title %}Fees received{% endblock %}
+{% block content %}
+{% include "admin/_fees_tabs.html" %}
+<div class="stats">
+  <div class="stat"><div class="n">₹{{ "{:,.0f}".format(total) }}</div><div class="l">Received in {{ m0.strftime('%B') }}</div></div>
+  {% for m in methods %}{% if totals[m] %}<div class="stat"><div class="n">₹{{ "{:,.0f}".format(totals[m]) }}</div><div class="l">{{ m }}</div></div>{% endif %}{% endfor %}
+</div>
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Receipt</th><th>Student</th><th>For</th><th>Amount</th><th>Paid by</th></tr>
+  {% for p in items %}
+  <tr{% if p.cancelled %} class="cancelled"{% endif %}>
+    <td>{{ p.paid_on.strftime('%d %b %Y') }}</td>
+    <td><a href="{{ url_for('admin.fee_receipt', id=p.id) }}">{{ p.receipt_no }}</a>{% if p.cancelled %} <span class="status status-Cancelled">Cancelled</span>{% endif %}</td>
+    <td>{% if p.student_id %}<a href="{{ url_for('admin.student_detail', id=p.student_id) }}">{{ p.student_name }}</a>{% else %}{{ p.student_name }}{% endif %}</td>
+    <td>{{ p.kind }}{% if p.course_name %} – {{ p.course_name }}{% endif %}{% if p.month %}<div class="muted">{{ p.month.strftime('%B %Y') }}</div>{% endif %}</td>
+    <td>₹{{ "{:,.2f}".format(p.amount_rupees) }}</td>
+    <td>{{ p.method }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="muted" style="margin-top:8px;">Cancelled receipts are shown crossed out and not counted in the totals.</p>
+{% else %}
+<div class="card empty">No fees recorded with a payment date in {{ m0.strftime('%B %Y') }}.</div>
+{% endif %}
+{% endblock %}

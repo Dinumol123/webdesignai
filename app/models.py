@@ -236,3 +236,43 @@ class Enrolment(TimestampMixin, db.Model):
     @property
     def is_active(self):
         return self.end_date is None
+
+
+# ---------------------------------------------------------------- Phase 9B part 1: fee record book
+# The owner TYPES every amount. Nothing here calculates a fee (owner's rule 6: the full fee table is not confirmed).
+# Fee records are accounting records: they are never deleted (a mistake is "cancelled"), and they are kept
+# if the student record is deleted (student_name text is kept).
+
+FEE_KINDS = ["Monthly fee", "Admission fee", "Other"]
+FEE_METHODS = ["Cash", "UPI", "Bank transfer", "Other"]
+
+
+class FeePayment(TimestampMixin, db.Model):
+    __tablename__ = "fee_payments"
+    id = db.Column(db.Integer, primary_key=True)
+    receipt_no = db.Column(db.String(20), unique=True, nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey("students.id", ondelete="SET NULL"), nullable=True, index=True)
+    student_name = db.Column(db.String(120), nullable=False)       # kept if the student record is deleted
+    enrolment_id = db.Column(db.Integer, db.ForeignKey("enrolments.id", ondelete="SET NULL"), nullable=True, index=True)
+    course_name = db.Column(db.String(120), default="")
+    kind = db.Column(db.String(20), nullable=False)
+    month = db.Column(db.Date, nullable=True)                       # first day of the month the fee is for
+    amount_paise = db.Column(db.Integer, nullable=False)            # typed by the owner; ₹1 = 100 paise
+    method = db.Column(db.String(20), nullable=False)
+    paid_on = db.Column(db.Date, nullable=False)
+    reference = db.Column(db.String(80), default="")                # e.g. UPI reference
+    notes = db.Column(db.Text, default="")
+    cancelled = db.Column(db.Boolean, default=False, nullable=False)
+    cancel_reason = db.Column(db.String(300), default="")
+
+    student = db.relationship("Student")
+
+    @property
+    def amount_rupees(self):
+        return self.amount_paise / 100
+
+    @staticmethod
+    def next_receipt_no(year):
+        prefix = f"{year}-"
+        n = FeePayment.query.filter(FeePayment.receipt_no.like(prefix + "%")).count()
+        return f"{prefix}{n + 1:04d}"

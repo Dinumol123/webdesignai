@@ -30,6 +30,7 @@
     {% else %}<p class="muted">None.</p>{% endif %}
     <h3 style="margin-top:12px">Student records ({{ students|length }})</h3>
     {% if students %}<ul>{% for st in students %}<li><a href="{{ url_for('admin.student_detail', id=st.id) }}">{{ st.name }}</a> – {{ st.status }}</li>{% endfor %}</ul>
+    {% if fee_count %}<p class="muted">They have {{ fee_count }} fee receipt{{ '' if fee_count == 1 else 's' }}. Fee receipts are kept even if the student record is deleted (needed for accounts).</p>{% endif %}
     <p class="muted">Student records are <strong>not</strong> deleted by the button below. If the parent wants them removed too, open the student and delete it there (keep anything the law requires you to keep, such as fee receipts).</p>
     {% else %}<p class="muted">None.</p>{% endif %}
     <h3 style="margin-top:12px">Payment links ({{ pays|length }})</h3>

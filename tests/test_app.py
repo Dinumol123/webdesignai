@@ -941,3 +941,119 @@ def test_data_request_shows_students_but_does_not_delete_them(admin_client, clie
     admin_client.post(f"/admin/data-requests/{dr.id}/complete", data={"c-verified": "y"})
     s = Student.query.one()
     assert Enquiry.query.count() == 0 and s.enquiry_id is None
+
+
+# ---------------------------------------------------------------- Phase 9B part 1: fee record book (owner types amounts)
+
+def _student_with_course(admin_client, **over):
+    from app.models import Student
+    admin_client.post("/admin/students/new", data=_student_data(**over))
+    s = Student.query.order_by(Student.id.desc()).first()
+    return s, s.enrolments[0]
+
+
+def _fee(en, **over):
+    d = {"kind": "Monthly fee", "enrolment": str(en.id), "month": date.today().strftime("%Y-%m"), "amount": "1200",
+         "method": "UPI", "paid_on": date.today().isoformat(), "reference": "UPI123", "notes": ""}
+    d.update(over)
+    return d
+
+
+def test_fees_need_login(client):
+    for url in ["/admin/fees", "/admin/fees/not-paid", "/admin/students/1/fees/new", "/admin/fees/1"]:
+        assert client.get(url).status_code == 302, url
+
+
+def test_record_fee_makes_receipt(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    p = FeePayment.query.one()
+    assert r.status_code == 302 and r.headers["Location"].endswith(f"/admin/fees/{p.id}")
+    assert p.amount_paise == 120000 and p.receipt_no == f"{date.today().year}-0001"
+    assert p.month == date.today().replace(day=1) and p.course_name == "Keyboard & Piano" and p.student_name == "Anu Test"
+    receipt = admin_client.get(f"/admin/fees/{p.id}").data.decode()
+    assert p.receipt_no in receipt and "₹1,200.00" in receipt and "Send on WhatsApp" in receipt
+    assert "Anu Test" in admin_client.get(f"/admin/students/{s.id}").data.decode()
+    assert "₹1,200" in admin_client.get("/admin/fees").data.decode()
+    assert "₹1,200" in admin_client.get("/admin/").data.decode()
+    # second receipt number
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind="Admission fee", month="", amount="500"))
+    assert FeePayment.query.count() == 2 and FeePayment.query.order_by(FeePayment.id.desc()).first().receipt_no.endswith("-0002")
+
+
+def test_fee_form_validation(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    future = (date.today() + timedelta(days=2)).isoformat()
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, enrolment="", month="", amount="0", paid_on=future))
+    body = r.data.decode()
+    assert r.status_code == 200 and FeePayment.query.count() == 0
+    assert "which course this monthly fee is for" in body and "choose the month" in body
+    assert "from ₹1 to ₹1,00,000" in body and "cannot be in the future" in body
+    other, other_en = _student_with_course(admin_client, name="Other Kid")
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(other_en))   # another student's course
+    assert "choose a course from the list" in r.data.decode() and FeePayment.query.count() == 0
+
+
+def test_same_month_twice_needs_confirmation(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    assert "already recorded" in r.data.decode() and FeePayment.query.count() == 1
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, confirm_again="1"))
+    assert FeePayment.query.count() == 2
+
+
+def test_not_paid_list(admin_client):
+    s, en = _student_with_course(admin_client)
+    month = date.today().strftime("%Y-%m")
+    page = admin_client.get(f"/admin/fees/not-paid?month={month}").data.decode()
+    assert "Anu Test" in page and "Remind" in page
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    assert "Anu Test" not in admin_client.get(f"/admin/fees/not-paid?month={month}").data.decode()
+    # a month before the student joined: not listed
+    before = (date.today().replace(day=1) - timedelta(days=40)).strftime("%Y-%m")
+    assert "Anu Test" not in admin_client.get(f"/admin/fees/not-paid?month={before}").data.decode()
+
+
+def test_cancel_receipt_keeps_it_and_leaves_totals(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    p = FeePayment.query.one()
+    admin_client.post(f"/admin/fees/{p.id}/cancel", data={})                      # reason required
+    assert not db.session.get(FeePayment, p.id).cancelled
+    admin_client.post(f"/admin/fees/{p.id}/cancel", data={"reason": "Typed wrong amount"})
+    p = db.session.get(FeePayment, p.id)
+    assert p.cancelled and FeePayment.query.count() == 1
+    assert "CANCELLED" in admin_client.get(f"/admin/fees/{p.id}").data.decode()
+    assert "₹0" in admin_client.get("/admin/fees").data.decode()
+    assert "Anu Test" in admin_client.get("/admin/fees/not-paid").data.decode()    # cancelled = not paid
+
+
+def test_deleting_student_keeps_fee_receipts(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    admin_client.post(f"/admin/students/{s.id}/delete")
+    p = FeePayment.query.one()
+    assert p.student_id is None and p.enrolment_id is None and p.student_name == "Anu Test"
+    assert admin_client.get(f"/admin/fees/{p.id}").status_code == 200
+
+
+def test_fee_amounts_are_never_calculated(admin_client):
+    # Owner's rule 6: the fee form must not pre-fill any amount.
+    s, en = _student_with_course(admin_client)
+    form = admin_client.get(f"/admin/students/{s.id}/fees/new").data.decode()
+    import re
+    amount_input = re.search(r'<input[^>]*name="amount"[^>]*>', form).group(0)
+    assert 'value="' not in amount_input or 'value=""' in amount_input
+
+
+def test_receipt_shows_institute_phone(admin_client):
+    from app.models import FeePayment
+    s, en = _student_with_course(admin_client)
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
+    assert "+91 90741 81913" in admin_client.get(f"/admin/fees/{FeePayment.query.one().id}").data.decode()

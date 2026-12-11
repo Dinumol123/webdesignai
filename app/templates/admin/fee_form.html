@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'fees' %}
+{% block title %}Record payment – {{ s.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.student_detail', id=s.id) }}">← Back to {{ s.name }}</a></p>
+<h1>Record payment: {{ s.name }}</h1>
+<p class="sub">Type the amount you actually received. The website does not calculate fees yet. A receipt is made when you click Save.</p>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.kind) }}
+    {{ field(form.enrolment, help="Needed for a monthly fee. For an admission fee, choose the course it is for if you like.") }}
+    {{ field(form.month, help="Only for a monthly fee: the month the fee is for.") }}
+    {{ field(form.amount, help="e.g. 1200") }}
+    {{ field(form.method) }}
+    {{ field(form.paid_on) }}
+    {{ field(form.reference, help="Optional. e.g. the UPI reference number.") }}
+    {{ field(form.notes, cls="full", help="Only you can see these notes. e.g. '4 classes in November' for an online student.") }}
+    {% if ask_again %}
+    <div class="field full"><label class="check"><input type="checkbox" name="confirm_again" value="1"> <span>Yes, this is a second payment for the same course and month</span></label></div>
+    {% endif %}
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Save and make receipt</button></div>
+</form>
+{% endblock %}

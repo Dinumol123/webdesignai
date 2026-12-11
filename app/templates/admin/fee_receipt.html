@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'fees' %}
+{% block title %}Receipt {{ p.receipt_no }}{% endblock %}
+{% block content %}
+<p class="no-print">{% if p.student_id %}<a href="{{ url_for('admin.student_detail', id=p.student_id) }}">← Back to {{ p.student_name }}</a> · {% endif %}<a href="{{ url_for('admin.fees') }}">All fees</a></p>
+<div class="actions no-print" style="margin-bottom:14px;">
+  <button class="btn btn-primary" type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  {% if p.student and not p.cancelled %}
+  {% set msg = site.institution_name ~ " – Receipt " ~ p.receipt_no ~ ": received ₹" ~ "{:,.2f}".format(p.amount_rupees) ~ " on " ~ p.paid_on.strftime('%d %b %Y') ~ " by " ~ p.method ~ " for " ~ p.kind ~ (" – " ~ p.course_name if p.course_name else "") ~ (" – " ~ p.month.strftime('%B %Y') if p.month else "") ~ ". Thank you!" %}
+  <a class="btn btn-wa" href="https://wa.me/{{ p.student.phone | wa_phone }}?text={{ msg | urlencode }}" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+  {% endif %}
+</div>
+
+<div class="card receipt{% if p.cancelled %} is-cancelled{% endif %}">
+  {% if p.cancelled %}<div class="receipt-stamp">CANCELLED</div>{% endif %}
+  <div class="receipt-head">
+    <div class="receipt-from"><strong class="receipt-name">{{ site.institution_name }}</strong>
+      <div class="muted">{{ site.address }}</div><div class="muted">Phone: {{ site.phone_display }}</div></div>
+    <div class="receipt-no"><div class="muted">Receipt</div><strong>{{ p.receipt_no }}</strong><div class="muted">{{ p.paid_on.strftime('%d %b %Y') }}</div></div>
+  </div>
+  <h2 style="margin:18px 0 10px">Fee receipt</h2>
+  <dl class="detail">
+    <dt>Student</dt><dd>{{ p.student_name }}</dd>
+    {% if p.student and p.student.parent_name %}<dt>Parent / guardian</dt><dd>{{ p.student.parent_name }}</dd>{% endif %}
+    <dt>For</dt><dd>{{ p.kind }}{% if p.course_name %} – {{ p.course_name }}{% endif %}{% if p.month %} – {{ p.month.strftime('%B %Y') }}{% endif %}</dd>
+    <dt>Amount received</dt><dd><strong>₹{{ "{:,.2f}".format(p.amount_rupees) }}</strong></dd>
+    <dt>Paid by</dt><dd>{{ p.method }}{% if p.reference %} (ref. {{ p.reference }}){% endif %}</dd>
+  </dl>
+  <div class="receipt-sign">Received with thanks.<br><br>Signature: ______________________</div>
+</div>
+
+{% if p.notes %}<div class="card no-print"><h2>Your notes (private, not on the receipt)</h2><p>{{ p.notes }}</p></div>{% endif %}
+
+<div class="card no-print">
+  {% if p.cancelled %}
+  <p><strong>This receipt was cancelled.</strong> Reason: {{ p.cancel_reason }}</p>
+  {% else %}
+  <h2>Made a mistake?</h2>
+  <p class="muted" style="margin-bottom:8px;">Receipts are never deleted, so your records stay complete. Cancel this one and record the payment again correctly.</p>
+  <form method="post" action="{{ url_for('admin.fee_cancel', id=p.id) }}" novalidate onsubmit="return confirm('Cancel receipt {{ p.receipt_no }}?');">
+    {{ cancel_form.hidden_tag() }}
+    {{ field(cancel_form.reason) }}
+    <div class="form-foot"><button class="btn btn-danger btn-sm" type="submit">Cancel this receipt</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
