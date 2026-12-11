@@ -15,7 +15,8 @@ from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm
 from .. import payments
 from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, PAYMENT_STATUSES,
                       STUDENT_STATUSES, Achievement, Admin, Course, DataRequest, Enquiry, Enrolment, Event,
-                      FeePayment, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
+                      FeePayment, FeeRate, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
+from .. import fees as fee_rules
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
 
@@ -286,6 +287,7 @@ def course_delete(id):
         delete_image(course.image_filename)
         Enquiry.query.filter_by(course_id=course.id).update({"course_id": None})
         Enrolment.query.filter_by(course_id=course.id).update({"course_id": None})  # course name text is kept
+        FeeRate.query.filter(FeeRate.key.like(f"course-{course.id}-%")).delete(synchronize_session=False)
         db.session.delete(course)
         db.session.commit()
         flash("Course deleted. Old enquiries and student enrolments for it are kept.", "success")
@@ -729,7 +731,7 @@ def student_new():
             form.phone.data = enquiry.phone
             form.email.data = enquiry.email
             form.location.data = enquiry.location
-            if enquiry.mode in ("At the institute", "Online"):
+            if enquiry.mode == "At the institute":   # for online, the owner chooses India / outside India
                 form.mode.data = enquiry.mode
             if enquiry.course_id:
                 form.course.data = str(enquiry.course_id)
@@ -859,7 +861,7 @@ def _month_end(m0):
 def _enrolment_choices(student):
     running = [e for e in reversed(student.enrolments) if e.is_active]
     ended = [e for e in reversed(student.enrolments) if not e.is_active]
-    label = lambda e: f"{e.course_name} ({e.class_type}, {e.level}{', Online' if e.mode == 'Online' else ''})" + ("" if e.is_active else " – finished")
+    label = lambda e: f"{e.course_name} ({e.class_type}, {e.level}{', ' + e.mode if e.mode != 'At the institute' else ''})" + ("" if e.is_active else " – finished")
     return [("", "– Not for one course –")] + [(str(e.id), label(e)) for e in running + ended]
 
 
@@ -890,7 +892,7 @@ def fees_pending():
     paid_ids = {r[0] for r in db.session.query(FeePayment.enrolment_id).filter(
         FeePayment.kind == "Monthly fee", FeePayment.month == m0, FeePayment.cancelled.is_(False),
         FeePayment.enrolment_id.isnot(None))}
-    items = [e for e in running if e.id not in paid_ids]
+    items = [(e, fee_rules.suggest(e, "Monthly fee", m0)) for e in running if e.id not in paid_ids]
     return render_template("admin/fees_pending.html", items=items, running=len(running), m0=m0,
                            f={"month": m0.strftime("%Y-%m")},
                            prev=(m0 - timedelta(days=1)).strftime("%Y-%m"), next=(m1 + timedelta(days=1)).strftime("%Y-%m"))
@@ -948,3 +950,65 @@ def fee_cancel(id):
     else:
         flash("Please give a short reason for cancelling.", "error")
     return redirect(url_for("admin.fee_receipt", id=p.id))
+
+
+# ------------------------------------------------------------------ Phase 9B part 2: suggested amounts + fee rates
+
+@bp.route("/students/<int:id>/fees/suggest")
+def fee_suggest(id):
+    """JSON suggestion for the Record payment form. The owner still decides the amount."""
+    s = db.get_or_404(Student, id)
+    en = None
+    en_id = request.args.get("enrolment", type=int)
+    if en_id:
+        en = db.session.get(Enrolment, en_id)
+        if en is None or en.student_id != s.id:
+            abort(404)
+    month = _month_arg(request.args.get("month")) if request.args.get("month") else None
+    classes = request.args.get("classes", type=int)
+    if classes is not None and not 1 <= classes <= 31:
+        classes = None
+    amount, text = fee_rules.suggest(en, request.args.get("kind", ""), month, classes)
+    return {"amount": amount, "text": text, "label": fee_rules.rupees_text(amount) if amount is not None else ""}
+
+
+GENERAL_RATES = [("admission", "Admission fee (per course, at the institute)"),
+                 ("online_india_per_class", "Online class, student inside India (per class)"),
+                 ("online_overseas_per_class", "Online class, student outside India (per class)")]
+
+
+@bp.route("/fees/rates", methods=["GET", "POST"])
+def fee_rates():
+    courses = Course.query.order_by(Course.sort_order, Course.title).all()
+    keys = [k for k, _ in GENERAL_RATES] + [fee_rules.course_key(c.id, t) for c in courses for t in ("Group", "Individual")]
+    form = DeleteForm()   # CSRF only
+    values = {k: (r.rupees if (r := db.session.get(FeeRate, k)) else None) for k in keys}
+    errors = {}
+    if request.method == "POST" and form.validate_on_submit():
+        new = {}
+        for k in keys:
+            raw = request.form.get(k, "").strip().replace(",", "")
+            if raw == "":
+                new[k] = None
+            elif raw.isdigit() and 1 <= int(raw) <= 100000:
+                new[k] = int(raw)
+            else:
+                errors[k] = "Enter whole rupees from 1 to 1,00,000, or leave empty."
+                new[k] = raw
+        if errors:
+            flash("Nothing was saved. Please correct the boxes marked in red.", "error")
+            values = new
+        else:
+            for k, v in new.items():
+                row = db.session.get(FeeRate, k)
+                if v is None and row:
+                    db.session.delete(row)
+                elif v is not None and row:
+                    row.rupees = v
+                elif v is not None:
+                    db.session.add(FeeRate(key=k, rupees=v))
+            db.session.commit()
+            flash("Fee rates saved. New suggestions use them straight away; old receipts do not change.", "success")
+            return redirect(url_for("admin.fee_rates"))
+    return render_template("admin/fee_rates.html", courses=courses, general=GENERAL_RATES, values=values,
+                           errors=errors, form=form, key=fee_rules.course_key)

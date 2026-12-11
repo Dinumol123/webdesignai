@@ -184,7 +184,7 @@ class DataRequest(TimestampMixin, db.Model):
 STUDENT_STATUSES = ["Active", "Left"]
 CLASS_TYPES = ["Group", "Individual"]
 LEVELS = ["Beginner", "Advanced"]
-CLASS_MODES = ["At the institute", "Online"]
+CLASS_MODES = ["At the institute", "Online (India)", "Online (outside India)"]   # online fee differs (FEE-07, FEE-07b)
 
 
 class Student(TimestampMixin, db.Model):
@@ -276,3 +276,14 @@ class FeePayment(TimestampMixin, db.Model):
         prefix = f"{year}-"
         n = FeePayment.query.filter(FeePayment.receipt_no.like(prefix + "%")).count()
         return f"{prefix}{n + 1:04d}"
+
+
+# ---------------------------------------------------------------- Phase 9B part 2: fee rates (owner-confirmed 11 Dec 2026)
+
+class FeeRate(db.Model):
+    """One fee amount in whole rupees, editable by the owner under Fees → Fee rates.
+    Keys: "admission", "online_india_per_class", "online_overseas_per_class",
+    "course-<id>-Group", "course-<id>-Individual". Beginner and Advanced pay the same (owner)."""
+    __tablename__ = "fee_rates"
+    key = db.Column(db.String(64), primary_key=True)
+    rupees = db.Column(db.Integer, nullable=False)

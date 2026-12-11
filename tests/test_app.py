@@ -890,7 +890,7 @@ def test_second_course_finish_course_and_leaving(admin_client):
     s = Student.query.one()
     admin_client.post(f"/admin/students/{s.id}/courses",
                       data={"en-course": course_id("Violin"), "en-start_date": date.today().isoformat(),
-                            "en-mode": "Online", "en-class_type": "Individual", "en-level": "Advanced"})
+                            "en-mode": "Online (outside India)", "en-class_type": "Individual", "en-level": "Advanced"})
     assert len(db.session.get(Student, s.id).active_enrolments) == 2
     kb = Enrolment.query.filter_by(course_name="Keyboard & Piano").one()
     admin_client.post(f"/admin/students/{s.id}/courses/{kb.id}/end",
@@ -1043,8 +1043,8 @@ def test_deleting_student_keeps_fee_receipts(admin_client):
     assert admin_client.get(f"/admin/fees/{p.id}").status_code == 200
 
 
-def test_fee_amounts_are_never_calculated(admin_client):
-    # Owner's rule 6: the fee form must not pre-fill any amount.
+def test_fee_amount_is_never_filled_in_without_the_owner(admin_client):
+    # Suggestions are shown, but the amount box stays empty until the owner chooses.
     s, en = _student_with_course(admin_client)
     form = admin_client.get(f"/admin/students/{s.id}/fees/new").data.decode()
     import re
@@ -1057,3 +1057,116 @@ def test_receipt_shows_institute_phone(admin_client):
     s, en = _student_with_course(admin_client)
     admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en))
     assert "+91 90741 81913" in admin_client.get(f"/admin/fees/{FeePayment.query.one().id}").data.decode()
+
+
+
+# ---------------------------------------------------------------- Phase 9B part 2: suggested amounts (owner's worked examples, 11 Dec 2026)
+
+def _join(admin_client, course, class_type, mode, joined, name="Example Kid"):
+    from app.models import Student
+    admin_client.post("/admin/students/new", data=_student_data(
+        name=name, course=course_id(course), class_type=class_type, mode=mode, joined_on=joined.isoformat()))
+    s = Student.query.filter_by(name=name).one()
+    return s, s.enrolments[0]
+
+
+def _suggest(admin_client, s, en, kind, month, classes=None):
+    q = {"enrolment": en.id, "kind": kind, "month": month.strftime("%Y-%m")}
+    if classes:
+        q["classes"] = classes
+    return admin_client.get(f"/admin/students/{s.id}/fees/suggest", query_string=q).get_json()
+
+
+def _past(day):
+    """A date this year or last year with the given day of month, never in the future."""
+    t = date.today()
+    d = t.replace(day=day) if t.day >= day else (t.replace(day=1) - timedelta(days=1)).replace(day=day)
+    return d
+
+
+def test_example_1_guitar_group_joins_early(admin_client):
+    joined = _past(5)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    assert _suggest(admin_client, s, en, "Admission fee", joined)["amount"] == 500
+    assert _suggest(admin_client, s, en, "Monthly fee", joined)["amount"] == 700          # 500 + 700 = 1,200
+
+
+def test_example_2_violin_individual_joins_on_20th_half_fee(admin_client):
+    joined = _past(20)
+    s, en = _join(admin_client, "Violin", "Individual", "At the institute", joined)
+    assert _suggest(admin_client, s, en, "Admission fee", joined)["amount"] == 500
+    first = _suggest(admin_client, s, en, "Monthly fee", joined)
+    assert first["amount"] == 600 and "Half fee" in first["text"]                        # 500 + 600 = 1,100
+    next_month = (joined.replace(day=28) + timedelta(days=4)).replace(day=1)
+    assert _suggest(admin_client, s, en, "Monthly fee", next_month)["amount"] == 1200     # full fee after
+
+
+def test_example_3_keyboard_and_dance_two_admissions(admin_client):
+    joined = _past(3)
+    s, kb = _join(admin_client, "Keyboard & Piano", "Group", "At the institute", joined)
+    admin_client.post(f"/admin/students/{s.id}/courses",
+                      data={"en-course": course_id("Dance"), "en-start_date": joined.isoformat(),
+                            "en-mode": "At the institute", "en-class_type": "Group", "en-level": "Beginner"})
+    dance = [e for e in s.enrolments if e.course_name == "Dance"][0]
+    total = sum(_suggest(admin_client, s, e, k, joined)["amount"] for e in (kb, dance)
+                for k in ("Admission fee", "Monthly fee"))
+    assert total == 2300                                                                 # 1,000 + 700 + 600
+
+
+def test_example_4_overseas_online_per_class(admin_client):
+    joined = _past(5)
+    s, en = _join(admin_client, "Guitar", "Individual", "Online (outside India)", joined)
+    assert _suggest(admin_client, s, en, "Admission fee", joined)["amount"] is None       # no admission online
+    assert "per class" in _suggest(admin_client, s, en, "Monthly fee", joined)["text"]
+    assert _suggest(admin_client, s, en, "Monthly fee", joined, classes=4)["amount"] == 4000
+
+
+def test_example_5_online_inside_india_per_class(admin_client):
+    joined = _past(5)
+    s, en = _join(admin_client, "Violin", "Group", "Online (India)", joined)
+    assert _suggest(admin_client, s, en, "Monthly fee", joined, classes=4)["amount"] == 2000
+
+
+def test_beginner_and_advanced_pay_the_same(admin_client):
+    joined = _past(2)
+    s, en = _join(admin_client, "Keyboard & Piano", "Individual", "At the institute", joined)
+    en.level = "Advanced"; db.session.commit()
+    assert _suggest(admin_client, s, en, "Monthly fee", joined)["amount"] == 1200
+
+
+def test_suggest_checks_the_student(admin_client):
+    joined = _past(2)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    other, _ = _join(admin_client, "Guitar", "Group", "At the institute", joined, name="Other Kid")
+    r = admin_client.get(f"/admin/students/{other.id}/fees/suggest", query_string={"enrolment": en.id, "kind": "Monthly fee"})
+    assert r.status_code == 404
+
+
+def test_fee_rates_page_changes_suggestions(admin_client):
+    from app.models import FeeRate
+    joined = _past(2)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    key = f"course-{en.course_id}-Group"
+    page = admin_client.get("/admin/fees/rates").data.decode()
+    assert 'name="admission"' in page and f'name="{key}"' in page and 'value="700"' in page
+    data = {k.key: str(k.rupees) for k in FeeRate.query.all()}
+    r = admin_client.post("/admin/fees/rates", data=dict(data, **{key: "abc"}))
+    assert "Nothing was saved" in r.data.decode() and db.session.get(FeeRate, key).rupees == 700
+    admin_client.post("/admin/fees/rates", data=dict(data, **{key: "750"}))
+    assert _suggest(admin_client, s, en, "Monthly fee", joined)["amount"] == 750
+    admin_client.post("/admin/fees/rates", data=dict(data, **{key: ""}))                 # empty = no fee set
+    assert "No group fee is set" in _suggest(admin_client, s, en, "Monthly fee", joined)["text"]
+
+
+def test_fee_rates_never_on_public_site(client):
+    for url in ["/", "/courses", "/contact"]:
+        body = client.get(url).data.decode()
+        assert "1,200" not in body and "1200" not in body, url
+        assert "Contact us for online fees" in body or url == "/contact"
+
+
+def test_not_paid_list_shows_usual_fee(admin_client):
+    joined = _past(5)
+    _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    page = admin_client.get(f"/admin/fees/not-paid?month={joined.strftime('%Y-%m')}").data.decode()
+    assert "Usual fee" in page and "₹700" in page

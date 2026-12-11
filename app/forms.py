@@ -49,7 +49,8 @@ def _not_future(form, field):
 
 class EnrolmentForm(FlaskForm):
     course = SelectField("Course", validators=[DataRequired("Please choose a course.")])
-    mode = SelectField("Where", choices=[(m, m) for m in CLASS_MODES])
+    mode = SelectField("Where", choices=[("", "Please choose")] + [(m, m) for m in CLASS_MODES],
+                       validators=[DataRequired("Please choose where the classes are.")])
     class_type = SelectField("Class type", choices=[(c, c) for c in CLASS_TYPES])
     level = SelectField("Level", choices=[(lv, lv) for lv in LEVELS])
     start_date = DateField("Start date", validators=[DataRequired("Please choose the start date.")])
@@ -87,7 +88,8 @@ class StudentForm(FlaskForm):
 class NewStudentForm(StudentForm):
     """New student + their first course in one go."""
     course = SelectField("First course", validators=[DataRequired("Please choose a course.")])
-    mode = SelectField("Where", choices=[(m, m) for m in CLASS_MODES])
+    mode = SelectField("Where", choices=[("", "Please choose")] + [(m, m) for m in CLASS_MODES],
+                       validators=[DataRequired("Please choose where the classes are.")])
     class_type = SelectField("Class type", choices=[(c, c) for c in CLASS_TYPES])
     level = SelectField("Level", choices=[(lv, lv) for lv in LEVELS])
 
@@ -101,6 +103,8 @@ class FeePaymentForm(FlaskForm):
     kind = SelectField("What is it for?", choices=[(k, k) for k in FEE_KINDS])
     enrolment = SelectField("Course", choices=[], validate_choice=False)
     month = MonthField("Month", validators=[Optional()])
+    classes = IntegerField("Number of classes (online students)", validators=[
+        Optional(), NumberRange(min=1, max=31, message="Enter a number of classes from 1 to 31.")])
     amount = DecimalField("Amount received (₹)", places=2, validators=[
         InputRequired("Please enter the amount."),
         NumberRange(min=1, max=100000, message="Enter an amount from ₹1 to ₹1,00,000."),

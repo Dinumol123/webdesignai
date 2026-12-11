@@ -3,14 +3,15 @@
 {% block title %}Fees not paid yet{% endblock %}
 {% block content %}
 {% include "admin/_fees_tabs.html" %}
-<p class="muted" style="margin-bottom:10px;">Courses running in {{ m0.strftime('%B %Y') }} with <strong>no monthly fee recorded</strong> for that month: {{ items|length }} of {{ running }}. This list shows <em>who</em> has not paid, not how much (fee amounts are not set up yet).</p>
+<p class="muted" style="margin-bottom:10px;">Courses running in {{ m0.strftime('%B %Y') }} with <strong>no monthly fee recorded</strong> for that month: {{ items|length }} of {{ running }}. "Usual fee" comes from your fee rates; it is a guide, not a bill.</p>
 {% if items %}
 <div class="table-wrap"><table>
-  <tr><th>Student</th><th>Course</th><th>Phone</th><th></th></tr>
-  {% for e in items %}
+  <tr><th>Student</th><th>Course</th><th>Usual fee</th><th>Phone</th><th></th></tr>
+  {% for e, sug in items %}
   <tr>
     <td><a href="{{ url_for('admin.student_detail', id=e.student.id) }}"><strong>{{ e.student.name }}</strong></a>{% if e.student.parent_name %}<div class="muted">Parent: {{ e.student.parent_name }}</div>{% endif %}</td>
     <td>{{ e.course_name }}<div class="muted">{{ e.class_type }} · {{ e.level }} · {{ e.mode }}</div></td>
+    <td>{% if sug[0] is not none %}<strong>₹{{ "{:,.0f}".format(sug[0]) if sug[0] == sug[0]|int else "{:,.2f}".format(sug[0]) }}</strong>{% if 'Half' in sug[1] %}<div class="muted">half month</div>{% endif %}{% else %}<span class="muted">{{ sug[1] }}</span>{% endif %}</td>
     <td>{{ e.student.phone }}</td>
     <td class="actions">
       <a class="btn btn-primary btn-sm" href="{{ url_for('admin.fee_new', id=e.student.id, enrolment=e.id, month=f.month) }}">Record payment</a>

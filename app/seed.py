@@ -1,6 +1,6 @@
 """Starting content: the same wording the owner approved on 5 Dec 2026."""
 from .extensions import db
-from .models import Achievement, Course
+from .models import Achievement, Course, FeeRate
 
 COURSES = [
     dict(title="Keyboard & Piano", slug="keyboard", icon="note", sort_order=1, price_from=700,
@@ -53,5 +53,27 @@ def seed_content():
         for a in ACHIEVEMENTS:
             db.session.add(Achievement(**a))
             added += 1
+    db.session.flush()
+    if FeeRate.query.count() == 0:
+        added += seed_fee_rates()
     db.session.commit()
+    return added
+
+
+# Owner's fee table, confirmed with worked examples on 11 Dec 2026 (PRD §6.5 FEE-01…07b).
+# Monthly fees at the institute; beginner and advanced pay the same.
+FEE_TABLE = {"keyboard": {"Group": 700, "Individual": 1200}, "guitar": {"Group": 700, "Individual": 1200},
+             "violin": {"Group": 500, "Individual": 1200}, "dance": {"Group": 600, "Individual": 1200}}
+FEE_GENERAL = {"admission": 500, "online_india_per_class": 500, "online_overseas_per_class": 1000}
+
+
+def seed_fee_rates():
+    added = 0
+    for key, rupees in FEE_GENERAL.items():
+        db.session.add(FeeRate(key=key, rupees=rupees))
+        added += 1
+    for course in Course.query.all():
+        for class_type, rupees in FEE_TABLE.get(course.slug, {}).items():
+            db.session.add(FeeRate(key=f"course-{course.id}-{class_type}", rupees=rupees))
+            added += 1
     return added

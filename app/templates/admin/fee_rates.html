@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% set section = 'fees' %}
+{% block title %}Fee rates{% endblock %}
+{% macro rate_input(k, label) %}
+<div class="field{% if errors.get(k) %} has-error{% endif %}">
+  <label for="{{ k }}">{{ label }}</label>
+  <input type="text" id="{{ k }}" name="{{ k }}" inputmode="numeric" value="{{ values.get(k) if values.get(k) is not none else '' }}" placeholder="Not set">
+  {% if errors.get(k) %}<div class="err">{{ errors[k] }}</div>{% endif %}
+</div>
+{% endmacro %}
+{% block content %}
+<p><a href="{{ url_for('admin.fees') }}">← Fees</a></p>
+<h1>Fee rates</h1>
+<p class="sub">Used only to <strong>suggest</strong> amounts when you record a payment. They are never shown on the website (the website shows the "Starting price" on each course). Whole rupees. Leave a box empty if there is no fee.</p>
+<div class="card">
+  <h2>How the suggestion works</h2>
+  <ul>
+    <li>Beginner and Advanced pay the same.</li>
+    <li>Joined on the <strong>16th or later</strong>: half the monthly fee for the first month.</li>
+    <li>Admission fee: once per course, at the institute only. Online students pay none.</li>
+    <li>Online students pay per class taken that month.</li>
+    <li>No late fee or discount is added. You can always type a different amount.</li>
+  </ul>
+</div>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <h2>Monthly fee at the institute</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Course</th><th>Group (₹ a month)</th><th>Individual (₹ a month)</th></tr>
+    {% for c in courses %}
+    <tr><td><strong>{{ c.title }}</strong>{% if not c.is_published %} <span class="muted">(hidden)</span>{% endif %}</td>
+      <td>{{ rate_input(key(c.id, 'Group'), 'Group') }}</td>
+      <td>{{ rate_input(key(c.id, 'Individual'), 'Individual') }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <h2 style="margin-top:20px">Admission and online classes</h2>
+  <div class="form-grid">
+    {% for k, label in general %}{{ rate_input(k, label ~ ' (₹)') }}{% endfor %}
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Save fee rates</button></div>
+</form>
+{% endblock %}

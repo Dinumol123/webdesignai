@@ -1,18 +1,47 @@
 {% extends "admin/base.html" %}
 {% from "admin/_form.html" import field with context %}
 {% set section = 'fees' %}
-{% block title %}Record payment – {{ s.name }}{% endblock %}
+{% block title %}Record payment – {{ s.name }}<script>
+(function () {
+  var f = document.getElementById('fee-form'), box = document.getElementById('suggest'),
+      txt = document.getElementById('suggest-text'), use = document.getElementById('suggest-use'), amount = f.elements['amount'], last = null;
+  function refresh() {
+    var q = new URLSearchParams({kind: f.elements['kind'].value, enrolment: f.elements['enrolment'].value,
+                                 month: f.elements['month'].value, classes: f.elements['classes'].value});
+    fetch(f.dataset.suggest + '?' + q.toString(), {credentials: 'same-origin'})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.text) { box.hidden = true; return; }
+        box.hidden = false; last = d.amount;
+        txt.textContent = (d.amount !== null ? 'Suggested: ' + d.label + '. ' : '') + d.text;
+        use.hidden = d.amount === null;
+        use.textContent = d.amount !== null ? 'Use ' + d.label : '';
+      }).catch(function () { box.hidden = true; });
+  }
+  use.addEventListener('click', function () { if (last !== null) { amount.value = last; amount.focus(); } });
+  ['kind', 'enrolment', 'month', 'classes'].forEach(function (n) {
+    f.elements[n].addEventListener('change', refresh); f.elements[n].addEventListener('input', refresh);
+  });
+  refresh();
+})();
+</script>
+{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('admin.student_detail', id=s.id) }}">← Back to {{ s.name }}</a></p>
 <h1>Record payment: {{ s.name }}</h1>
-<p class="sub">Type the amount you actually received. The website does not calculate fees yet. A receipt is made when you click Save.</p>
-<form class="card" method="post" novalidate>
+<p class="sub">The website suggests the usual fee from your fee rates. Check it, and type a different amount if the parent paid something else. A receipt is made when you click Save.</p>
+<form class="card" method="post" novalidate id="fee-form" data-suggest="{{ url_for('admin.fee_suggest', id=s.id) }}">
   {{ form.hidden_tag() }}
   <div class="form-grid">
     {{ field(form.kind) }}
     {{ field(form.enrolment, help="Needed for a monthly fee. For an admission fee, choose the course it is for if you like.") }}
     {{ field(form.month, help="Only for a monthly fee: the month the fee is for.") }}
-    {{ field(form.amount, help="e.g. 1200") }}
+    {{ field(form.classes, help="Only for online students: how many classes they took that month.") }}
+    <div class="field full suggest-box" id="suggest" hidden aria-live="polite">
+      <div id="suggest-text"></div>
+      <button type="button" class="btn btn-light btn-sm" id="suggest-use" hidden>Use this amount</button>
+    </div>
+    {{ field(form.amount, help="The amount you actually received.") }}
     {{ field(form.method) }}
     {{ field(form.paid_on) }}
     {{ field(form.reference, help="Optional. e.g. the UPI reference number.") }}

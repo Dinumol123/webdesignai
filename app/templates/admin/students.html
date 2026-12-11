@@ -35,7 +35,7 @@
   <tr>
     <td><a href="{{ url_for('admin.student_detail', id=s.id) }}"><strong>{{ s.name }}</strong></a>{% set age = s.age_on(today) %}{% if age is not none %} <span class="muted">({{ age }})</span>{% endif %}
       {% if s.parent_name %}<div class="muted">Parent: {{ s.parent_name }}</div>{% endif %}</td>
-    <td>{% for e in s.active_enrolments %}<div>{{ e.course_name }} <span class="muted">· {{ e.class_type }} · {{ e.level }}{{ ' · Online' if e.mode == 'Online' }}</span></div>{% else %}<span class="muted">–</span>{% endfor %}</td>
+    <td>{% for e in s.active_enrolments %}<div>{{ e.course_name }} <span class="muted">· {{ e.class_type }} · {{ e.level }}{{ ' · ' ~ e.mode if e.mode != 'At the institute' }}</span></div>{% else %}<span class="muted">–</span>{% endfor %}</td>
     <td>{{ s.phone }}</td>
     <td>{{ s.joined_on.strftime('%d %b %Y') }}</td>
     <td><span class="status status-st-{{ s.status }}">{{ s.status }}</span></td>

@@ -58,7 +58,8 @@
 | A new student joins | **📩 Enquiries** → open their enquiry → **🎓 Add as student** (or **🎓 Students** → **＋ Add Student**) | Check the details, choose the first course, Group/Individual and level → **Save**. The enquiry becomes **Admitted**. |
 | A student starts another course or stops one | **🎓 Students** → click the name | **Add another course**, or click **Finish** next to a course and choose the last class date |
 | A student stops coming | **🎓 Students** → name → **✏️ Edit** | Set Status to **Left** and the date → **Save**. Their history is kept. |
-| A parent pays a fee (cash, UPI or bank) | **🎓 Students** → name → **＋ Record payment** | Choose what it is for, the course and month, **type the amount** you received, how it was paid → **Save and make receipt** → **Print** or **Send on WhatsApp** |
+| A parent pays a fee (cash, UPI or bank) | **🎓 Students** → name → **＋ Record payment** | Choose what it is for, the course and month (for online students, the number of classes). A yellow box suggests the usual fee → click **Use ₹…** or type what you actually received → choose how it was paid → **Save and make receipt** → **Print** or **Send on WhatsApp** |
+| Change a fee (e.g. new Guitar group fee) | **🧾 Fees** → **Fee rates** | Change the number → **Save fee rates**. Old receipts do not change. The website's "Starting price" is changed separately under **🎹 Courses**. |
 | See who has not paid this month | **🧾 Fees** → **Not paid yet** | Click **Record payment** when they pay, or **💬 Remind** to send a polite WhatsApp reminder |
 | I typed a receipt wrongly | Open the receipt → **Cancel this receipt** (give a reason) | Then record the payment again correctly. Receipts are never deleted. |
 | Add the logo or main photo | **⚙️ Website Settings** → Photos | Choose the file → **Save Photos** |

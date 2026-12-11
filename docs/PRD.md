@@ -221,7 +221,7 @@ These rules come from the owner and must be used exactly when fee tracking (Opti
 | FEE-05 | Monthly fees (in person) depend on **course** and **group vs individual**; **beginner and advanced pay the same** (owner, 11 Dec 2026). **Group:** Keyboard & Piano ₹700, Guitar ₹700, Violin ₹500, Dance ₹600. **Individual:** ₹1,200 for every course. The old "Keyboard ₹1,000" (5 Dec) is not used | Guitar group → ₹700/month; Violin individual → ₹1,200/month. Worked examples sent to the owner for confirmation |
 | FEE-06 | Known amounts: Keyboard ₹1,000/month (type TBC); Keyboard/Guitar/Piano group in person from ₹700; Violin ₹500 (type TBC); Dance ₹600/month (corrected from ₹800 on 5 Dec 2026) | – |
 | FEE-07 | Overseas online: **₹1,000 per hour** (= per class). **Owner, 11 Dec 2026: paid in rupees, for the classes taken that month** | 4 classes in a month → **₹4,000** |
-| FEE-07b | **Online students inside India** (Keyboard/Piano, Guitar, Violin): **₹500 per class** (owner, 11 Dec 2026). No admission fee (FEE-02). The public website still says "Contact us for online fees" (owner rule 2) | 4 classes in a month → ₹2,000 (billing cycle assumed same as overseas: **to confirm**) |
+| FEE-07b | **Online students inside India** (Keyboard/Piano, Guitar, Violin): **₹500 per class** (owner, 11 Dec 2026), for the classes taken that month. No admission fee (FEE-02). The public website still says "Contact us for online fees" (owner rule 2) | 4 classes in a month → **₹2,000** (confirmed) |
 | FEE-08 | **Exam fees (ABRSM/RSL)** are paid separately to the exam board, not to the institute | – |
 | FEE-09 | **Owner, 11 Dec 2026: two instruments = two admission fees** (₹500 per course joined in person). Still open: late fees and discounts; fees for online students in India | Keyboard + Guitar in person → ₹500 + ₹500 = **₹1,000** |
 | FEE-10 | **Refund & cancellation rules (owner, 11 Dec 2026):** admission fee **not refundable**; if a student stops partway through a month, **that month's fee is not refunded**; missed classes → **make-up class**; tell the institute **before** stopping (no notice period set); classes cancelled by the institute → **substitute class**; fee **still payable during breaks/pauses**; fees paid **in advance for future months not refunded** if a student stops; **no refund processing fee**. Refund method for cash payments: TBC (owner: "skip now"). | Shown on `/refund-policy` |
@@ -656,7 +656,7 @@ webdesignai/
 | Soon | WhatsApp Business app auto-reply | Free, set up on the owner's phone |
 | **Phase 9A – done 11 Dec 2026** | **Student register** (admin only): students, courses per student, Active/Left. No fees. See §18.2 | Owner said "go ahead with phase 9" |
 | **Phase 9B part 1 – done 11 Dec 2026** | **Fee record book**: record fees received (cash/UPI/bank), receipts, "not paid yet this month" list. The owner types every amount. See §18.3 | No fee calculation, so owner rule 6 is respected |
-| Phase 9B part 2 – waiting | **Automatic amounts** (suggested fee due, admission, half month), fee reminders | Needs the rest of the fee table (group and advanced amounts, online students in India, late fees/discounts) confirmed with worked examples (owner rule 6) |
+| **Phase 9B part 2 – done 11 Dec 2026** | **Suggested amounts** from the owner's fee rates (§18.4). Phase 9 complete | Owner said "yes" to five worked examples |
 | Later | Reports: monthly enquiries, admissions by course, fee collection | Depends on Option B |
 | **Phase 10** | **Online payments (Razorpay)**: see §18.1 | Added to the plan 8 Dec 2026; not started |
 | Optional | Attendance, progress and exam records; parent view | Not discussed; needs a discovery interview |
@@ -689,7 +689,17 @@ The owner **types every amount**. Nothing is calculated (owner rule 6). Admin on
 | FR-FE05 | "🧾 Fees" → **Received**: payments by month with totals per method; **Not paid yet**: courses running in the month with no monthly fee recorded (who, never how much), with Record payment and a polite WhatsApp reminder |
 | FR-FE06 | Deleting a student or a course keeps fee receipts (the name on the receipt is kept); data deletion requests show the number of receipts kept |
 | FR-FE07 | Dashboard shows fees recorded this month; Privacy Policy lists fee records |
-| FR-FE08 | Part 2 (later, after the full fee table with worked examples): suggested amounts using FEE-01…09 |
+| FR-FE08 | Part 2 (built 11 Dec 2026, after the owner said "yes" to five worked examples): suggested amounts, see §18.4 |
+
+### 18.4 Phase 9B part 2 – Suggested fee amounts — **built 11 Dec 2026**
+| ID | Requirement |
+|---|---|
+| FR-FS01 | Fees → **Fee rates**: owner edits the monthly Group / Individual fee per course, the admission fee, and the per-class online fees (inside / outside India). Whole rupees; empty = no fee. Starting values = the owner's confirmed table. Never shown on the public website |
+| FR-FS02 | Enrolment "Where" is **At the institute / Online (India) / Online (outside India)** (online fee depends on it) |
+| FR-FS03 | Record payment shows a **suggestion** with the reason, and a "Use ₹…" button; the amount box is never filled in automatically |
+| FR-FS04 | Rules: admission ₹500 per course at the institute, none online; monthly fee by course + Group/Individual (Beginner = Advanced); first month half if joined on the 16th or later; online = classes × per-class rate; no late fee or discount |
+| FR-FS05 | "Not paid yet" shows the usual fee for each course |
+| FR-FS06 | Tests cover the owner's five worked examples: ₹1,200 · ₹1,100 · ₹2,300 · ₹4,000 · ₹2,000 |
 
 ### 18.1 Phase 10 – Online payments (Razorpay) — **started 11 Dec 2026, TEST MODE ONLY**
 **Prerequisites for LIVE payments (not done):** website live (Phase 8); fee rules confirmed (FEE-05, FEE-07 and FEE-09 open); Refund & Cancellation policy; owner's explicit approval to switch to live keys. Ideally Option B (student and fee tracking) so payments link to students and dues.
@@ -780,6 +790,7 @@ The owner **types every amount**. Nothing is calculated (owner rule 6). Admin on
 | 10 Dec 2026 | **Legal pages (drafts):** Privacy Policy aligned with the DPDP Act 2023 and Terms & Conditions under Indian law, linked in the footer and from the enquiry consent box (which now includes the parent/guardian declaration). Pending owner approval and advocate review; TBC items listed in §17 |
 | 11 Dec 2026 | **Razorpay in TEST MODE only** (owner request): owner-created payment links with an owner-typed amount, server-side order, signature verification, Paid/Failed/Cancelled records. Live mode impossible without a code change and the owner's approval; fee rules still not calculated |
 | 11 Dec 2026 | **Data deletion + third legal document** (owner said "go ahead" with the recommended options): "Request data deletion" page with owner approval in the admin panel (no user accounts); **Refund & Cancellation Policy** as the third document (refund rules TBC); all linked in the footer |
+| 11 Dec 2026 | **Worked examples confirmed** (owner replied "yes" to the five examples: ₹1,200 / ₹1,100 / ₹2,300 / ₹4,000 / ₹2,000, in the same reply that approved pushing to GitHub). Suggested fee amounts built (§18.4); the owner always confirms the amount |
 | 11 Dec 2026 | **Fee table completed:** beginner and advanced pay the same; Group ₹700/₹700/₹500/₹600 (Keyboard & Piano/Guitar/Violin/Dance), Individual ₹1,200; online inside India ₹500 per class; overseas ₹1,000 per class; no late fee or discount. Automatic amounts still wait for the owner's "yes" to the worked examples |
 | 11 Dec 2026 | **Phase 9 split** (owner: "go ahead with phase 9"): **9A student register built now** (admin only, no fees); **9B fees waits** for the full fee table with worked examples (owner rule 6) |
 | 11 Dec 2026 | **Fee answers:** Individual Beginner ₹1,200/month for all courses; two instruments = two admission fees; overseas online = rupees, for classes taken that month. **Phase 9B part 1 (fee record book, owner types every amount) built**; automatic amounts wait for the rest of the fee table |
