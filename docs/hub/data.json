@@ -50,6 +50,10 @@
   "changes": [
     {
       "date": "2026-12-11",
+      "text": "Your payment test worked; fixed: online courses now switch to \"Online classes (4)\" by themselves"
+    },
+    {
+      "date": "2026-12-11",
       "text": "You tried the student register and \"Class done\": works fine"
     },
     {
@@ -642,15 +646,15 @@
       "s": "test",
       "p": 9,
       "who": "You",
-      "d": "\"Class done\" tried by you on 11 Dec 2026. Still to try: recording a 4-class payment (₹2,000 / ₹4,000)."
+      "d": "Tried by you. Fixed after your test: an online course now switches to \"Online classes (4)\" by itself. Please record one more test payment."
     },
     {
       "id": "receipts",
       "t": "Fee record book and receipts",
-      "s": "test",
+      "s": "done",
       "p": 9,
       "who": "You",
-      "d": "Built: record fees you receive, print or WhatsApp receipts, see who has not paid this month (🧾 Fees). You type the amounts."
+      "d": "You recorded a payment and saw the receipt on 11 Dec 2026: works fine."
     },
     {
       "id": "pay-fee-rules",
