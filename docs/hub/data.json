@@ -15,7 +15,7 @@
     }
   },
   "tests": {
-    "passed": 73,
+    "passed": 74,
     "failed": 0,
     "run": "2026-12-11"
   },
@@ -23,6 +23,8 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Refund policy: breaks, advance fees and processing fee",
+      "2026-12-11 Update project hub: refund rules",
       "2026-12-11 Refund policy: owner's refund and cancellation rules",
       "2026-12-11 Update project hub: data deletion and refund policy",
       "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
@@ -30,9 +32,7 @@
       "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
       "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)",
       "2026-12-10 Update project hub: legal pages",
-      "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)",
-      "2026-12-10 Update project hub: local SEO and Google Business Profile",
-      "2026-12-10 Local SEO and Google Business Profile link-up"
+      "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Refund policy updated: fee still paid during breaks, advance fees not refunded, no refund processing fee"
+    },
     {
       "date": "2026-12-11",
       "text": "Your refund rules added to the Refund and Cancellation Policy"
@@ -762,7 +766,7 @@
       "s": "test",
       "p": 7,
       "who": "You",
-      "d": "Your refund rules are now on the page: admission fee not refundable, no refund for a month in progress, make-up classes, tell us before stopping, substitute class if we cancel. A few small points are still TBC."
+      "d": "Your refund rules are on the page: admission fee and advance fees not refundable, no refund for a month in progress, fee still paid during breaks, make-up and substitute classes, no refund fee. Only the cash refund method is still TBC."
     },
     {
       "id": "legal-review",
@@ -869,7 +873,7 @@
       "card": "legal-pages"
     },
     {
-      "item": "Refund details still open: breaks/pauses, advance fees, cash refund method, refund fee",
+      "item": "Refund policy: how cash payments are refunded (you chose to decide later)",
       "why": "Finish the Refund and Cancellation Policy (needed for real payments)",
       "status": "Waiting on you",
       "card": "legal-third"
