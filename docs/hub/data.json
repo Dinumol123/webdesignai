@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Website and admin panel built and tested (83 checks passing). New: a private Student register in the admin panel (no fees yet). Next: try adding a student, and send your full fee table so fee tracking (9B) can be planned.",
+  "summary": "Website and admin panel built and tested (92 checks passing). New: a fee record book with receipts and a \"not paid yet\" list (you type the amounts). Next: try recording a fee, and send the remaining fees (group, advanced, online in India) so amounts can be filled in automatically.",
   "environments": {
     "development": {
       "server": "running",
@@ -15,14 +15,16 @@
     }
   },
   "tests": {
-    "passed": 83,
+    "passed": 92,
     "failed": 0,
-    "run": "2026-12-11"
+    "failing": []
   },
   "version_control": {
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Phase 9B part 1: fee record book (owner types amounts)",
+      "2026-12-11 Update project hub: Phase 9A student register",
       "2026-12-11 Phase 9A: student register (admin only, no fees)",
       "2026-12-11 Update project hub: refund rules round 2",
       "2026-12-11 Refund policy: breaks, advance fees and processing fee",
@@ -30,9 +32,7 @@
       "2026-12-11 Refund policy: owner's refund and cancellation rules",
       "2026-12-11 Update project hub: data deletion and refund policy",
       "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
-      "2026-12-11 Update project hub: Razorpay test mode",
-      "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
-      "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)"
+      "2026-12-11 Update project hub: Razorpay test mode"
     ]
   },
   "stats": {
@@ -48,6 +48,14 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Your fee answers recorded: individual beginner ₹1,200; two instruments = two admission fees; overseas paid in rupees per class taken"
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Fee record book added: record cash/UPI/bank fees, print or WhatsApp receipts, see who has not paid this month"
+    },
     {
       "date": "2026-12-11",
       "text": "Student register added to the admin panel (students and their courses, Active/Left). Fees not included yet."
@@ -173,7 +181,7 @@
     {
       "id": 9,
       "name": "Future: students and fees",
-      "d": "9A student register built; 9B fees wait for confirmed fee rules"
+      "d": "Student register and fee record book built; automatic fee amounts wait for the rest of the fee table"
     },
     {
       "id": 10,
@@ -606,19 +614,19 @@
     },
     {
       "id": "option-b",
-      "t": "Fee tracking (Phase 9B)",
+      "t": "Automatic fee amounts (9B part 2)",
       "s": "wait",
       "p": 9,
-      "who": "You + Claude",
-      "d": "Waiting for your full fee table with worked examples before any fee is calculated."
+      "who": "You",
+      "d": "Waiting for the rest of your fee table: group fees, advanced fees, online students in India, late fees or discounts."
     },
     {
       "id": "receipts",
-      "t": "Receipts and pending-fee list",
-      "s": "plan",
+      "t": "Fee record book and receipts",
+      "s": "test",
       "p": 9,
-      "who": "Claude",
-      "d": "Part of Option B (cash and UPI receipts); online payment receipts are in Phase 10."
+      "who": "You",
+      "d": "Built: record fees you receive, print or WhatsApp receipts, see who has not paid this month (🧾 Fees). You type the amounts."
     },
     {
       "id": "pay-fee-rules",
@@ -626,7 +634,7 @@
       "s": "plan",
       "p": 10,
       "who": "You",
-      "d": "Final fees per course, level and class type, overseas currency, admission rule for two instruments."
+      "d": "Answered 11 Dec: individual beginner ₹1,200, two admission fees for two instruments, overseas in rupees per class taken. Still needed: group and advanced fees, online students in India."
     },
     {
       "id": "pay-items",
