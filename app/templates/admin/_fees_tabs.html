@@ -7,6 +7,7 @@
 <div class="actions" style="margin-bottom:14px;">
   <a class="btn btn-sm {{ 'btn-primary' if tab == 'received' else 'btn-light' }}" href="{{ url_for('admin.fees', month=f.month) }}">Received</a>
   <a class="btn btn-sm {{ 'btn-primary' if tab == 'pending' else 'btn-light' }}" href="{{ url_for('admin.fees_pending', month=f.month) }}">Not paid yet</a>
+  <a class="btn btn-sm btn-light" href="{{ url_for('admin.online_classes') }}">Online classes</a>
   <a class="btn btn-sm btn-light" href="{{ url_for('admin.fee_rates') }}">Fee rates</a>
 </div>
 <div class="actions month-nav" style="margin-bottom:14px;">

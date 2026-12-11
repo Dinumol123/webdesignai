@@ -1070,10 +1070,10 @@ def _join(admin_client, course, class_type, mode, joined, name="Example Kid"):
     return s, s.enrolments[0]
 
 
-def _suggest(admin_client, s, en, kind, month, classes=None):
-    q = {"enrolment": en.id, "kind": kind, "month": month.strftime("%Y-%m")}
-    if classes:
-        q["classes"] = classes
+def _suggest(admin_client, s, en, kind, month=None):
+    q = {"enrolment": en.id, "kind": kind}
+    if month:
+        q["month"] = month.strftime("%Y-%m")
     return admin_client.get(f"/admin/students/{s.id}/fees/suggest", query_string=q).get_json()
 
 
@@ -1113,18 +1113,84 @@ def test_example_3_keyboard_and_dance_two_admissions(admin_client):
     assert total == 2300                                                                 # 1,000 + 700 + 600
 
 
-def test_example_4_overseas_online_per_class(admin_client):
+PACK = "Online classes (4)"
+
+
+def test_example_4_overseas_online_pays_4_classes_in_advance(admin_client):
     joined = _past(5)
-    s, en = _join(admin_client, "Guitar", "Individual", "Online (outside India)", joined)
+    s, en = _join(admin_client, "Violin", "Individual", "Online (outside India)", joined)
     assert _suggest(admin_client, s, en, "Admission fee", joined)["amount"] is None       # no admission online
-    assert "per class" in _suggest(admin_client, s, en, "Monthly fee", joined)["text"]
-    assert _suggest(admin_client, s, en, "Monthly fee", joined, classes=4)["amount"] == 4000
+    assert _suggest(admin_client, s, en, PACK)["amount"] == 4000                        # 4 × ₹1,000
+    assert "4 classes in advance" in _suggest(admin_client, s, en, "Monthly fee", joined)["text"]
 
 
-def test_example_5_online_inside_india_per_class(admin_client):
+def test_example_5_online_inside_india_pays_4_classes_in_advance(admin_client):
     joined = _past(5)
-    s, en = _join(admin_client, "Violin", "Group", "Online (India)", joined)
-    assert _suggest(admin_client, s, en, "Monthly fee", joined, classes=4)["amount"] == 2000
+    s, en = _join(admin_client, "Guitar", "Group", "Online (India)", joined)
+    assert _suggest(admin_client, s, en, PACK)["amount"] == 2000                        # 4 × ₹500
+
+
+def _main(html):
+    """Only the visible page content (not the <title> in <head>)."""
+    return html.split("<main", 1)[1]
+
+
+def _class_done(admin_client, s, en, day=None, follow=False):
+    return admin_client.post(f"/admin/students/{s.id}/courses/{en.id}/class-done",
+                             data={"cd-held_on": (day or date.today()).isoformat()}, follow_redirects=follow)
+
+
+def test_online_4_classes_cycle(admin_client):
+    from app.models import Enrolment
+    joined = _past(1)
+    s, en = _join(admin_client, "Guitar", "Group", "Online (India)", joined)
+    due = _main(admin_client.get("/admin/fees/not-paid").data.decode())
+    assert "next 4 classes to pay" in due and "Example Kid" in due.split("next 4 classes to pay")[1]   # pay before class 1
+    # the form opens on "Online classes (4)" for an online course
+    form = admin_client.get(f"/admin/students/{s.id}/fees/new?enrolment={en.id}").data.decode()
+    assert 'value="Online classes (4)" selected' in form or 'selected value="Online classes (4)"' in form
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, month="", amount="2000"))
+    assert db.session.get(Enrolment, en.id).online_balance() == (4, 0, 4)
+    assert "Example Kid" not in _main(admin_client.get("/admin/fees/not-paid").data.decode()).split("next 4 classes to pay")[1]
+    for _ in range(2):
+        _class_done(admin_client, s, en, joined)
+    assert "1 paid class left" in _class_done(admin_client, s, en, joined, follow=True).data.decode()
+    assert "used all paid classes" in _class_done(admin_client, s, en, joined, follow=True).data.decode()
+    en = db.session.get(Enrolment, en.id)
+    assert en.online_balance() == (4, 4, 0)
+    assert "Example Kid" in _main(admin_client.get("/admin/fees/not-paid").data.decode()).split("next 4 classes to pay")[1]
+    # second payment covers classes 5 to 8
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, month="", amount="2000"))
+    from app.models import FeePayment
+    second = FeePayment.query.order_by(FeePayment.id.desc()).first()
+    assert "classes 5 to 8" in admin_client.get(f"/admin/fees/{second.id}").data.decode()
+    assert db.session.get(Enrolment, en.id).online_balance() == (8, 4, 4)
+    # undo removes the last class
+    admin_client.post(f"/admin/students/{s.id}/courses/{en.id}/class-undo")
+    assert db.session.get(Enrolment, en.id).online_balance() == (8, 3, 5)
+
+
+def test_class_done_checks(admin_client):
+    joined = _past(1)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    assert _class_done(admin_client, s, en).status_code == 404                          # only online courses
+    o, oen = _join(admin_client, "Guitar", "Group", "Online (India)", joined, name="Online Kid")
+    page = _class_done(admin_client, o, oen, date.today() + timedelta(days=2), follow=True).data.decode()
+    assert "cannot be in the future" in page and oen.classes_held == []
+    page = _class_done(admin_client, o, oen, joined - timedelta(days=1), follow=True).data.decode()
+    assert "before the course start date" in page
+    assert "Online Kid" in admin_client.get("/admin/online-classes").data.decode()
+    assert "Example Kid" not in admin_client.get("/admin/online-classes").data.decode()
+
+
+def test_4_class_payment_only_for_online_courses(admin_client):
+    from app.models import FeePayment
+    joined = _past(1)
+    s, en = _join(admin_client, "Guitar", "Group", "At the institute", joined)
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, month="", amount="2000"))
+    assert "only for online courses" in r.data.decode() and FeePayment.query.count() == 0
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, enrolment="", month="", amount="2000"))
+    assert "choose the online course" in r.data.decode() and FeePayment.query.count() == 0
 
 
 def test_beginner_and_advanced_pay_the_same(admin_client):
@@ -1170,3 +1236,18 @@ def test_not_paid_list_shows_usual_fee(admin_client):
     _join(admin_client, "Guitar", "Group", "At the institute", joined)
     page = admin_client.get(f"/admin/fees/not-paid?month={joined.strftime('%Y-%m')}").data.decode()
     assert "Usual fee" in page and "₹700" in page
+
+
+
+def test_fee_pages_have_clean_titles_and_script_in_page(admin_client):
+    import re
+    joined = _past(1)
+    s, en = _join(admin_client, "Guitar", "Group", "Online (India)", joined)
+    for url in ["/admin/fees", "/admin/fees/not-paid", "/admin/online-classes", "/admin/fees/rates",
+                f"/admin/students/{s.id}", f"/admin/students/{s.id}/fees/new"]:
+        html = admin_client.get(url).data.decode()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        assert "<" not in title and len(title) < 120, url
+    form = _main(admin_client.get(f"/admin/students/{s.id}/fees/new").data.decode())
+    assert "fetch(f.dataset.suggest" in form and "Online students: next 4 classes to pay" in _main(
+        admin_client.get("/admin/fees/not-paid").data.decode())

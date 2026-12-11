@@ -23,7 +23,7 @@
   <dl class="detail">
     <dt>Student</dt><dd>{{ p.student_name }}</dd>
     {% if p.student and p.student.parent_name %}<dt>Parent / guardian</dt><dd>{{ p.student.parent_name }}</dd>{% endif %}
-    <dt>For</dt><dd>{{ p.kind }}{% if p.course_name %} – {{ p.course_name }}{% endif %}{% if p.month %} – {{ p.month.strftime('%B %Y') }}{% endif %}</dd>
+    <dt>For</dt><dd>{{ p.kind }}{% if p.course_name %} – {{ p.course_name }}{% endif %}{% if p.month %} – {{ p.month.strftime('%B %Y') }}{% endif %}{% if pack_range %} – classes {{ pack_range[0] }} to {{ pack_range[1] }}{% endif %}</dd>
     <dt>Amount received</dt><dd><strong>₹{{ "{:,.2f}".format(p.amount_rupees) }}</strong></dd>
     <dt>Paid by</dt><dd>{{ p.method }}{% if p.reference %} (ref. {{ p.reference }}){% endif %}</dd>
   </dl>

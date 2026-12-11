@@ -232,10 +232,23 @@ class Enrolment(TimestampMixin, db.Model):
 
     student = db.relationship("Student", back_populates="enrolments")
     course = db.relationship("Course")
+    classes_held = db.relationship("ClassHeld", back_populates="enrolment", cascade="all, delete-orphan",
+                                   order_by="ClassHeld.held_on")
 
     @property
     def is_active(self):
         return self.end_date is None
+
+    @property
+    def is_online(self):
+        return self.mode.startswith("Online")
+
+    def online_balance(self):
+        """(classes paid, classes done, classes left). Paid = 4 per non-cancelled 4-class payment."""
+        packs = FeePayment.query.filter_by(enrolment_id=self.id, kind=ONLINE_PACK_KIND, cancelled=False).count()
+        paid = packs * ONLINE_PACK_CLASSES
+        done = len(self.classes_held)
+        return paid, done, paid - done
 
 
 # ---------------------------------------------------------------- Phase 9B part 1: fee record book
@@ -243,7 +256,9 @@ class Enrolment(TimestampMixin, db.Model):
 # Fee records are accounting records: they are never deleted (a mistake is "cancelled"), and they are kept
 # if the student record is deleted (student_name text is kept).
 
-FEE_KINDS = ["Monthly fee", "Admission fee", "Other"]
+ONLINE_PACK_CLASSES = 4   # owner, 11 Dec 2026: online students pay in advance for 4 classes at a time
+ONLINE_PACK_KIND = "Online classes (4)"
+FEE_KINDS = ["Monthly fee", ONLINE_PACK_KIND, "Admission fee", "Other"]
 FEE_METHODS = ["Cash", "UPI", "Bank transfer", "Other"]
 
 
@@ -287,3 +302,13 @@ class FeeRate(db.Model):
     __tablename__ = "fee_rates"
     key = db.Column(db.String(64), primary_key=True)
     rupees = db.Column(db.Integer, nullable=False)
+
+
+class ClassHeld(TimestampMixin, db.Model):
+    """One online class given ("Class done"), used to know when the next 4-class payment is due."""
+    __tablename__ = "classes_held"
+    id = db.Column(db.Integer, primary_key=True)
+    enrolment_id = db.Column(db.Integer, db.ForeignKey("enrolments.id", ondelete="CASCADE"), nullable=False, index=True)
+    held_on = db.Column(db.Date, nullable=False)
+
+    enrolment = db.relationship("Enrolment", back_populates="classes_held")

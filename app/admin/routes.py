@@ -11,9 +11,10 @@ from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm
                      DataRequestCompleteForm, DataRequestRejectForm, GalleryUploadForm, LoginForm,
                      PaymentNotesForm, PaymentRequestForm, SiteImagesForm,
                      EndEnrolmentForm, EnrolmentForm, NewStudentForm, StudentForm,
-                     FeeCancelForm, FeePaymentForm)
+                     ClassDoneForm, FeeCancelForm, FeePaymentForm)
 from .. import payments
-from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, PAYMENT_STATUSES,
+from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, ONLINE_PACK_CLASSES,
+                      ONLINE_PACK_KIND, PAYMENT_STATUSES, ClassHeld,
                       STUDENT_STATUSES, Achievement, Admin, Course, DataRequest, Enquiry, Enrolment, Event,
                       FeePayment, FeeRate, GalleryItem, LoginAttempt, PaymentRequest, Student, utcnow)
 from .. import fees as fee_rules
@@ -773,7 +774,7 @@ def student_detail(id):
     form.start_date.data = date.today()
     fees = FeePayment.query.filter_by(student_id=s.id).order_by(FeePayment.paid_on.desc(), FeePayment.id.desc()).all()
     return render_template("admin/student_detail.html", s=s, form=form, end_form=EndEnrolmentForm(prefix="end"),
-                           today=date.today(), fees=fees)
+                           today=date.today(), fees=fees, cd_form=ClassDoneForm(prefix="cd"), pack=ONLINE_PACK_CLASSES)
 
 
 @bp.route("/students/<int:id>/courses", methods=["POST"])
@@ -892,8 +893,11 @@ def fees_pending():
     paid_ids = {r[0] for r in db.session.query(FeePayment.enrolment_id).filter(
         FeePayment.kind == "Monthly fee", FeePayment.month == m0, FeePayment.cancelled.is_(False),
         FeePayment.enrolment_id.isnot(None))}
-    items = [(e, fee_rules.suggest(e, "Monthly fee", m0)) for e in running if e.id not in paid_ids]
-    return render_template("admin/fees_pending.html", items=items, running=len(running), m0=m0,
+    in_person = [e for e in running if not e.is_online]
+    items = [(e, fee_rules.suggest(e, "Monthly fee", m0)) for e in in_person if e.id not in paid_ids]
+    online_due = [(e, e.online_balance(), fee_rules.suggest(e, ONLINE_PACK_KIND)) for e in _online_running()]
+    online_due = [x for x in online_due if x[1][2] <= 0]
+    return render_template("admin/fees_pending.html", items=items, running=len(in_person), m0=m0, online_due=online_due,
                            f={"month": m0.strftime("%Y-%m")},
                            prev=(m0 - timedelta(days=1)).strftime("%Y-%m"), next=(m1 + timedelta(days=1)).strftime("%Y-%m"))
 
@@ -907,10 +911,17 @@ def fee_new(id):
         form.paid_on.data = date.today()
         form.month.data = _month_arg(request.args.get("month"))
         en_arg = request.args.get("enrolment", "")
-        if en_arg in {v for v, _ in form.enrolment.choices}:
+        if en_arg and en_arg in {v for v, _ in form.enrolment.choices}:
             form.enrolment.data = en_arg
+            chosen = db.session.get(Enrolment, int(en_arg))
+            if chosen and chosen.is_online:
+                form.kind.data = ONLINE_PACK_KIND
     if form.validate_on_submit():
         en = db.session.get(Enrolment, int(form.enrolment.data)) if form.enrolment.data else None
+        if form.kind.data == ONLINE_PACK_KIND and en and not en.is_online:
+            form.enrolment.errors = list(form.enrolment.errors) + [
+                "This course is at the institute. 4-class payments are only for online courses."]
+            return render_template("admin/fee_form.html", s=s, form=form, ask_again=False)
         month = form.month.data.replace(day=1) if (form.kind.data == "Monthly fee" and form.month.data) else None
         if month and en and FeePayment.query.filter_by(enrolment_id=en.id, kind="Monthly fee", month=month,
                                                          cancelled=False).first() and not request.form.get("confirm_again"):
@@ -933,7 +944,12 @@ def fee_new(id):
 @bp.route("/fees/<int:id>")
 def fee_receipt(id):
     p = db.get_or_404(FeePayment, id)
-    return render_template("admin/fee_receipt.html", p=p, cancel_form=FeeCancelForm())
+    pack_range = None
+    if p.kind == ONLINE_PACK_KIND and p.enrolment_id and not p.cancelled:
+        before = FeePayment.query.filter(FeePayment.enrolment_id == p.enrolment_id, FeePayment.kind == ONLINE_PACK_KIND,
+                                         FeePayment.cancelled.is_(False), FeePayment.id < p.id).count()
+        pack_range = (before * ONLINE_PACK_CLASSES + 1, (before + 1) * ONLINE_PACK_CLASSES)
+    return render_template("admin/fee_receipt.html", p=p, cancel_form=FeeCancelForm(), pack_range=pack_range)
 
 
 @bp.route("/fees/<int:id>/cancel", methods=["POST"])
@@ -965,10 +981,7 @@ def fee_suggest(id):
         if en is None or en.student_id != s.id:
             abort(404)
     month = _month_arg(request.args.get("month")) if request.args.get("month") else None
-    classes = request.args.get("classes", type=int)
-    if classes is not None and not 1 <= classes <= 31:
-        classes = None
-    amount, text = fee_rules.suggest(en, request.args.get("kind", ""), month, classes)
+    amount, text = fee_rules.suggest(en, request.args.get("kind", ""), month)
     return {"amount": amount, "text": text, "label": fee_rules.rupees_text(amount) if amount is not None else ""}
 
 
@@ -1012,3 +1025,66 @@ def fee_rates():
             return redirect(url_for("admin.fee_rates"))
     return render_template("admin/fee_rates.html", courses=courses, general=GENERAL_RATES, values=values,
                            errors=errors, form=form, key=fee_rules.course_key)
+
+
+# ------------------------------------------------------------------ online classes: "Class done" (owner chose option b)
+# Online students pay for 4 classes in advance; after 4 classes they appear in "Not paid yet".
+
+def _online_running():
+    return (Enrolment.query.join(Student)
+            .filter(Enrolment.end_date.is_(None), Student.status == "Active", Enrolment.mode.like("Online%"))
+            .order_by(Student.name, Enrolment.course_name).all())
+
+
+def _back_to(default):
+    target = request.form.get("next", "")
+    return redirect(target if target.startswith("/admin/") and not target.startswith("//") else default)
+
+
+@bp.route("/online-classes")
+def online_classes():
+    items = [(e, e.online_balance()) for e in _online_running()]
+    return render_template("admin/online_classes.html", items=items, today=date.today(),
+                           form=ClassDoneForm(prefix="cd"), pack=ONLINE_PACK_CLASSES)
+
+
+@bp.route("/students/<int:id>/courses/<int:eid>/class-done", methods=["POST"])
+def class_done(id, eid):
+    s = db.get_or_404(Student, id)
+    en = db.get_or_404(Enrolment, eid)
+    if en.student_id != s.id or not en.is_online:
+        abort(404)
+    form = ClassDoneForm(prefix="cd")
+    default = url_for("admin.student_detail", id=s.id)
+    if not en.is_active:
+        flash("This course is finished. Classes cannot be added.", "error")
+    elif not form.validate_on_submit():
+        flash("; ".join(form.held_on.errors) or "Please choose the class date.", "error")
+    elif form.held_on.data < en.start_date:
+        flash("The class date cannot be before the course start date.", "error")
+    else:
+        db.session.add(ClassHeld(enrolment_id=en.id, held_on=form.held_on.data))
+        db.session.commit()
+        paid, done, left = en.online_balance()
+        if left > 0:
+            flash(f"Class saved for {s.name}: {left} paid class{'es' if left != 1 else ''} left.", "success")
+        elif left == 0:
+            flash(f"Class saved. {s.name} has used all paid classes: the next {ONLINE_PACK_CLASSES} classes "
+                  "should be paid before the next class.", "warning")
+        else:
+            flash(f"Class saved. {s.name} has {-left} class{'es' if left != -1 else ''} not paid yet.", "warning")
+    return _back_to(default)
+
+
+@bp.route("/students/<int:id>/courses/<int:eid>/class-undo", methods=["POST"])
+def class_undo(id, eid):
+    s = db.get_or_404(Student, id)
+    en = db.get_or_404(Enrolment, eid)
+    if en.student_id != s.id:
+        abort(404)
+    if DeleteForm().validate_on_submit() and en.classes_held:
+        last = max(en.classes_held, key=lambda c: (c.held_on, c.id))
+        db.session.delete(last)
+        db.session.commit()
+        flash(f"Removed the class of {last.held_on.strftime('%d %b %Y')}.", "success")
+    return _back_to(url_for("admin.student_detail", id=s.id))

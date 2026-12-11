@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% set section = 'fees' %}
+{% block title %}Online classes{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.fees') }}">← Fees</a></p>
+<h1>Online classes</h1>
+<p class="sub">Tap <strong>Class done</strong> after each online class. Online students pay for {{ pack }} classes before they start; when the paid classes are used up, they appear in <a href="{{ url_for('admin.fees_pending') }}">Not paid yet</a>.</p>
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Student</th><th>Course</th><th>Classes</th><th>Class done</th></tr>
+  {% for e, bal in items %}
+  <tr>
+    <td><a href="{{ url_for('admin.student_detail', id=e.student.id) }}"><strong>{{ e.student.name }}</strong></a></td>
+    <td>{{ e.course_name }}<div class="muted">{{ e.mode }}</div></td>
+    <td><span class="online-bal{% if bal[2] <= 0 %} due{% endif %}">{{ bal[1] }} done of {{ bal[0] }} paid</span>
+      <div class="muted">{% if bal[2] > 0 %}{{ bal[2] }} left{% elif bal[2] == 0 %}next {{ pack }} to pay{% else %}{{ -bal[2] }} not paid{% endif %}</div></td>
+    <td>
+      <form class="inline class-done" method="post" action="{{ url_for('admin.class_done', id=e.student.id, eid=e.id) }}" novalidate>
+        {{ form.hidden_tag() }}
+        <input type="hidden" name="next" value="{{ url_for('admin.online_classes') }}">
+        <input type="date" name="cd-held_on" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" aria-label="Class date">
+        <button class="btn btn-primary btn-sm" type="submit">✓ Class done</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card empty">No active online students. When you add a course to a student, choose <strong>Online (India)</strong> or <strong>Online (outside India)</strong>.</div>
+{% endif %}
+{% endblock %}

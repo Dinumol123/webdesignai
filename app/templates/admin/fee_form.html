@@ -1,13 +1,39 @@
 {% extends "admin/base.html" %}
 {% from "admin/_form.html" import field with context %}
 {% set section = 'fees' %}
-{% block title %}Record payment – {{ s.name }}<script>
+{% block title %}Record payment – {{ s.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.student_detail', id=s.id) }}">← Back to {{ s.name }}</a></p>
+<h1>Record payment: {{ s.name }}</h1>
+<p class="sub">The website suggests the usual fee from your fee rates. Check it, and type a different amount if the parent paid something else. A receipt is made when you click Save.</p>
+<form class="card" method="post" novalidate id="fee-form" data-suggest="{{ url_for('admin.fee_suggest', id=s.id) }}">
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.kind) }}
+    {{ field(form.enrolment, help="Needed for a monthly fee. For an admission fee, choose the course it is for if you like.") }}
+    {{ field(form.month, help="Only for a monthly fee: the month the fee is for. Not needed for online classes.") }}
+    <div class="field full suggest-box" id="suggest" hidden aria-live="polite">
+      <div id="suggest-text"></div>
+      <button type="button" class="btn btn-light btn-sm" id="suggest-use" hidden>Use this amount</button>
+    </div>
+    {{ field(form.amount, help="The amount you actually received.") }}
+    {{ field(form.method) }}
+    {{ field(form.paid_on) }}
+    {{ field(form.reference, help="Optional. e.g. the UPI reference number.") }}
+    {{ field(form.notes, cls="full", help="Only you can see these notes.") }}
+    {% if ask_again %}
+    <div class="field full"><label class="check"><input type="checkbox" name="confirm_again" value="1"> <span>Yes, this is a second payment for the same course and month</span></label></div>
+    {% endif %}
+  </div>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Save and make receipt</button></div>
+</form>
+<script>
 (function () {
   var f = document.getElementById('fee-form'), box = document.getElementById('suggest'),
       txt = document.getElementById('suggest-text'), use = document.getElementById('suggest-use'), amount = f.elements['amount'], last = null;
   function refresh() {
     var q = new URLSearchParams({kind: f.elements['kind'].value, enrolment: f.elements['enrolment'].value,
-                                 month: f.elements['month'].value, classes: f.elements['classes'].value});
+                                 month: f.elements['month'].value});
     fetch(f.dataset.suggest + '?' + q.toString(), {credentials: 'same-origin'})
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -19,37 +45,10 @@
       }).catch(function () { box.hidden = true; });
   }
   use.addEventListener('click', function () { if (last !== null) { amount.value = last; amount.focus(); } });
-  ['kind', 'enrolment', 'month', 'classes'].forEach(function (n) {
+  ['kind', 'enrolment', 'month'].forEach(function (n) {
     f.elements[n].addEventListener('change', refresh); f.elements[n].addEventListener('input', refresh);
   });
   refresh();
 })();
 </script>
-{% endblock %}
-{% block content %}
-<p><a href="{{ url_for('admin.student_detail', id=s.id) }}">← Back to {{ s.name }}</a></p>
-<h1>Record payment: {{ s.name }}</h1>
-<p class="sub">The website suggests the usual fee from your fee rates. Check it, and type a different amount if the parent paid something else. A receipt is made when you click Save.</p>
-<form class="card" method="post" novalidate id="fee-form" data-suggest="{{ url_for('admin.fee_suggest', id=s.id) }}">
-  {{ form.hidden_tag() }}
-  <div class="form-grid">
-    {{ field(form.kind) }}
-    {{ field(form.enrolment, help="Needed for a monthly fee. For an admission fee, choose the course it is for if you like.") }}
-    {{ field(form.month, help="Only for a monthly fee: the month the fee is for.") }}
-    {{ field(form.classes, help="Only for online students: how many classes they took that month.") }}
-    <div class="field full suggest-box" id="suggest" hidden aria-live="polite">
-      <div id="suggest-text"></div>
-      <button type="button" class="btn btn-light btn-sm" id="suggest-use" hidden>Use this amount</button>
-    </div>
-    {{ field(form.amount, help="The amount you actually received.") }}
-    {{ field(form.method) }}
-    {{ field(form.paid_on) }}
-    {{ field(form.reference, help="Optional. e.g. the UPI reference number.") }}
-    {{ field(form.notes, cls="full", help="Only you can see these notes. e.g. '4 classes in November' for an online student.") }}
-    {% if ask_again %}
-    <div class="field full"><label class="check"><input type="checkbox" name="confirm_again" value="1"> <span>Yes, this is a second payment for the same course and month</span></label></div>
-    {% endif %}
-  </div>
-  <div class="form-foot"><button class="btn btn-primary" type="submit">Save and make receipt</button></div>
-</form>
 {% endblock %}

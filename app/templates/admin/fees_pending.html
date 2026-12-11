@@ -3,7 +3,7 @@
 {% block title %}Fees not paid yet{% endblock %}
 {% block content %}
 {% include "admin/_fees_tabs.html" %}
-<p class="muted" style="margin-bottom:10px;">Courses running in {{ m0.strftime('%B %Y') }} with <strong>no monthly fee recorded</strong> for that month: {{ items|length }} of {{ running }}. "Usual fee" comes from your fee rates; it is a guide, not a bill.</p>
+<p class="muted" style="margin-bottom:10px;"><strong>At the institute:</strong> courses running in {{ m0.strftime('%B %Y') }} with <strong>no monthly fee recorded</strong> for that month: {{ items|length }} of {{ running }}. "Usual fee" comes from your fee rates; it is a guide, not a bill.</p>
 {% if items %}
 <div class="table-wrap"><table>
   <tr><th>Student</th><th>Course</th><th>Usual fee</th><th>Phone</th><th></th></tr>
@@ -23,5 +23,27 @@
 </table></div>
 {% else %}
 <div class="card empty">{% if running %}Everyone has a monthly fee recorded for {{ m0.strftime('%B %Y') }}. 🎉{% else %}No courses were running in {{ m0.strftime('%B %Y') }}.{% endif %}</div>
+{% endif %}
+<h2 style="margin-top:26px">Online students: next 4 classes to pay</h2>
+<p class="muted" style="margin-bottom:10px;">Online students who have used all their paid classes (or have not paid yet). They should pay for the next 4 classes before their next class. Not linked to a month.</p>
+{% if online_due %}
+<div class="table-wrap"><table>
+  <tr><th>Student</th><th>Course</th><th>Classes</th><th>To pay</th><th></th></tr>
+  {% for e, bal, sug in online_due %}
+  <tr>
+    <td><a href="{{ url_for('admin.student_detail', id=e.student.id) }}"><strong>{{ e.student.name }}</strong></a></td>
+    <td>{{ e.course_name }}<div class="muted">{{ e.mode }}</div></td>
+    <td>{{ bal[1] }} done of {{ bal[0] }} paid{% if bal[2] < 0 %}<div class="err">{{ -bal[2] }} not paid</div>{% endif %}</td>
+    <td>{% if sug[0] is not none %}<strong>₹{{ "{:,.0f}".format(sug[0]) }}</strong><div class="muted">4 classes</div>{% else %}<span class="muted">{{ sug[1] }}</span>{% endif %}</td>
+    <td class="actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.fee_new', id=e.student.id, enrolment=e.id) }}">Record payment</a>
+      {% set msg = "Hello" ~ (" " ~ e.student.parent_name if e.student.parent_name else "") ~ ", a gentle reminder from " ~ site.institution_name ~ ": the paid " ~ e.course_name ~ " classes are finished. Please pay for the next 4 classes before the next class. Thank you!" %}
+      <a class="btn btn-wa btn-sm" href="https://wa.me/{{ e.student.phone | wa_phone }}?text={{ msg | urlencode }}" target="_blank" rel="noopener">💬 Remind</a>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card empty">No online student needs to pay right now.</div>
 {% endif %}
 {% endblock %}

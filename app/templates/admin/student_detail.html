@@ -38,7 +38,21 @@
       <tr><th>Course</th><th>From</th><th>To</th><th></th></tr>
       {% for e in s.enrolments|reverse %}
       <tr>
-        <td><strong>{{ e.course_name }}</strong><div class="muted">{{ e.class_type }} · {{ e.level }} · {{ e.mode }}</div></td>
+        <td><strong>{{ e.course_name }}</strong><div class="muted">{{ e.class_type }} · {{ e.level }} · {{ e.mode }}</div>
+          {% if e.is_online %}{% set bal = e.online_balance() %}
+          <div class="online-bal{% if bal[2] <= 0 and e.is_active %} due{% endif %}">Classes: {{ bal[1] }} done of {{ bal[0] }} paid
+            {% if bal[2] > 0 %}({{ bal[2] }} left){% elif bal[2] == 0 %}– next {{ pack }} to pay{% else %}– {{ -bal[2] }} not paid{% endif %}</div>
+          {% if e.is_active %}
+          <form class="inline" method="post" action="{{ url_for('admin.class_done', id=s.id, eid=e.id) }}" novalidate>
+            {{ cd_form.hidden_tag() }}<input type="hidden" name="cd-held_on" value="{{ today.isoformat() }}">
+            <button class="btn btn-primary btn-sm" type="submit">✓ Class done today</button>
+          </form>
+          {% if e.classes_held %}
+          <form class="inline" method="post" action="{{ url_for('admin.class_undo', id=s.id, eid=e.id) }}" data-confirm="Remove the last class ({{ e.classes_held[-1].held_on.strftime('%d %b') }})?">
+            {{ delete_form.hidden_tag() }}<button class="btn btn-light btn-sm" type="submit">Undo last class</button>
+          </form>
+          {% endif %}{% endif %}{% endif %}
+        </td>
         <td>{{ e.start_date.strftime('%d %b %Y') }}</td>
         <td>{% if e.end_date %}{{ e.end_date.strftime('%d %b %Y') }}{% else %}<span class="status status-st-Active">Now</span>{% endif %}</td>
         <td>

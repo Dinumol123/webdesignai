@@ -6,7 +6,8 @@ from wtforms import (BooleanField, DateField, DecimalField, IntegerField, Passwo
 from wtforms.validators import (DataRequired, Email, EqualTo, InputRequired, Length, NumberRange, Optional,
                                 Regexp)
 
-from .models import CLASS_MODES, CLASS_TYPES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, LEVELS, STUDENT_STATUSES
+from .models import (CLASS_MODES, CLASS_TYPES, ENQUIRY_STATUSES, FEE_KINDS, FEE_METHODS, LEVELS, ONLINE_PACK_KIND,
+                     STUDENT_STATUSES)
 
 PHOTO = FileField("Photo", validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG or WEBP photos.")])
 
@@ -103,8 +104,6 @@ class FeePaymentForm(FlaskForm):
     kind = SelectField("What is it for?", choices=[(k, k) for k in FEE_KINDS])
     enrolment = SelectField("Course", choices=[], validate_choice=False)
     month = MonthField("Month", validators=[Optional()])
-    classes = IntegerField("Number of classes (online students)", validators=[
-        Optional(), NumberRange(min=1, max=31, message="Enter a number of classes from 1 to 31.")])
     amount = DecimalField("Amount received (₹)", places=2, validators=[
         InputRequired("Please enter the amount."),
         NumberRange(min=1, max=100000, message="Enter an amount from ₹1 to ₹1,00,000."),
@@ -120,6 +119,9 @@ class FeePaymentForm(FlaskForm):
         if self.enrolment.data and self.enrolment.data not in valid_ids:
             self.enrolment.errors = list(self.enrolment.errors) + ["Please choose a course from the list."]
             ok = False
+        if self.kind.data == ONLINE_PACK_KIND and not self.enrolment.data:
+            self.enrolment.errors = list(self.enrolment.errors) + ["Please choose the online course these 4 classes are for."]
+            ok = False
         if self.kind.data == "Monthly fee":
             if not self.enrolment.data:
                 self.enrolment.errors = list(self.enrolment.errors) + ["Please choose which course this monthly fee is for."]
@@ -128,6 +130,10 @@ class FeePaymentForm(FlaskForm):
                 self.month.errors = list(self.month.errors) + ["Please choose the month this fee is for."]
                 ok = False
         return ok
+
+
+class ClassDoneForm(FlaskForm):
+    held_on = DateField("Class date", validators=[DataRequired("Please choose the class date."), _not_future])
 
 
 class FeeCancelForm(FlaskForm):

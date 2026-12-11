@@ -60,6 +60,8 @@
 | A student stops coming | **🎓 Students** → name → **✏️ Edit** | Set Status to **Left** and the date → **Save**. Their history is kept. |
 | A parent pays a fee (cash, UPI or bank) | **🎓 Students** → name → **＋ Record payment** | Choose what it is for, the course and month (for online students, the number of classes). A yellow box suggests the usual fee → click **Use ₹…** or type what you actually received → choose how it was paid → **Save and make receipt** → **Print** or **Send on WhatsApp** |
 | Change a fee (e.g. new Guitar group fee) | **🧾 Fees** → **Fee rates** | Change the number → **Save fee rates**. Old receipts do not change. The website's "Starting price" is changed separately under **🎹 Courses**. |
+| An online student pays for 4 classes | **🎓 Students** → name → **＋ Record payment** | It opens on **Online classes (4)** with ₹2,000 (India) or ₹4,000 (outside India) suggested → **Use** → **Save and make receipt** |
+| An online class is finished | Student's page → **✓ Class done today**, or **🧾 Fees** → **Online classes** (choose the date) → **✓ Class done** | After 4 classes the student appears in **Not paid yet**. Tapped by mistake? **Undo last class**. |
 | See who has not paid this month | **🧾 Fees** → **Not paid yet** | Click **Record payment** when they pay, or **💬 Remind** to send a polite WhatsApp reminder |
 | I typed a receipt wrongly | Open the receipt → **Cancel this receipt** (give a reason) | Then record the payment again correctly. Receipts are never deleted. |
 | Add the logo or main photo | **⚙️ Website Settings** → Photos | Choose the file → **Save Photos** |
