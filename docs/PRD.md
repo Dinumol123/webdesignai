@@ -317,7 +317,7 @@ amount_due_first_payment = first_month_fee + admission_fee
 | Online or at the institute? | ✅ | "At the institute" / "Online" |
 | Country / city (for online students) | – | max 160 |
 | Message | – | max 2,000 |
-| Consent (privacy notice) | ✅ | checkbox: "I have read the **Privacy Policy** (linked) and agree that Mewije Music Academy may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian." (DPDP Act: notice before consent; parent/guardian declaration for children) |
+| Consent (privacy notice + terms) | ✅ | compulsory checkbox: "I have read and agree to the **Privacy Policy** and the **Terms & Conditions** (both linked), and I agree that Mewije Music Academy may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian." (DPDP Act: notice before consent; parent/guardian declaration for children) |
 
 ### 7.8 Thank-you (`/thank-you`)
 | ID | Requirement |

@@ -138,7 +138,7 @@ def test_invalid_enquiry_rejected(client):
     body = r.data.decode()
     assert "Please enter the student" in body
     assert "valid phone number" in body
-    assert "Please tick the box" in body
+    assert "Please tick this box to agree" in body
     assert Enquiry.query.count() == 0
 
 
@@ -493,10 +493,20 @@ def test_terms_keep_owner_rules(client):
     assert "laws of India" in body and "Consumer Protection Act, 2019" in body
 
 
-def test_enquiry_consent_links_privacy_policy(client):
+def test_enquiry_consent_links_privacy_policy_and_terms(client):
     body = client.get("/contact").data.decode()
-    assert 'I have read the <a href="/privacy-policy"' in body
+    assert 'I have read and agree to the <a href="/privacy-policy"' in body
+    assert 'the <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>' in body
     assert "If the student is under 18, I am their parent or guardian." in body
+
+
+def test_enquiry_not_saved_without_consent_tick(client, app):
+    data = dict(VALID_ENQUIRY, course=course_id("Guitar"))
+    data.pop("consent")
+    r = client.post("/contact", data=data)
+    assert r.status_code == 200
+    assert "Please tick this box to agree to the Privacy Policy and Terms &amp; Conditions." in r.data.decode()
+    assert Enquiry.query.count() == 0
 
 
 def test_legal_pages_in_sitemap(client):

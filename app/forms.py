@@ -27,9 +27,11 @@ class EnquiryForm(FlaskForm):
                        validators=[DataRequired("Please choose online or at the institute.")])
     location = StringField("Country / city (for online students)", validators=[Optional(), Length(max=160)])
     message = TextAreaField("Message", validators=[Optional(), Length(max=2000)])
-    consent = BooleanField("I have read the Privacy Policy and agree that Mewije Music Academy may use these "
-                           "details to reply to this enquiry. If the student is under 18, I am their parent or guardian.",
-                           validators=[DataRequired("Please tick the box so we can contact you.")])
+    consent = BooleanField("I have read and agree to the Privacy Policy and the Terms & Conditions, and I agree that "
+                           "Mewije Music Academy may use these details to reply to this enquiry. If the student is "
+                           "under 18, I am their parent or guardian.",
+                           validators=[DataRequired("Please tick this box to agree to the Privacy Policy and Terms & Conditions. "
+                                                    "We cannot send your enquiry without it.")])
     website = StringField("Leave this empty")  # spam trap, hidden from people
 
 

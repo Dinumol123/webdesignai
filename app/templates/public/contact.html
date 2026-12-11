@@ -80,7 +80,7 @@
           {{ field(form.location) }}
           {{ field(form.message, False, None, "full") }}
           <div class="field full{% if form.consent.errors %} has-error{% endif %}">
-            <label class="check">{{ form.consent() }} <span>I have read the <a href="{{ url_for('public.privacy') }}" target="_blank">Privacy Policy</a> and agree that {{ site.institution_name }} may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian. <span class="req">*</span></span></label>
+            <label class="check">{{ form.consent() }} <span>I have read and agree to the <a href="{{ url_for('public.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a> and the <a href="{{ url_for('public.terms') }}" target="_blank" rel="noopener">Terms &amp; Conditions</a>, and I agree that {{ site.institution_name }} may use these details to reply to this enquiry. If the student is under 18, I am their parent or guardian. <span class="req">*</span></span></label>
             {% for e in form.consent.errors %}<div class="err">{{ e }}</div>{% endfor %}
           </div>
         </div>
