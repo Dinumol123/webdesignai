@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Website and admin panel built and tested (65 checks passing). Razorpay payments now work in TEST MODE (no real money). Next: try a test payment from the admin panel; create your Google Business Profile; answer the legal-page questions.",
+  "summary": "Website and admin panel built and tested (72 checks passing). New: Request data deletion page and a draft Refund and Cancellation Policy; all legal pages are in the footer. Next: try a test payment and a deletion request; decide your refund rules.",
   "environments": {
     "development": {
       "server": "running",
@@ -15,7 +15,7 @@
     }
   },
   "tests": {
-    "passed": 65,
+    "passed": 72,
     "failed": 0,
     "run": "2026-12-11"
   },
@@ -23,6 +23,8 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
+      "2026-12-11 Update project hub: Razorpay test mode",
       "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
       "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)",
       "2026-12-10 Update project hub: legal pages",
@@ -30,9 +32,7 @@
       "2026-12-10 Update project hub: local SEO and Google Business Profile",
       "2026-12-10 Local SEO and Google Business Profile link-up",
       "2026-12-09 Update project hub: Google Map",
-      "2026-12-09 Google Map on Contact page and footer",
-      "2026-12-09 Update project hub: WhatsApp enquiry buttons",
-      "2026-12-09 WhatsApp enquiries: pre-filled 'I want to know more about your course.'"
+      "2026-12-09 Google Map on Contact page and footer"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Request data deletion page (you approve in Data Requests) and draft Refund and Cancellation Policy added; footer links all legal pages"
+    },
     {
       "date": "2026-12-11",
       "text": "Razorpay online payments added in TEST MODE only: payment links, Pay page, security check, Paid/Failed records"
@@ -634,7 +638,7 @@
       "s": "plan",
       "p": 10,
       "who": "You + Claude",
-      "d": "Privacy Policy and Terms now cover online payments. A Refund and Cancellation Policy still needs your rules before real payments."
+      "d": "Privacy Policy, Terms and a draft Refund and Cancellation Policy are on the website. The refund rules still need your decisions before real payments."
     },
     {
       "id": "pay-checkout",
@@ -746,15 +750,15 @@
       "s": "test",
       "p": 7,
       "who": "You",
-      "d": "Draft pages following India's data protection law (DPDP Act 2023). Please read them, answer the TBC questions, and have a lawyer check them before going live."
+      "d": "Privacy Policy, Terms and Refund pages are drafts following Indian law (DPDP Act 2023). Please read them, answer the TBC questions, and have a lawyer check them before going live."
     },
     {
       "id": "legal-third",
-      "t": "Third legal page (to confirm)",
-      "s": "wait",
+      "t": "Refund and Cancellation Policy",
+      "s": "test",
       "p": 7,
       "who": "You",
-      "d": "You asked for 3 legal files. Tell Claude which third one you need (for example Refund and Cancellation Policy)."
+      "d": "Third legal page is drafted and linked in the footer. Your refund, break and missed-class rules are marked TBC: please decide them."
     },
     {
       "id": "legal-review",
@@ -771,6 +775,14 @@
       "p": 10,
       "who": "Claude",
       "d": "Your test keys are in the private settings file (never saved to Git). Razorpay accepted them and created a Rs 1 practice order."
+    },
+    {
+      "id": "data-deletion",
+      "t": "Request data deletion",
+      "s": "test",
+      "p": 7,
+      "who": "You",
+      "d": "Parents can ask to delete their details (footer link). You check by phone and delete with one click in Data Requests. Please try it once."
     }
   ],
   "inputs": [
@@ -851,6 +863,12 @@
       "why": "Finish the Privacy Policy and Terms",
       "status": "Waiting on you",
       "card": "legal-pages"
+    },
+    {
+      "item": "Refund rules: admission fee, monthly fees, breaks, missed classes, notice",
+      "why": "Finish the Refund and Cancellation Policy (needed for real payments)",
+      "status": "Waiting on you",
+      "card": "legal-third"
     }
   ]
 }
