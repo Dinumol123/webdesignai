@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-11",
-  "summary": "Website and admin panel built and tested (72 checks passing). New: Request data deletion page and a draft Refund and Cancellation Policy; all legal pages are in the footer. Next: try a test payment and a deletion request; decide your refund rules.",
+  "summary": "Website and admin panel built and tested (83 checks passing). New: a private Student register in the admin panel (no fees yet). Next: try adding a student, and send your full fee table so fee tracking (9B) can be planned.",
   "environments": {
     "development": {
       "server": "running",
@@ -15,7 +15,7 @@
     }
   },
   "tests": {
-    "passed": 74,
+    "passed": 83,
     "failed": 0,
     "run": "2026-12-11"
   },
@@ -23,6 +23,8 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Phase 9A: student register (admin only, no fees)",
+      "2026-12-11 Update project hub: refund rules round 2",
       "2026-12-11 Refund policy: breaks, advance fees and processing fee",
       "2026-12-11 Update project hub: refund rules",
       "2026-12-11 Refund policy: owner's refund and cancellation rules",
@@ -30,9 +32,7 @@
       "2026-12-11 Data deletion requests and Refund & Cancellation Policy",
       "2026-12-11 Update project hub: Razorpay test mode",
       "2026-12-11 Phase 10: Razorpay payments in TEST MODE only",
-      "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)",
-      "2026-12-10 Update project hub: legal pages",
-      "2026-12-10 Legal pages: Privacy Policy (DPDP Act 2023) and Terms & Conditions (drafts)"
+      "2026-12-11 Checkpoint before Phase 10 (Razorpay test mode)"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-11",
+      "text": "Student register added to the admin panel (students and their courses, Active/Left). Fees not included yet."
+    },
     {
       "date": "2026-12-11",
       "text": "Refund policy updated: fee still paid during breaks, advance fees not refunded, no refund processing fee"
@@ -169,7 +173,7 @@
     {
       "id": 9,
       "name": "Future: students and fees",
-      "d": "Option B, after launch"
+      "d": "9A student register built; 9B fees wait for confirmed fee rules"
     },
     {
       "id": 10,
@@ -593,12 +597,20 @@
       "d": "Database and photos."
     },
     {
-      "id": "option-b",
-      "t": "Student register and fee tracking",
-      "s": "plan",
+      "id": "student-register",
+      "t": "Student register (Phase 9A)",
+      "s": "test",
       "p": 9,
-      "who": "Claude",
-      "d": "Only after the full fee rules are confirmed."
+      "who": "You",
+      "d": "Built: list your students and their courses in the admin panel (🎓 Students). Please try adding one."
+    },
+    {
+      "id": "option-b",
+      "t": "Fee tracking (Phase 9B)",
+      "s": "wait",
+      "p": 9,
+      "who": "You + Claude",
+      "d": "Waiting for your full fee table with worked examples before any fee is calculated."
     },
     {
       "id": "receipts",
