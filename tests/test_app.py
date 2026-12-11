@@ -1251,3 +1251,18 @@ def test_fee_pages_have_clean_titles_and_script_in_page(admin_client):
     form = _main(admin_client.get(f"/admin/students/{s.id}/fees/new").data.decode())
     assert "fetch(f.dataset.suggest" in form and "Online students: next 4 classes to pay" in _main(
         admin_client.get("/admin/fees/not-paid").data.decode())
+
+
+
+def test_online_course_cannot_be_saved_as_monthly_fee(admin_client):
+    # Found when the owner tried it: ₹2,000 for an online course was saved as a "Monthly fee".
+    from app.models import FeePayment
+    s, en = _join(admin_client, "Guitar", "Individual", "Online (India)", _past(1))
+    form = _main(admin_client.get(f"/admin/students/{s.id}/fees/new").data.decode())   # opened from the student page
+    assert f'value="{en.id}" selected' in form or f'selected value="{en.id}"' in form      # only course chosen
+    assert 'value="Online classes (4)" selected' in form or 'selected value="Online classes (4)"' in form
+    assert f'data-online="{en.id}"' in form
+    r = admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind="Monthly fee", amount="2000"))
+    assert "online classes are paid 4 at a time" in r.data.decode() and FeePayment.query.count() == 0
+    admin_client.post(f"/admin/students/{s.id}/fees/new", data=_fee(en, kind=PACK, month="", amount="2000"))
+    assert db.session.get(type(en), en.id).online_balance()[0] == 4

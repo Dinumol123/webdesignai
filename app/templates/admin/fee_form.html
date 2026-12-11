@@ -6,7 +6,7 @@
 <p><a href="{{ url_for('admin.student_detail', id=s.id) }}">← Back to {{ s.name }}</a></p>
 <h1>Record payment: {{ s.name }}</h1>
 <p class="sub">The website suggests the usual fee from your fee rates. Check it, and type a different amount if the parent paid something else. A receipt is made when you click Save.</p>
-<form class="card" method="post" novalidate id="fee-form" data-suggest="{{ url_for('admin.fee_suggest', id=s.id) }}">
+<form class="card" method="post" novalidate id="fee-form" data-suggest="{{ url_for('admin.fee_suggest', id=s.id) }}" data-online="{{ online_ids|join(',') }}">
   {{ form.hidden_tag() }}
   <div class="form-grid">
     {{ field(form.kind) }}
@@ -44,6 +44,13 @@
         use.textContent = d.amount !== null ? 'Use ' + d.label : '';
       }).catch(function () { box.hidden = true; });
   }
+  // An online course is paid 4 classes at a time: switch the payment type for the owner.
+  var online = (f.dataset.online || '').split(',').filter(Boolean);
+  f.elements['enrolment'].addEventListener('change', function () {
+    var isOnline = online.indexOf(f.elements['enrolment'].value) !== -1, kind = f.elements['kind'];
+    if (isOnline && kind.value === 'Monthly fee') kind.value = 'Online classes (4)';
+    if (!isOnline && f.elements['enrolment'].value && kind.value === 'Online classes (4)') kind.value = 'Monthly fee';
+  });
   use.addEventListener('click', function () { if (last !== null) { amount.value = last; amount.focus(); } });
   ['kind', 'enrolment', 'month'].forEach(function (n) {
     f.elements[n].addEventListener('change', refresh); f.elements[n].addEventListener('input', refresh);

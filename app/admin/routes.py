@@ -907,10 +907,14 @@ def fee_new(id):
     s = db.get_or_404(Student, id)
     form = FeePaymentForm()
     form.enrolment.choices = _enrolment_choices(s)
+    online_ids = [str(e.id) for e in s.enrolments if e.is_online]
     if request.method == "GET":
         form.paid_on.data = date.today()
         form.month.data = _month_arg(request.args.get("month"))
         en_arg = request.args.get("enrolment", "")
+        running = [e for e in s.enrolments if e.is_active]
+        if not en_arg and len(running) == 1:          # only one course: choose it straight away
+            en_arg = str(running[0].id)
         if en_arg and en_arg in {v for v, _ in form.enrolment.choices}:
             form.enrolment.data = en_arg
             chosen = db.session.get(Enrolment, int(en_arg))
@@ -921,13 +925,17 @@ def fee_new(id):
         if form.kind.data == ONLINE_PACK_KIND and en and not en.is_online:
             form.enrolment.errors = list(form.enrolment.errors) + [
                 "This course is at the institute. 4-class payments are only for online courses."]
-            return render_template("admin/fee_form.html", s=s, form=form, ask_again=False)
+            return render_template("admin/fee_form.html", s=s, form=form, ask_again=False, online_ids=online_ids)
+        if form.kind.data == "Monthly fee" and en and en.is_online:
+            form.kind.errors = list(form.kind.errors) + [
+                f"{en.course_name} is an online course: online classes are paid 4 at a time. Choose “{ONLINE_PACK_KIND}”."]
+            return render_template("admin/fee_form.html", s=s, form=form, ask_again=False, online_ids=online_ids)
         month = form.month.data.replace(day=1) if (form.kind.data == "Monthly fee" and form.month.data) else None
         if month and en and FeePayment.query.filter_by(enrolment_id=en.id, kind="Monthly fee", month=month,
                                                          cancelled=False).first() and not request.form.get("confirm_again"):
             flash(f"A {en.course_name} fee for {month.strftime('%B %Y')} is already recorded. "
                   "If this is really a second payment, tick the box below and click Save again.", "warning")
-            return render_template("admin/fee_form.html", s=s, form=form, ask_again=True)
+            return render_template("admin/fee_form.html", s=s, form=form, ask_again=True, online_ids=online_ids)
         p = FeePayment(receipt_no=FeePayment.next_receipt_no(form.paid_on.data.year), student_id=s.id,
                        student_name=s.name, enrolment_id=en.id if en else None,
                        course_name=en.course_name if en else "", kind=form.kind.data, month=month,
@@ -938,7 +946,7 @@ def fee_new(id):
         db.session.commit()
         flash(f"Payment saved. Receipt {p.receipt_no}.", "success")
         return redirect(url_for("admin.fee_receipt", id=p.id))
-    return render_template("admin/fee_form.html", s=s, form=form, ask_again=False)
+    return render_template("admin/fee_form.html", s=s, form=form, ask_again=False, online_ids=online_ids)
 
 
 @bp.route("/fees/<int:id>")
