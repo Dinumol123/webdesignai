@@ -37,6 +37,28 @@ class EnquiryForm(FlaskForm):
 
 # ------------------------------------------------------------------ admin
 
+class DataRequestForm(FlaskForm):
+    """Public 'Request data deletion' form (DPDP Act right to erasure)."""
+    phone = StringField("Phone / WhatsApp number you used", validators=[
+        DataRequired("Please enter the phone number you gave us."),
+        Regexp(r"^\+?[0-9\s\-]{8,20}$", message="Please enter a valid phone number (digits only, you may start with +)."),
+    ])
+    name = StringField("Your name (optional)", validators=[Optional(), Length(max=120)])
+    message = TextAreaField("Anything we should know? (optional)", validators=[Optional(), Length(max=1000)])
+    confirm = BooleanField("This is my own data, or my child's data and I am their parent or guardian.",
+                           validators=[DataRequired("Please tick this box to confirm the data is yours or your child's.")])
+    website = StringField("Leave this empty")  # spam trap, hidden from people
+
+
+class DataRequestCompleteForm(FlaskForm):
+    verified = BooleanField("I have confirmed with this person (for example by calling the number) that the request is genuine.",
+                            validators=[DataRequired("Please confirm you have checked the request is genuine.")])
+
+
+class DataRequestRejectForm(FlaskForm):
+    reason = StringField("Reason (only you can see this)", validators=[DataRequired("Please give a short reason."), Length(max=300)])
+
+
 class LoginForm(FlaskForm):
     username = StringField("Username", validators=[DataRequired(), Length(max=64)])
     password = PasswordField("Password", validators=[DataRequired()])

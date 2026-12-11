@@ -125,3 +125,6 @@ tr:hover td { background: #fcfbfe; }
 .status-Cancelled { background: #eee; color: #555; }
 .status-Test { background: #fff1c2; color: #6b4e00; border: 1px dashed #d4a531; }
 .flash.test { background: #fff8e1; color: #5c4300; border: 1px dashed #d4a531; }
+.status-dr-New { background: #fff0e0; color: #b04a00; }
+.status-dr-Completed { background: #e5f6ea; color: #1d6b35; }
+.status-dr-Rejected { background: #eee; color: #555; }

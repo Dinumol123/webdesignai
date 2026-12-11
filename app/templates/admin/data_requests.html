@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% set section = 'datareq' %}
+{% block title %}Data Requests{% endblock %}
+{% block content %}
+<h1>Data Requests</h1>
+<p class="sub">People who asked you to delete their personal details (their right under the DPDP Act). Reply promptly: call the number to check it is really them, then click <strong>Delete their data</strong>.</p>
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Phone</th><th>Name</th><th>Status</th></tr>
+  {% for d in items %}
+  <tr>
+    <td>{{ (d.created_at|ist).strftime('%d %b %Y') }}<div class="muted">{{ (d.created_at|ist).strftime('%I:%M %p') }}</div></td>
+    <td><a href="{{ url_for('admin.data_request_detail', id=d.id) }}"><strong>{{ d.phone }}</strong></a></td>
+    <td>{{ d.name or '–' }}</td>
+    <td><span class="status status-dr-{{ d.status }}">{{ d.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card empty">No data deletion requests. They will appear here when someone uses the "Request data deletion" page.</div>
+{% endif %}
+{% endblock %}

@@ -709,3 +709,97 @@ def test_legal_pages_cover_online_payments(client):
     assert "razorpay.com/privacy" in privacy
     terms = client.get("/terms").data.decode()
     assert "Paying online" in terms and "TEST MODE" in terms and "Payment successful" in terms
+
+
+# ---------------------------------------------------------------- data deletion requests + refund policy
+
+from app.models import DataRequest  # noqa: E402
+
+DR_VALID = {"phone": "+91 98470 12345", "name": "Test Parent", "message": "Please delete", "confirm": "y", "website": ""}
+
+
+def test_data_request_page_saves_request(client):
+    body = client.get("/delete-my-data").data.decode()
+    assert "Request Data Deletion" in body and 'name="website"' in body
+    r = client.post("/delete-my-data", data=DR_VALID)
+    assert r.status_code == 302 and r.headers["Location"].endswith("/delete-my-data?sent=1")
+    dr = DataRequest.query.one()
+    assert dr.status == "New" and dr.phone == "+91 98470 12345"
+    assert "Request received" in client.get("/delete-my-data?sent=1").data.decode()
+
+
+def test_data_request_validation_and_spam_trap(client):
+    r = client.post("/delete-my-data", data={"phone": "abc", "confirm": ""})
+    body = r.data.decode()
+    assert r.status_code == 200 and "valid phone number" in body and "Please tick this box" in body
+    client.post("/delete-my-data", data=dict(DR_VALID, website="http://spam"))
+    assert DataRequest.query.count() == 0
+
+
+def test_data_request_page_does_not_reveal_if_data_exists(client):
+    """Anyone can type any number, so the reply must be the same either way."""
+    client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Guitar")))
+    a = client.post("/delete-my-data", data=DR_VALID).headers["Location"]
+    b = client.post("/delete-my-data", data=dict(DR_VALID, phone="90000 00000")).headers["Location"]
+    assert a == b
+
+
+def test_admin_completes_deletion_for_matching_phone_only(admin_client, client, fake_razorpay):
+    # two enquiries from the same parent typed differently, one from someone else
+    client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Guitar"), phone="98470 12345"))
+    client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Violin"), phone="+91-9847012345"))
+    client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Violin"), phone="90000 11111"))
+    unpaid = _make_request(admin_client, phone="09847012345")
+    paid = _make_request(admin_client, phone="98470 12345", purpose="Paid fee")
+    client.post(f"/pay/{paid.token}/order")
+    client.post(f"/pay/{paid.token}/verify", json={"razorpay_order_id": "order_TEST1", "razorpay_payment_id": "pay_9",
+                                                   "razorpay_signature": _sign("order_TEST1", "pay_9")})
+    client.post("/delete-my-data", data=DR_VALID)
+    dr = DataRequest.query.one()
+
+    page = admin_client.get(f"/admin/data-requests/{dr.id}").data.decode()
+    assert "Enquiries (2)" in page and "Payment links (2)" in page and "kept: needed for accounts" in page
+
+    r = admin_client.post(f"/admin/data-requests/{dr.id}/complete", data={})   # must confirm first
+    assert Enquiry.query.count() == 3 and db.session.get(DataRequest, dr.id).status == "New"
+
+    admin_client.post(f"/admin/data-requests/{dr.id}/complete", data={"c-verified": "y"})
+    dr = db.session.get(DataRequest, dr.id)
+    assert dr.status == "Completed" and dr.completed_at is not None and dr.message == ""
+    assert "Deleted 2 enquiries and 1 unpaid payment link." in dr.outcome and "Kept 1 paid" in dr.outcome
+    assert [e.phone for e in Enquiry.query.all()] == ["90000 11111"]            # other person untouched
+    assert db.session.get(PaymentRequest, unpaid.id) is None
+    assert db.session.get(PaymentRequest, paid.id).status == "Paid"             # kept for accounts
+    admin_client.post(f"/admin/data-requests/{dr.id}/reject", data={"r-reason": "x"})
+    assert db.session.get(DataRequest, dr.id).status == "Completed"            # cannot be changed after
+
+
+def test_admin_rejects_request_without_deleting(admin_client, client):
+    client.post("/contact", data=dict(VALID_ENQUIRY, course=course_id("Guitar")))
+    client.post("/delete-my-data", data=dict(DR_VALID, phone="98470 12345"))
+    dr = DataRequest.query.one()
+    admin_client.post(f"/admin/data-requests/{dr.id}/reject", data={"r-reason": "Person said they did not send it"})
+    dr = db.session.get(DataRequest, dr.id)
+    assert dr.status == "Rejected" and Enquiry.query.count() == 1
+
+
+def test_data_requests_admin_needs_login_and_shows_badge(client, admin_client):
+    client.post("/delete-my-data", data=DR_VALID)
+    assert 'title="New data deletion requests">1<' in admin_client.get("/admin/data-requests").data.decode()
+    admin_client.post("/admin/logout")
+    assert client.get("/admin/data-requests").status_code == 302
+
+
+def test_refund_policy_page_and_footer_links(client):
+    r = client.get("/refund-policy")
+    body = r.data.decode()
+    assert r.status_code == 200 and "Refund &amp; Cancellation Policy" in body and "Draft for review." in body
+    assert "same card, UPI account or bank account" in body and "Consumer Protection Act, 2019" in body
+    assert "TBC" in body                                    # owner's refund rules not invented
+    for url in ["/", "/contact", "/courses", "/privacy-policy"]:
+        page = client.get(url).data.decode()
+        for link in ['href="/privacy-policy"', 'href="/terms"', 'href="/refund-policy"', 'href="/delete-my-data"']:
+            assert link in page, (url, link)
+    assert 'href="/refund-policy"' in client.get("/terms").data.decode()
+    assert 'href="/delete-my-data"' in client.get("/privacy-policy").data.decode()
+    assert "<loc>http://localhost/refund-policy</loc>" in client.get("/sitemap.xml").data.decode()

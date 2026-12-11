@@ -1,0 +1,58 @@
+{% extends "public/base.html" %}
+{% from "public/_macros.html" import form_field %}
+{% block title %}Request Data Deletion | {{ site.institution_name }}{% endblock %}
+{% block description %}Ask {{ site.institution_name }} to delete the personal details you have given us.{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Request Data Deletion</h1>
+    <p>You can ask us to delete the personal details you have given us, at any time.</p>
+  </div>
+</div>
+
+<section class="alt" id="request">
+  <div class="wrap legal">
+    {% if sent %}
+    <div class="enquiry-card center">
+      <div class="pay-icon ok">✓</div>
+      <h2 style="margin-top:0">Request received</h2>
+      <p>Thank you. We will contact you on the phone number you gave, to confirm the request is really from you, and then delete your details.</p>
+      <p>We will reply within the time limits set by the Digital Personal Data Protection Act, 2023. If you have questions, call <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a>.</p>
+      <p><a class="btn btn-primary" href="{{ url_for('public.index') }}">Back to Home</a></p>
+    </div>
+    {% else %}
+    <h2>What happens when you ask</h2>
+    <ol class="steps-list">
+      <li>Fill in the form below with the <strong>phone number you used</strong> when you contacted us or sent an enquiry.</li>
+      <li>We call or WhatsApp that number to <strong>check the request is really from you</strong>. This stops anyone else deleting your details.</li>
+      <li>We delete your enquiries and any unpaid payment links from our website, and tell you when it is done.</li>
+    </ol>
+    <p class="legal-meta"><strong>Good to know:</strong> records of payments you have made may have to be kept for the period required by Indian tax and accounting laws; we only use them for that. Paper admission forms at the institute are handled separately: please ask us in person. See our <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> for all your rights.</p>
+
+    <div class="enquiry-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('public.data_request') }}#request" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="hp" aria-hidden="true">{{ form.website.label() }}{{ form.website(tabindex="-1", autocomplete="off") }}</div>
+        <div class="form-grid">
+          {{ form_field(form.phone, True, "tel") }}
+          {{ form_field(form.name) }}
+          {{ form_field(form.message, False, None, "full") }}
+          <div class="field full{% if form.confirm.errors %} has-error{% endif %}">
+            <label class="check">{{ form.confirm() }} <span>{{ form.confirm.label.text }} <span class="req">*</span></span></label>
+            {% for e in form.confirm.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send Deletion Request</button>
+          <span style="color:var(--muted);font-size:14px;">We use these details only to handle your request.</span>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -39,3 +39,13 @@ https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat | urlenco
     loading="{{ 'lazy' if lazy else 'eager' }}" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
 {% endmacro %}
+
+{# Public form field with label, required star and per-field errors. #}
+{% macro form_field(f, required=False, type=None, cls="") %}
+<div class="field {{ cls }}{% if f.errors %} has-error{% endif %}">
+  {{ f.label() }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}
+  {% if type %}{{ f(type=type, required=required, **{'aria-invalid': 'true' if f.errors else 'false'}) }}
+  {% else %}{{ f(required=required, **{'aria-invalid': 'true' if f.errors else 'false'}) }}{% endif %}
+  {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}

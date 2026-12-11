@@ -1,0 +1,72 @@
+{% extends "public/base.html" %}
+{% block title %}Refund &amp; Cancellation Policy | {{ site.institution_name }}{% endblock %}
+{% block description %}Refund and cancellation policy for fees paid to {{ site.institution_name }}, Viyyur, Thrissur.{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="wrap">
+    <h1>Refund &amp; Cancellation Policy</h1>
+    <p>How refunds and cancellations of fees work.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap legal">
+    {% include "public/_legal_draft_note.html" %}
+    <p class="legal-meta">Last updated: {{ legal_updated }}</p>
+
+    <h2>1. About this policy</h2>
+    <p>This policy explains refunds and cancellations for fees paid to <strong>{{ site.institution_name }}</strong>, whether paid at the institute or online through a payment link. It should be read with our <a href="{{ url_for('public.terms') }}">Terms &amp; Conditions</a>.</p>
+    <p class="tbc">Online payment is currently in TEST MODE only: no real money is taken until it is switched on.</p>
+
+    <h2>2. What you pay for</h2>
+    <ul>
+      <li>The fees for a student, and what they cover, are explained before joining and at admission. The prices on our website are <strong>starting prices</strong> only.</li>
+      <li>Grade exam fees (for example ABRSM or RSL) are paid to the exam board, not to us, and follow the exam board's own refund rules.</li>
+    </ul>
+
+    <h2>3. Refunds</h2>
+    <ul>
+      <li><span class="tbc">Admission fee: refundable or not – TBC (to be confirmed by the owner).</span></li>
+      <li><span class="tbc">Monthly fees after classes have started, and for months already begun – TBC.</span></li>
+      <li><span class="tbc">Fees paid in advance for future months, if the student stops – TBC.</span></li>
+      <li><strong>Paid by mistake or paid twice:</strong> if you were charged more than once for the same payment link, or paid the wrong amount by mistake, contact us. Once we confirm it, we will refund the extra amount.</li>
+    </ul>
+
+    <h2>4. Cancellations and missed classes</h2>
+    <ul>
+      <li><span class="tbc">Classes missed by the student (make-up class, carry-forward or no change) – TBC.</span></li>
+      <li><span class="tbc">Breaks or pauses (for example during exams or holidays) – TBC.</span></li>
+      <li><span class="tbc">Notice needed when a student stops attending – TBC.</span></li>
+      <li><span class="tbc">Classes cancelled by us (for example a holiday or an event) – TBC (for example: a make-up class is arranged).</span></li>
+    </ul>
+
+    <h2>5. How to ask for a refund</h2>
+    <ol class="steps-list">
+      <li>Call or WhatsApp us on <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a>, or visit us {{ site.visiting_days }}, {{ site.visiting_hours }}.</li>
+      <li>Tell us the student's or payer's name, the date and amount paid, and, for online payments, the <strong>payment reference</strong> shown on the "Payment successful" page.</li>
+      <li>We will reply and tell you whether a refund applies under this policy.</li>
+    </ol>
+
+    <h2>6. How refunds are paid</h2>
+    <ul>
+      <li><strong>Online payments</strong> are refunded through Razorpay to the <strong>same card, UPI account or bank account</strong> you paid from. After we start a refund, banks usually take a few working days (often 5 to 7) to show it in your account.</li>
+      <li><strong>Payments made at the institute</strong> are refunded in the way agreed with you at the time. <span class="tbc">Method – TBC.</span></li>
+      <li>We do not charge you any fee for processing a refund. <span class="tbc">TBC – owner to confirm.</span></li>
+    </ul>
+
+    <h2>7. Failed or pending online payments</h2>
+    <ul>
+      <li>If an online payment fails, no money is taken by us for that attempt. If your bank shows a deduction for a failed payment, it is usually reversed automatically by the bank within a few working days.</li>
+      <li>If money has left your account but our payment page did not show "Payment successful", please <strong>do not pay again</strong>. Contact us with the time of payment and we will check it with Razorpay.</li>
+    </ul>
+
+    <h2>8. Contact</h2>
+    <ul class="legal-contact">
+      <li><strong>Phone / WhatsApp:</strong> <a href="tel:{{ site.phone_dial }}">{{ site.phone_display }}</a></li>
+      <li><strong>Address:</strong> {{ site.institution_name }}, {{ site.street_address }}, {{ site.address_city }} – {{ site.address_pin }}, {{ site.address_state }}</li>
+    </ul>
+    <p>Nothing in this policy takes away your rights under the <strong>Consumer Protection Act, 2019</strong>.</p>
+    <p class="legal-meta">See also our <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> and <a href="{{ url_for('public.terms') }}">Terms &amp; Conditions</a>.</p>
+  </div>
+</section>
+{% endblock %}

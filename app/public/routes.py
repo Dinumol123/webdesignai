@@ -4,9 +4,9 @@ from flask import Blueprint, Response, abort, flash, jsonify, redirect, render_t
 from sqlalchemy import nulls_last
 
 from ..extensions import db
-from ..forms import GALLERY_CATEGORIES, EnquiryForm
+from ..forms import GALLERY_CATEGORIES, DataRequestForm, EnquiryForm
 from .. import payments
-from ..models import Achievement, Course, Enquiry, Event, GalleryItem, PaymentRequest, utcnow
+from ..models import Achievement, Course, DataRequest, Enquiry, Event, GalleryItem, PaymentRequest, utcnow
 
 bp = Blueprint("public", __name__)
 
@@ -192,6 +192,23 @@ def get_site_name():
     return get_settings()["institution_name"]
 
 
+# ------------------------------------------------------------ data deletion request (DPDP Act)
+
+@bp.route("/delete-my-data", methods=["GET", "POST"])
+def data_request():
+    form = DataRequestForm()
+    if form.validate_on_submit():
+        if not form.website.data:  # spam trap: robots fill it in; pretend success and save nothing
+            db.session.add(DataRequest(phone=form.phone.data.strip(), name=(form.name.data or "").strip(),
+                                       message=(form.message.data or "").strip()))
+            db.session.commit()
+        return redirect(url_for("public.data_request", sent=1))
+    if form.is_submitted() and form.errors:
+        flash("Please check the highlighted fields below.", "error")
+    return render_template("public/data_request.html", form=form, sent=request.args.get("sent") == "1",
+                           legal_is_draft=False)
+
+
 # Legal pages. Change LEGAL_UPDATED whenever the wording changes, and set
 # LEGAL_IS_DRAFT = False once the owner (and a legal adviser) have approved them.
 LEGAL_UPDATED = "11 December 2026"
@@ -208,10 +225,15 @@ def terms():
     return render_template("public/terms.html", legal_updated=LEGAL_UPDATED, legal_is_draft=LEGAL_IS_DRAFT)
 
 
+@bp.route("/refund-policy")
+def refund():
+    return render_template("public/refund.html", legal_updated=LEGAL_UPDATED, legal_is_draft=LEGAL_IS_DRAFT)
+
+
 # Pages listed for Google. The thank-you page and the admin panel are left out.
 SITEMAP_PAGES = [("public.index", "1.0"), ("public.courses", "0.9"), ("public.contact", "0.9"),
                  ("public.achievements", "0.7"), ("public.events", "0.6"), ("public.gallery", "0.6"),
-                 ("public.privacy", "0.3"), ("public.terms", "0.3")]
+                 ("public.privacy", "0.3"), ("public.terms", "0.3"), ("public.refund", "0.3")]
 
 
 @bp.route("/sitemap.xml")

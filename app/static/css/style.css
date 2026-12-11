@@ -355,3 +355,5 @@ footer address { font-style: normal; }
 .pay-ref code { background: var(--soft); padding: 2px 8px; border-radius: 6px; }
 @media (max-width: 560px) { .pay-card { padding: 20px; } .pay-summary dd { text-align: left; } .pay-summary { grid-template-columns: 1fr; gap: 2px; } .pay-summary dd { margin-bottom: 8px; } }
 .legal h3 { color: var(--primary-dark); font-size: 19px; margin: 22px 0 10px; }
+.steps-list { padding-left: 22px; margin-bottom: 14px; } .steps-list li { margin-bottom: 8px; line-height: 1.7; }
+.enquiry-card.center { text-align: center; }

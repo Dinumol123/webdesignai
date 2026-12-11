@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import field with context %}
+{% set section = 'datareq' %}
+{% block title %}Data Request – {{ dr.phone }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.data_requests') }}">← All data requests</a></p>
+<div class="head-row">
+  <div>
+    <h1>{{ dr.phone }} <span class="status status-dr-{{ dr.status }}" style="vertical-align:middle">{{ dr.status }}</span></h1>
+    <p class="muted">Received {{ (dr.created_at|ist).strftime('%d %b %Y, %I:%M %p') }}{% if dr.name %} · from {{ dr.name }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="tel:{{ dr.phone }}">📞 Call to check</a>
+    <a class="btn btn-wa" href="https://wa.me/{{ dr.phone | wa_phone }}?text={{ ('Hello, this is ' ~ site.institution_name ~ '. We received a request to delete your details from our website. Did you send this request?') | urlencode }}" target="_blank" rel="noopener">💬 WhatsApp to check</a>
+  </div>
+</div>
+
+{% if dr.status == 'New' %}
+<div class="flash warning">Before deleting, <strong>check the request is genuine</strong>: call or WhatsApp this number and ask the person to confirm.</div>
+{% else %}
+<div class="flash success">{{ dr.status }} on {{ (dr.completed_at|ist).strftime('%d %b %Y, %I:%M %p') }}. {{ dr.outcome }}</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <h2>What we hold for this number</h2>
+    {% if dr.message %}<p><strong>Their message:</strong> {{ dr.message }}</p>{% endif %}
+    <h3 style="margin-top:12px">Enquiries ({{ enquiries|length }})</h3>
+    {% if enquiries %}<ul>{% for e in enquiries %}<li>{{ (e.created_at|ist).strftime('%d %b %Y') }} – {{ e.student_name }} ({{ e.course_name }})</li>{% endfor %}</ul>
+    {% else %}<p class="muted">None.</p>{% endif %}
+    <h3 style="margin-top:12px">Payment links ({{ pays|length }})</h3>
+    {% if pays %}<ul>{% for p in pays %}<li>{{ (p.created_at|ist).strftime('%d %b %Y') }} – {{ p.purpose }}, ₹{{ "{:,.2f}".format(p.amount_rupees) }} – <strong>{{ p.status }}</strong>{% if p.status == 'Paid' %} <span class="muted">(kept: needed for accounts)</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">None.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    {% if dr.status == 'New' %}
+    <h2>Delete their data</h2>
+    <form method="post" action="{{ url_for('admin.data_request_complete', id=dr.id) }}" novalidate
+          onsubmit="return confirm('Delete all enquiries and unpaid payment links for this phone number? This cannot be undone.');">
+      {{ complete_form.hidden_tag() }}
+      <label class="check" style="display:flex;gap:8px;align-items:flex-start;">{{ complete_form.verified() }} <span>{{ complete_form.verified.label.text }}</span></label>
+      <div class="form-foot"><button class="btn btn-danger" type="submit">🗑️ Delete their data</button></div>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 14px;">
+    <h2>Or reject the request</h2>
+    <p class="muted" style="margin-bottom:8px;">For example if the person did not send it, or you could not confirm it is them. Nothing is deleted.</p>
+    <form method="post" action="{{ url_for('admin.data_request_reject', id=dr.id) }}" novalidate>
+      {{ reject_form.hidden_tag() }}
+      {{ field(reject_form.reason) }}
+      <div class="form-foot"><button class="btn btn-light" type="submit">Reject request</button></div>
+    </form>
+    {% else %}
+    <h2>Handled</h2>
+    <p>{{ dr.outcome }}</p>
+    <p class="muted">This short record is kept to show the request was handled.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

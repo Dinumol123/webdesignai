@@ -8,11 +8,11 @@ from sqlalchemy import func, or_
 from ..extensions import db
 from ..forms import (AchievementForm, ChangePasswordForm, CourseForm, DeleteForm,
                      EnquiryUpdateForm, EventForm, FirstSetupForm, GalleryEditForm,
-                     GalleryUploadForm, LoginForm, PaymentNotesForm, PaymentRequestForm,
-                     SiteImagesForm)
+                     DataRequestCompleteForm, DataRequestRejectForm, GalleryUploadForm, LoginForm,
+                     PaymentNotesForm, PaymentRequestForm, SiteImagesForm)
 from .. import payments
-from ..models import (ENQUIRY_STATUSES, PAYMENT_STATUSES, Achievement, Admin, Course, Enquiry, Event,
-                      GalleryItem, LoginAttempt, PaymentRequest, utcnow)
+from ..models import (DATA_REQUEST_STATUSES, ENQUIRY_STATUSES, PAYMENT_STATUSES, Achievement, Admin,
+                      Course, DataRequest, Enquiry, Event, GalleryItem, LoginAttempt, PaymentRequest, utcnow)
 from ..utils import (DAYS, IST_OFFSET, SETTING_FIELDS, ImageError, delete_image, get_settings,
                      save_image, save_setting, slugify, validate_setting)
 
@@ -32,6 +32,7 @@ def require_login():
 def admin_context():
     if current_user.is_authenticated:
         return {"new_enquiries": Enquiry.query.filter_by(status="New").count(),
+                "new_data_requests": DataRequest.query.filter_by(status="New").count(),
                 "delete_form": DeleteForm()}
     return {}
 
@@ -569,3 +570,71 @@ def payment_delete(id):
         db.session.commit()
         flash("Payment request deleted.", "success")
     return redirect(url_for("admin.payment_list"))
+
+
+# ------------------------------------------------------------------ data deletion requests (DPDP Act)
+
+def _matches(phone):
+    """Everything stored under this phone number (compared in WhatsApp format,
+    so '98470 12345', '+91 98470 12345' and '09847012345' all match)."""
+    from ..utils import wa_phone
+    key = wa_phone(phone)
+    enquiries = [e for e in Enquiry.query.order_by(Enquiry.created_at.desc()).all() if wa_phone(e.phone) == key]
+    pays = [p for p in PaymentRequest.query.order_by(PaymentRequest.created_at.desc()).all() if wa_phone(p.phone) == key]
+    return enquiries, pays
+
+
+@bp.route("/data-requests")
+def data_requests():
+    items = DataRequest.query.order_by(DataRequest.created_at.desc()).all()
+    return render_template("admin/data_requests.html", items=items, statuses=DATA_REQUEST_STATUSES)
+
+
+@bp.route("/data-requests/<int:id>", methods=["GET"])
+def data_request_detail(id):
+    dr = db.get_or_404(DataRequest, id)
+    enquiries, pays = _matches(dr.phone)
+    return render_template("admin/data_request_detail.html", dr=dr, enquiries=enquiries, pays=pays,
+                           complete_form=DataRequestCompleteForm(prefix="c"),
+                           reject_form=DataRequestRejectForm(prefix="r"))
+
+
+@bp.route("/data-requests/<int:id>/complete", methods=["POST"])
+def data_request_complete(id):
+    dr = db.get_or_404(DataRequest, id)
+    form = DataRequestCompleteForm(prefix="c")
+    if dr.status != "New":
+        flash("This request has already been handled.", "warning")
+        return redirect(url_for("admin.data_request_detail", id=dr.id))
+    if not form.validate_on_submit():
+        flash("Please tick the box to confirm you have checked the request is genuine.", "error")
+        return redirect(url_for("admin.data_request_detail", id=dr.id))
+    enquiries, pays = _matches(dr.phone)
+    kept = [p for p in pays if p.status == "Paid"]          # payment records kept for tax/accounting law
+    removed_pays = [p for p in pays if p.status != "Paid"]
+    for obj in enquiries + removed_pays:
+        db.session.delete(obj)
+    dr.status = "Completed"
+    dr.completed_at = utcnow()
+    dr.outcome = (f"Deleted {len(enquiries)} enquir{'y' if len(enquiries) == 1 else 'ies'} and "
+                  f"{len(removed_pays)} unpaid payment link{'' if len(removed_pays) == 1 else 's'}."
+                  + (f" Kept {len(kept)} paid payment record{'' if len(kept) == 1 else 's'} (required for accounts)." if kept else ""))
+    dr.message = ""   # the request's free text is no longer needed
+    db.session.commit()
+    flash("Done. " + dr.outcome + " Please let the person know.", "success")
+    return redirect(url_for("admin.data_request_detail", id=dr.id))
+
+
+@bp.route("/data-requests/<int:id>/reject", methods=["POST"])
+def data_request_reject(id):
+    dr = db.get_or_404(DataRequest, id)
+    form = DataRequestRejectForm(prefix="r")
+    if dr.status == "New" and form.validate_on_submit():
+        dr.status = "Rejected"
+        dr.completed_at = utcnow()
+        dr.outcome = form.reason.data.strip()
+        db.session.commit()
+        flash("Request marked as rejected. Nothing was deleted.", "success")
+    elif dr.status == "New":
+        flash("Please give a short reason.", "error")
+    return redirect(url_for("admin.data_request_detail", id=dr.id))

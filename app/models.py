@@ -159,3 +159,19 @@ class PaymentRequest(TimestampMixin, db.Model):
     @property
     def can_pay(self):
         return self.status in ("Pending", "Failed")
+
+
+DATA_REQUEST_STATUSES = ["New", "Completed", "Rejected"]
+
+
+class DataRequest(TimestampMixin, db.Model):
+    """A request to delete someone's personal data (DPDP Act right to erasure).
+    Kept small on purpose: it is the record that we handled the request."""
+    __tablename__ = "data_requests"
+    id = db.Column(db.Integer, primary_key=True)
+    phone = db.Column(db.String(30), nullable=False, index=True)
+    name = db.Column(db.String(120), default="")
+    message = db.Column(db.String(1000), default="")
+    status = db.Column(db.String(20), default="New", nullable=False, index=True)
+    outcome = db.Column(db.String(500), default="")   # what was deleted / why rejected
+    completed_at = db.Column(db.DateTime, nullable=True)
