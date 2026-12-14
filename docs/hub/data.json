@@ -1,28 +1,29 @@
 {
-  "updated": "2026-12-11",
-  "summary": "New: parents can pay fees on the website (Pay Fees page, Razorpay TEST MODE); receipts are made automatically (114 checks passing). Next: try a test payment on the Pay Fees page, then plan going live.",
+  "updated": "2026-12-14",
+  "summary": "Pay Fees on the website works: your test payment on 14 Dec was paid and the receipt was made automatically (TEST MODE). Next: plan going live (domain and hosting); decide refunds of unused online classes.",
   "environments": {
     "development": {
       "server": "running",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
-      "checked": "2026-12-11"
+      "checked": "2026-12-14"
     },
     "production": {
       "status": "not live",
       "url": "",
-      "checked": "2026-12-11"
+      "checked": "2026-12-14"
     }
   },
   "tests": {
     "passed": 114,
     "failed": 0,
-    "run": "2026-12-11"
+    "run": "2026-12-14"
   },
   "version_control": {
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-11 Update project hub: Pay Fees on the website",
       "2026-12-11 Pay Fees on the website: parents pay through Razorpay (TEST MODE)",
       "2026-12-11 Update project hub: payment trial and online fee fix",
       "2026-12-11 Fees: online courses switch to \"Online classes (4)\" and cannot be saved as a monthly fee",
@@ -31,8 +32,7 @@
       "2026-12-11 Online classes: paid in advance for 4 classes, with \"Class done\" counting",
       "2026-12-11 Notes: owner's new rule, online fees paid in advance for 4 classes (awaiting confirmation)",
       "2026-12-11 Update project hub: Phase 9 complete",
-      "2026-12-11 Phase 9B part 2: suggested fee amounts from the owner's fee rates",
-      "2026-12-11 Fees: online classes inside India Rs 500 per class; fee table complete"
+      "2026-12-11 Phase 9B part 2: suggested fee amounts from the owner's fee rates"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-14",
+      "text": "You tested Pay Fees: payment Paid and receipt made automatically (TEST MODE)"
+    },
     {
       "date": "2026-12-11",
       "text": "Pay Fees page added: parents pay on the website through Razorpay (TEST MODE); receipts made automatically"
@@ -847,10 +851,10 @@
     {
       "id": "pay-fees-website",
       "t": "Pay Fees on the website",
-      "s": "test",
+      "s": "done",
       "p": 10,
       "who": "You",
-      "d": "Built (TEST MODE): parents type the student name + phone, choose the fee and pay through Razorpay; the receipt appears in Fees by itself. Please try it with a test student."
+      "d": "You tested it on 14 Dec 2026: a parent payment on the Pay Fees page was Paid and the receipt was made automatically (TEST MODE)."
     }
   ],
   "inputs": [
