@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-14",
-  "summary": "Pay Fees on the website works: your test payment on 14 Dec was paid and the receipt was made automatically (TEST MODE). Next: plan going live (domain and hosting); decide refunds of unused online classes.",
+  "summary": "Hosting decided: PythonAnywhere, with the domain from Hostinger. Next: choose your domain name and create both accounts; then Claude sets up the live website.",
   "environments": {
     "development": {
       "server": "running",
@@ -23,6 +23,7 @@
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-14 Update project hub: owner tested Pay Fees (payment and automatic receipt)",
       "2026-12-11 Update project hub: Pay Fees on the website",
       "2026-12-11 Pay Fees on the website: parents pay through Razorpay (TEST MODE)",
       "2026-12-11 Update project hub: payment trial and online fee fix",
@@ -31,8 +32,7 @@
       "2026-12-11 Update project hub: online classes paid 4 at a time",
       "2026-12-11 Online classes: paid in advance for 4 classes, with \"Class done\" counting",
       "2026-12-11 Notes: owner's new rule, online fees paid in advance for 4 classes (awaiting confirmation)",
-      "2026-12-11 Update project hub: Phase 9 complete",
-      "2026-12-11 Phase 9B part 2: suggested fee amounts from the owner's fee rates"
+      "2026-12-11 Update project hub: Phase 9 complete"
     ]
   },
   "stats": {
@@ -48,6 +48,10 @@
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-14",
+      "text": "Hosting decided: PythonAnywhere; domain to be bought at Hostinger (domain only)"
+    },
     {
       "date": "2026-12-14",
       "text": "You tested Pay Fees: payment Paid and receipt made automatically (TEST MODE)"
@@ -590,10 +594,10 @@
     {
       "id": "hosting",
       "t": "Choose website address and hosting",
-      "s": "plan",
+      "s": "wait",
       "p": 8,
       "who": "You",
-      "d": "About ₹500 to 1,000 a year for the address, ₹3,000 to 8,000 for hosting."
+      "d": "Decided 14 Dec: hosting at PythonAnywhere (Developer plan), domain bought at Hostinger (domain only). Waiting: choose the domain name and create both accounts."
     },
     {
       "id": "go-live",
@@ -907,9 +911,9 @@
       "card": "gmail"
     },
     {
-      "item": "Website address and hosting",
+      "item": "Domain name + PythonAnywhere and Hostinger accounts",
       "why": "Going live",
-      "status": "Planned",
+      "status": "Waiting",
       "card": "hosting"
     },
     {
