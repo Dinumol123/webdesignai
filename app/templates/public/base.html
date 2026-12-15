@@ -60,7 +60,7 @@
       <li><a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a></li>
       {% endfor %}
     </ul>
-    <a class="btn btn-primary call-btn" href="tel:{{ site.phone_dial }}"><svg aria-hidden="true"><use href="#i-phone"/></svg>{{ site.phone_display }}</a>
+    <a class="btn btn-primary call-btn" href="tel:{{ site.phone_dial }}" aria-label="Call {{ site.phone_display }}"><svg aria-hidden="true"><use href="#i-phone"/></svg><span class="call-text">{{ site.phone_display }}</span></a>
   </div>
 </header>
 

@@ -1,28 +1,29 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "summary": "Hosting decided: PythonAnywhere, with the domain from Hostinger. Next: choose your domain name and create both accounts; then Claude sets up the live website.",
   "environments": {
     "development": {
       "server": "running",
       "url": "http://127.0.0.1:5000",
       "database": "SQLite (instance/mewije.db)",
-      "checked": "2026-12-14"
+      "checked": "2026-12-15"
     },
     "production": {
       "status": "not live",
       "url": "",
-      "checked": "2026-12-14"
+      "checked": "2026-12-15"
     }
   },
   "tests": {
     "passed": 114,
     "failed": 0,
-    "run": "2026-12-14"
+    "run": "2026-12-15"
   },
   "version_control": {
     "tool": "git",
     "note": "10 most recent commits.",
     "recent": [
+      "2026-12-14 Decision: hosting at PythonAnywhere, domain bought at Hostinger",
       "2026-12-14 Update project hub: owner tested Pay Fees (payment and automatic receipt)",
       "2026-12-11 Update project hub: Pay Fees on the website",
       "2026-12-11 Pay Fees on the website: parents pay through Razorpay (TEST MODE)",
@@ -31,8 +32,7 @@
       "2026-12-11 Update project hub: owner tried the student register and Class done",
       "2026-12-11 Update project hub: online classes paid 4 at a time",
       "2026-12-11 Online classes: paid in advance for 4 classes, with \"Class done\" counting",
-      "2026-12-11 Notes: owner's new rule, online fees paid in advance for 4 classes (awaiting confirmation)",
-      "2026-12-11 Update project hub: Phase 9 complete"
+      "2026-12-11 Notes: owner's new rule, online fees paid in advance for 4 classes (awaiting confirmation)"
     ]
   },
   "stats": {
@@ -43,11 +43,15 @@
     "achievements_pending": 3,
     "events_total": 0,
     "gallery_published": 0,
-    "logo_set": 0,
+    "logo_set": 1,
     "hero_set": 0,
     "photos_total": 0
   },
   "changes": [
+    {
+      "date": "2026-12-15",
+      "text": "Logo added from your Instagram picture; top menu fixed so it stays on one line on laptops"
+    },
     {
       "date": "2026-12-14",
       "text": "Hosting decided: PythonAnywhere; domain to be bought at Hostinger (domain only)"
@@ -163,10 +167,6 @@
     {
       "date": "2026-12-05",
       "text": "Static 4-page website built (now replaced)"
-    },
-    {
-      "date": "2026-12-05",
-      "text": "Requirements and Home page design approved"
     }
   ],
   "phases": [
@@ -491,10 +491,10 @@
     {
       "id": "logo",
       "t": "Logo file",
-      "s": "wait",
+      "s": "done",
       "p": 5,
       "who": "You",
-      "d": "The original logo, or a screenshot of the Instagram picture. Upload it in Website Settings.",
+      "d": "Added on 15 Dec 2026 from your Instagram profile picture (150 × 150 pixels). A larger original file would look sharper.",
       "auto": {
         "when": "logo_set==1",
         "then": "done",
@@ -865,7 +865,7 @@
     {
       "item": "Logo file",
       "why": "Top of every page and the browser tab",
-      "status": "Waiting",
+      "status": "Received",
       "card": "logo"
     },
     {

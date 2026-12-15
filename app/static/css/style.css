@@ -364,3 +364,11 @@ footer address { font-style: normal; }
 .fee-items li:first-child { border-top: 0; }
 .fee-note { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .fee-choose + .fee-choose { margin-top: 18px; }
+
+/* Header: keep menu items, name and Call button on one line (7 menu items since "Pay Fees") */
+.menu a, .call-btn, .brand-name { white-space: nowrap; }
+@media (max-width: 1340px) and (min-width: 1101px) {
+  .menu { gap: 20px; }
+  .nav .call-btn { padding-left: 14px; padding-right: 14px; }
+  .nav .call-btn .call-text { display: none; }   /* phone icon only; the number is in the footer and Contact page */
+}
